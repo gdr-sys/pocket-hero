@@ -201,13 +201,15 @@ const Livello = (() => {
 
     // Punti ferita
     const dv = d.dv, media = Math.floor(dv / 2) + 1, cm = mod(C.con), extra = pfExtra();
-    const base = L.pfModo === 'tiro' ? (L.pfTiro || 0) : media;
+    const base = L.pfModo === 'tiro' ? (L.pfTiro || 0) : L.pfModo === 'mano' ? (L.pfMano || 0) : media;
     const pf = Math.max(1, base + cm + extra);
     corpo.appendChild(sez('Punti ferita', [
       h('div', { class: 'g-righe2' }, [
         scheda(L.pfModo === 'media', 'Media: ' + media, 'Il valore fisso del d' + dv + '.', () => { L.pfModo = 'media'; disegna(); }),
         scheda(L.pfModo === 'tiro', L.pfTiro ? 'Tirato: ' + L.pfTiro : 'Tira 1d' + dv, L.pfTiro ? 'Tocca di nuovo per ritirare.' : 'Lasci fare ai dadi.', () => { L.pfModo = 'tiro'; L.pfTiro = 1 + Math.floor(Math.random() * dv); disegna(); }),
+        scheda(L.pfModo === 'mano', 'Ho tirato io', 'Scrivi il risultato del tuo dado.', () => { L.pfModo = 'mano'; disegna(); setTimeout(() => radice && radice.querySelector('.lv-dado')?.focus(), 0); }),
       ]),
+      L.pfModo === 'mano' ? h('input', { class: 'g-campo lv-dado', type: 'number', min: '1', max: String(dv), inputmode: 'numeric', value: L.pfMano || '', placeholder: 'Risultato del d' + dv, 'aria-label': 'Risultato del d' + dv, onchange: ev => { const t = Math.round(Number(ev.target.value)); L.pfMano = t >= 1 && t <= dv ? t : 0; disegna(); } }) : null,
       nota('Guadagni ' + pf + ' punti ferita: ' + base + ' ' + (cm < 0 ? '− ' + (-cm) : '+ ' + cm) + ' di Costituzione' + (extra ? ' + ' + extra + ' da tratti e talenti' : '') + '. Massimo da ' + (C.maxHp || 0) + ' a ' + ((C.maxHp || 0) + pf) + '.'),
     ]));
 
@@ -289,6 +291,7 @@ const Livello = (() => {
     const cl = scelta(), d = cl && datiClasse(cl.name);
     if (!cl || !d) return 'Scegli la classe.';
     const e = ed(), lv = nuovoLiv();
+    if (L.pfModo === 'mano' && !L.pfMano) return 'Scrivi il risultato del dado (da 1 a ' + d.dv + ').';
     if (lv === d.sotto[e] && !cl.sub && !(L.sub || '').trim()) return 'Scegli la sottoclasse.';
     const asi = (d.asi[e] || []).includes(lv) || (e === '2024' && lv === 19);
     if (asi) {
@@ -340,7 +343,7 @@ const Livello = (() => {
     if (!C.profManual && typeof profByLevel === 'function') C.prof = profByLevel(C.lv);
     // Punti ferita
     const media = Math.floor(d.dv / 2) + 1;
-    const pf = Math.max(1, (L.pfModo === 'tiro' ? L.pfTiro || media : media) + mod(C.con) + extraPf);
+    const pf = Math.max(1, (L.pfModo === 'tiro' ? L.pfTiro || media : L.pfModo === 'mano' ? L.pfMano : media) + mod(C.con) + extraPf);
     C.maxHp = (Number(C.maxHp) || 0) + pf;
     C.hp = (Number(C.hp) || 0) + pf;
     // Privilegi (sostituisce quelli con lo stesso nome: "Attacco extra (2)" e simili restano distinti)
@@ -390,7 +393,7 @@ const Livello = (() => {
     return 'Passiva';
   }
 
-  function azzera() { L.pfModo = 'media'; L.pfTiro = 0; L.sub = ''; L.subAltra = ''; L.asi = ''; L.car = []; L.talento = ''; L.talentoAltro = ''; L.tr = []; L.inc = []; }
+  function azzera() { L.pfModo = 'media'; L.pfTiro = 0; L.pfMano = 0; L.sub = ''; L.subAltra = ''; L.asi = ''; L.car = []; L.talento = ''; L.talentoAltro = ''; L.tr = []; L.inc = []; }
   function tasti(ev) { if (ev.key === 'Escape' && radice) chiudi(); }
   function chiudi() {
     if (radice) { radice.remove(); radice = null; }

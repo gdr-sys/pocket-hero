@@ -385,7 +385,11 @@ function rechargeResources(restType){
     const rt=r.recharge||'long';
     if(rt==='none')return;
     if(restType==='long'&&(rt==='long'||rt==='short')){r.cur=r.max||1;}
-    else if(restType==='short'&&rt==='short'){r.cur=r.max||1;}
+    else if(restType==='short'&&rt==='short'){
+      // Nel 2024 Recuperare energie e Incanalare divinità tornano di un uso col riposo breve
+      if((C.baseEdition||'2014')==='2024'&&['second_wind','channel_cleric','channel_paladin'].includes(r._scalingKey))r.cur=Math.min(r.max||1,(r.cur||0)+1);
+      else r.cur=r.max||1;
+    }
   });
 }
 function roll(f){
@@ -1478,22 +1482,10 @@ function makePfPanel(){
     dInp.addEventListener('keydown',ev=>{if(ev.key==='Enter')applyHeal();});
 
     // Long Rest rapido
-    const lrBtn=BTN('Riposo lungo',()=>{
-      C.hp=C.maxHp||0;C.thp=0;C.ds=0;C.df=0;
-      if(C.classes&&C.classes.length>0){
-        C.classes.forEach((_,ci)=>{const toR=Math.max(1,Math.floor((Number(C.classes[ci].lv)||1)/2));C.classes[ci].hdUsed=Math.max(0,(Number(C.classes[ci].hdUsed)||0)-toR);});
-      } else {
-        const hdMax=C.lv||1;
-        C.hdUsed=Math.max(0,(C.hdUsed||0)-Math.max(1,Math.floor(hdMax/2)));
-      }
-      for(let l=1;l<=9;l++){if(C.ss[l])C.ss[l].u=0;}
-      C.exhaustion=Math.max(0,(C.exhaustion||0)-1);
-      rechargeResources('long');
-      if(C.pactMagic)C.pactMagic.u=0;
-      if(C.wsUses){C.wsUses.cur=C.wsUses.max||2;}
-      C.turnActions={a:false,ab:false,r:false,m:false};
-      save();render();
-    },'ghost pf-riposo');
+    const lrBtn=mk('div',{cls:'pf-riposi'},[
+      BTN('Riposo breve',()=>Riposo.breve(),'ghost pf-riposo'),
+      BTN('Riposo lungo',()=>Riposo.lungo(),'ghost pf-riposo')
+    ]);
 
     return CARD([pfRow,dcRow,lrBtn]);
   }
@@ -2049,12 +2041,7 @@ function pgMain(){
         mk('span',{style:{color:'var(--gl)',fontFamily:'var(--ft)',fontSize:'12px',flex:'1',minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},[cl.customName||cl.name||'Classe '+(ci+1)]),
         mk('span',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'12px',flexShrink:0}},[String(hdAvail)+'/'+String(hdMax)]),
         mk('span',{style:{color:'var(--td)',fontSize:'11px',flexShrink:0}},[cl.hdType||'1d8']),
-        BTN('Usa',()=>{
-          if(hdUsed>=hdMax)return;
-          const cm=sm(C.con);const r=roll((cl.hdType||'1d8')+(cm>=0?'+'+cm:String(cm)));
-          C.hp=Math.min(C.maxHp||0,(C.hp||0)+Math.max(1,r.t));
-          C.classes[ci].hdUsed=(C.classes[ci].hdUsed||0)+1;save();render();
-        },'gold sm',{style:{fontSize:'10px',padding:'2px 8px'}}),
+        BTN('Spendi',()=>Riposo.breve(),'gold sm',{style:{fontSize:'10px',padding:'2px 8px'}}),
       ],{gap:'6px',marginTop:'5px',alignItems:'center'});
       hdCard.appendChild(clRow);
     });
@@ -2074,36 +2061,12 @@ function pgMain(){
       mk('span',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'13px'}},[String(hdAvail)+'/'+String(hdMax)]),
       SEL(C.hdType||'1d8',[['1d6','1d6'],['1d8','1d8'],['1d10','1d10'],['1d12','1d12']],v=>{C.hdType=v;save();render();},{fontSize:'12px',width:'70px'}),
     ],{gap:'8px',marginBottom:'8px',alignItems:'center'}));
-    hdCard.appendChild(BTN('Usa Dado',()=>{
-      if(hdUsed>=hdMax)return;
-      const cm=sm(C.con);const r=roll((C.hdType||'1d8')+(cm>=0?'+'+cm:String(cm)));
-      C.hp=Math.min(C.maxHp||0,(C.hp||0)+Math.max(1,r.t));
-      C.hdUsed=(C.hdUsed||0)+1;save();render();
-    },'gold sm'));
+    hdCard.appendChild(BTN('Spendi in un riposo breve',()=>Riposo.breve(),'gold sm'));
   }
 
   hdCard.appendChild(ROW([
-    BTN('Riposo breve',()=>{
-      if(C.classes&&C.classes.length>0){
-        C.classes.forEach((_,ci)=>{const toR=Math.ceil((Number(C.classes[ci].lv)||1)/2);C.classes[ci].hdUsed=Math.max(0,(Number(C.classes[ci].hdUsed)||0)-toR);});
-      } else {C.hdUsed=Math.max(0,(C.hdUsed||0)-Math.ceil((C.lv||1)/2));}
-      rechargeResources('short');
-      if(C.pactMagic)C.pactMagic.u=0;
-      if(C.wsUses){C.wsUses.cur=C.wsUses.max||2;} // Riposo Breve recupera usi Forma Selvatica
-      save();render();
-    },'sm',{style:{flex:'1',borderColor:'var(--bluel)',color:'var(--bluel)'}}),
-    BTN('Riposo lungo',()=>{
-      C.hp=C.maxHp||0;C.thp=0;C.ds=0;C.df=0;
-      if(C.classes&&C.classes.length>0){
-        C.classes.forEach((_,ci)=>{const toR=Math.max(1,Math.floor((Number(C.classes[ci].lv)||1)/2));C.classes[ci].hdUsed=Math.max(0,(Number(C.classes[ci].hdUsed)||0)-toR);});
-      } else {C.hdUsed=Math.max(0,(C.hdUsed||0)-Math.max(1,Math.floor((C.lv||1)/2)));}
-      for(let l=1;l<=9;l++){if(C.ss[l])C.ss[l].u=0;}
-      C.exhaustion=Math.max(0,(C.exhaustion||0)-1);
-      rechargeResources('long');
-      if(C.pactMagic)C.pactMagic.u=0;
-      if(C.wsUses){C.wsUses.cur=C.wsUses.max||2;}
-      save();render();
-    },'sm',{style:{flex:'1',borderColor:'var(--greenl)',color:'var(--greenl)'}})
+    BTN('Riposo breve',()=>Riposo.breve(),'sm',{style:{flex:'1',borderColor:'var(--bluel)',color:'var(--bluel)'}}),
+    BTN('Riposo lungo',()=>Riposo.lungo(),'sm',{style:{flex:'1',borderColor:'var(--greenl)',color:'var(--greenl)'}})
   ],{gap:'6px',marginTop:'8px',flexWrap:'wrap'}));
   p.appendChild(hdCard);
 
