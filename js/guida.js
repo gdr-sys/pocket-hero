@@ -660,7 +660,7 @@ const Guida = (() => {
     return {
       n: o.nome, stat, dmgStat: stat, pr: true, dmg: dado, dt: m ? m[2].charAt(0).toUpperCase() + m[2].slice(1) : '', ex: 0,
       cd: /d/.test(dado) ? dado.replace(/^(\d+)d/, (x, n) => (Number(n) * 2) + 'd') : dado,
-      nt: (desc.split('proprietà:')[1] || '').trim().replace(/\.$/, ''), range: gitt ? gitt + ' m' : '1,5 m',
+      nt: (desc.split('proprietà:')[1] || '').trim().replace(/\.$/, '').replace(/^[—-]$/, ''), range: gitt ? gitt + ' m' : '1,5 m',
       mastery: G.ed === '2024' && pad && G.padr.some(a => a.toLowerCase() === o.chiave) ? pad.trim() : undefined,
     };
   }

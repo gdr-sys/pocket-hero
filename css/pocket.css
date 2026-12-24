@@ -355,3 +355,69 @@ html body #action-tracker { position: static !important; background: none !impor
 #content [style*="font-size: 13px"] { font-size: .94rem !important; }
 #content [style*="letter-spacing"]:not(h1):not(h2) { letter-spacing: 0 !important; }
 #content input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--ac); }
+
+/* Attacchi: righe compatte (Combattimento) */
+.atk { margin-top: 8px; border-radius: 16px; background: color-mix(in oklch, var(--testo) 6%, transparent); }
+.atk-riga { display: flex; align-items: center; gap: 14px; padding: 10px 12px; }
+.atk-tira { flex: none; width: 58px; height: 58px; min-height: 58px; padding: 0; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; background: var(--ac); color: var(--sul-ac); border: 0; }
+.atk-tira:hover { filter: brightness(1.08); }
+.atk-bon { font: 400 1.45rem/1 var(--font-titoli); }
+.atk-bon-et { font-size: .72rem; font-weight: 700; opacity: .85; }
+.atk-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.atk-nome { font: 400 1.2rem/1.15 var(--font-titoli); color: var(--testo); overflow-wrap: anywhere; }
+.atk-dati { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .9rem; color: var(--testo-medio); }
+.atk-padr { padding: 1px 10px; border-radius: 999px; background: color-mix(in oklch, var(--ac) 22%, transparent); color: var(--ac-testo); font-weight: 600; font-size: .82rem; }
+.atk-nocomp { color: var(--pericolo); font-size: .82rem; }
+.atk-mod { flex: none; min-height: 38px; padding: 6px 14px; }
+.atk-corpo { display: flex; flex-direction: column; gap: 10px; padding: 4px 14px 14px; border-top: 1px solid var(--filo); padding-top: 14px; }
+.atk-elimina { align-self: flex-start; color: var(--pericolo) !important; }
+
+/* ── Regole generali alla GM Screen per gli stili in linea della scheda originale ── */
+/* niente maiuscolo spaziato: le etichette restano in frase normale */
+#content [style*="text-transform: uppercase"] { text-transform: none !important; letter-spacing: 0 !important; }
+/* numeri grandi in Gloock, come i valori delle tessere di GM Screen */
+#content [style*="font-size: 17px"][style*="var(--ft)"], #content [style*="font-size: 18px"][style*="var(--ft)"],
+#content [style*="font-size: 20px"][style*="var(--ft)"], #content [style*="font-size: 22px"][style*="var(--ft)"],
+#content [style*="font-size: 24px"][style*="var(--ft)"], #content [style*="font-size: 26px"][style*="var(--ft)"],
+#content [style*="font-size: 28px"][style*="var(--ft)"] { font-family: var(--font-titoli) !important; font-weight: 400 !important; }
+/* gettoni e chip quadrati: pillole piatte */
+#content [style*="border-radius: 3px"], #content [style*="border-radius: 4px"], #content [style*="border-radius: 5px"], #content [style*="border-radius: 6px"], #content [style*="border-radius: 8px"] { border-radius: 999px !important; }
+#content div[style*="cursor: pointer"][style*="border: 1px solid"], #content span[style*="cursor: pointer"][style*="border: 1px solid"] { border-color: transparent !important; background-color: color-mix(in oklch, var(--testo) 9%, transparent); padding: 5px 12px !important; }
+#content [style*="inline-flex"][style*="cursor: pointer"][style*="rgba(139, 32, 32"] { background: var(--testo) !important; color: var(--fondo) !important; }
+/* tessere dentro le tessere senza bordo, come .card .card in GM Screen */
+#content .card .card { background: color-mix(in oklch, var(--testo) 6%, transparent); border: 0; border-radius: 14px; }
+#content .card[style*="border: 1px solid"] { border-color: transparent !important; }
+/* titoli delle tessere: le etichette in testa diventano titoli in Gloock come .card-title */
+#content .card > .lbl:first-child, #content .card > .row:first-child > .lbl:first-child { font-family: var(--font-titoli) !important; font-weight: 400 !important; font-size: 1.3rem !important; color: var(--testo) !important; margin-bottom: 8px; }
+
+/* Punti ferita (Combattimento) */
+.pf { display: flex; flex-direction: column; gap: 10px; }
+.pf-testa { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; }
+.pf-tit { font: 400 1.3rem var(--font-titoli); color: var(--testo); flex-basis: 100%; }
+.pf-num { font: 400 3rem/1 var(--font-titoli); }
+.pf-num small { font-size: 1.4rem; color: var(--testo-quieto); }
+.pf-temp { padding: 2px 10px; border-radius: 999px; background: color-mix(in oklch, var(--bluel) 22%, transparent); color: var(--testo); font-weight: 600; font-size: .85rem; }
+.pf-barra { height: 8px; border-radius: 8px; background: color-mix(in oklch, var(--testo) 10%, transparent); overflow: hidden; }
+.pf-barra span { display: block; height: 100%; border-radius: 8px; transition: width .3s; }
+.pf-campi { display: flex; gap: 12px; }
+.pf-campi label { display: flex; align-items: center; gap: 8px; font-size: .88rem; color: var(--testo-quieto); font-weight: 600; }
+html body .pf-campo { width: 64px !important; min-height: 38px; text-align: center; font-size: 1rem !important; }
+.pf-dc { display: flex; gap: 8px; margin-top: 12px; }
+html body .pf-quanti { flex: 1; min-width: 0; min-height: 46px; font-size: 1.1rem !important; text-align: center; }
+.pf-danno, .pf-cura { min-height: 46px; padding: 0 20px; border-radius: 999px; border: 0; font-weight: 700; }
+.pf-danno { background: var(--pericolo); color: var(--fondo); }
+.pf-cura { background: var(--bene); color: var(--fondo); }
+.pf-riposo { margin-top: 10px; }
+
+/* Difesa e sensi (Combattimento) */
+.ds-griglia { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ds-val { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: color-mix(in oklch, var(--testo) 6%, transparent); text-align: left; min-height: 0; border: 0; color: var(--testo); font-weight: 400; }
+.ds-tira { cursor: pointer; }
+.ds-tira:hover { background: color-mix(in oklch, var(--testo) 11%, transparent); }
+.ds-et { font-size: .82rem; font-weight: 600; color: var(--testo-quieto); }
+.ds-num, .ds-num > div { font: 400 2rem/1.05 var(--font-titoli) !important; color: var(--testo) !important; }
+.ds-note { margin-top: 10px; font-size: .88rem; color: var(--testo-quieto); }
+.ds-modifica { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 14px; }
+.ds-campo { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--testo-quieto); }
+html body .ds-campo input { width: 90px; min-height: 38px; text-align: center; }
+.ds-mods { margin-top: 12px; }

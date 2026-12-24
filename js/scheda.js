@@ -533,6 +533,8 @@ function addRpopCloseBtn(p){
   p.style.setProperty('display','flex','important');
 }
 
+// Padronanze delle armi (2024): il nome inglese della vecchia scheda porta al nome italiano dell'SRD
+const PADR_IT={Cleave:'Doppio fendente',Graze:'Colpo di striscio',Nick:'Graffio',Push:'Spinta',Sap:'Fiaccare',Slow:'Lentezza',Topple:'Rovesciamento',Vex:'Vessazione'};
 function showAttackRoll(atk, isSpell){
   const S={str:sm(C.str),dex:sm(C.dex),con:sm(C.con),int:sm(C.int),wis:sm(C.wis),cha:sm(C.cha)};
   const pb=C.prof||2;
@@ -2367,14 +2369,25 @@ function pgCombat(){
     // PF Attuali — solo display, non modificabile
     const hpEl=mk('div',{style:{fontSize:'28px',color:hpCol,fontFamily:'var(--ft)',textAlign:'center',lineHeight:'1.2',userSelect:'none'}},[String(C.hp||0)]);
 
-    const pfRow=GRID([
-      mk('div',{style:{textAlign:'center',padding:'6px'}},[LBL('PF Attuali'),hpEl]),
-      mk('div',{style:{textAlign:'center',padding:'6px'}},[LBL('PF Max'),maxInp]),
-      mk('div',{style:{textAlign:'center',padding:'6px'}},[LBL('PF Temp.'),thpInp]),
-    ],'1fr 1fr 1fr',6);
+    // Come le schede del gruppo in Pocket GM Screen: PF grandi, barra, temporanei a parte
+    const pct=Math.max(0,Math.min(100,Math.round(((C.hp||0)/(C.maxHp||1))*100)));
+    maxInp.className='pf-campo';thpInp.className='pf-campo';maxInp.removeAttribute('style');thpInp.removeAttribute('style');
+    maxInp.setAttribute('aria-label','PF massimi');thpInp.setAttribute('aria-label','PF temporanei');
+    const pfRow=mk('div',{cls:'pf'},[
+      mk('div',{cls:'pf-testa'},[
+        mk('span',{cls:'pf-tit'},['Punti ferita']),
+        mk('span',{cls:'pf-num',style:{color:hpCol}},[String(C.hp||0),mk('small',{},[' / '+(C.maxHp||0)])]),
+        (C.thp||0)>0?mk('span',{cls:'pf-temp'},['+'+C.thp+' temporanei']):null,
+      ]),
+      mk('div',{cls:'pf-barra',role:'img','aria-label':'Punti ferita al '+pct+'%'},[mk('span',{style:{width:pct+'%',background:hpCol}})]),
+      mk('div',{cls:'pf-campi'},[
+        mk('label',{},[mk('span',{},['Massimi']),maxInp]),
+        mk('label',{},[mk('span',{},['Temporanei']),thpInp]),
+      ]),
+    ]);
 
     // Input numero — SOLO numeri interi, niente dadi
-    const dInp=mk('input',{type:'number',placeholder:'0',min:'0',style:{flex:'1',fontSize:'18px',textAlign:'center',width:'80px',borderRadius:'6px',border:'2px solid var(--border)',background:'var(--card)',color:'var(--text)',padding:'4px 8px'}});
+    const dInp=mk('input',{type:'number',placeholder:'Quanti PF?',min:'0',cls:'pf-quanti','aria-label':'Punti ferita da togliere o aggiungere',inputmode:'numeric'});
 
     function applyDamage(){
       const v=parseInt(dInp.value)||0;
@@ -2468,11 +2481,9 @@ function pgCombat(){
       dInp.value='';save();render();
     }
 
-    const dcRow=ROW([
-      BTN('Danno',applyDamage,'sm',{style:{flex:'1',padding:'10px 4px',background:'rgba(139,32,32,0.2)',borderColor:'var(--rl)',color:'var(--rl)',fontSize:'13px'}}),
-      dInp,
-      BTN('Cura',applyHeal,'sm',{style:{flex:'1',padding:'10px 4px',background:'rgba(42,107,58,0.2)',borderColor:'var(--greenl)',color:'var(--greenl)',fontSize:'13px'}}),
-    ],{gap:'8px',marginTop:'10px',alignItems:'center'});
+    const bD=mk('button',{cls:'pf-danno'},['Danno']);bD.addEventListener('click',applyDamage);
+    const bC=mk('button',{cls:'pf-cura'},['Cura']);bC.addEventListener('click',applyHeal);
+    const dcRow=mk('div',{cls:'pf-dc'},[dInp,bD,bC]);
     dInp.addEventListener('keydown',ev=>{if(ev.key==='Enter')applyHeal();});
 
     // Long Rest rapido
@@ -2491,7 +2502,7 @@ function pgCombat(){
       if(C.wsUses){C.wsUses.cur=C.wsUses.max||2;}
       C.turnActions={a:false,ab:false,r:false,m:false};
       save();render();
-    },'sm',{style:{width:'100%',marginTop:'6px',borderColor:'var(--greenl)',color:'var(--greenl)',background:'rgba(42,107,58,0.1)'}});
+    },'ghost pf-riposo');
 
     return CARD([pfRow,dcRow,lrBtn]);
   }
@@ -2520,58 +2531,40 @@ function pgCombat(){
       acModsDiv.appendChild(wrap);
     });
   }
-  const caCol=mk('div',{style:{textAlign:'center',minWidth:'70px'}},[LBL('CA Totale'),acTotalEl,LBL('Base',{marginTop:'2px'}),NI(C.bac||10,v=>{C.bac=v;save();refreshAcPanel();},undefined,undefined,{width:'100%'})]);
+  // Difesa e sensi in una tessera sola, a numeri grandi come i valori di Pocket GM Screen.
+  // Base della CA, modificatori e bonus dei sensi passivi si cambiano con Modifica.
+  if(!C.passBonus)C.passBonus={perc:0,intu:0,indag:0};
+  const iniz=S.dex+(C.featInitBonus||0);
+  const pass=k=>10+skB({perc:'percezione',intu:'intuizione',indag:'indagare'}[k])+(C.passBonus[k]||0)+((C.featPassBonus||{})[k]||0);
+  const val=(et,v,extra)=>mk('div',{cls:'ds-val'+(extra?' '+extra:'')},[mk('span',{cls:'ds-et'},[et]),mk('span',{cls:'ds-num'},[v])]);
+  const caVal=val('Classe armatura','');caVal.querySelector('.ds-num').appendChild(acTotalEl);acTotalEl.removeAttribute('style');
+  const inizVal=mk('button',{cls:'ds-val ds-tira',title:'Tira l\'iniziativa'},[mk('span',{cls:'ds-et'},['Iniziativa']),mk('span',{cls:'ds-num'},[fm(iniz)])]);
+  inizVal.addEventListener('click',()=>showRoll('1d20'+fm(iniz),'Iniziativa'));
+  const dsGriglia=mk('div',{cls:'ds-griglia'},[
+    caVal,inizVal,
+    val('Velocità',String((C.spd||C.speed||30)+(C.featSpeedBonus||0))+' m'),
+    val('Percezione passiva',String(pass('perc'))),
+    val('Intuizione passiva',String(pass('intu'))),
+    val('Indagare passivo',String(pass('indag'))),
+  ]);
+  const dsAperta=!!C._dsMod;
+  const dsBtn=mk('button',{cls:'ghost sm'},[dsAperta?'Fatto':'Modifica']);
+  dsBtn.addEventListener('click',()=>{C._dsMod=!dsAperta;save();render();});
+  const dsCard=CARD([ROW([LBL('Difesa e sensi'),dsBtn],{justifyContent:'space-between',alignItems:'center'}),dsGriglia]);
+  if(dsAperta){
+    const bonusPass=(k,et)=>mk('label',{cls:'ds-campo'},[mk('span',{},[et]),(()=>{const i=mk('input',{type:'number',value:String(C.passBonus[k]||0)});i.addEventListener('change',ev=>{C.passBonus[k]=Number(ev.target.value)||0;save();render();});return i;})()]);
+    dsCard.appendChild(mk('div',{cls:'ds-modifica'},[
+      mk('label',{cls:'ds-campo'},[mk('span',{},['CA base']),NI(C.bac||10,v=>{C.bac=v;save();refreshAcPanel();},undefined,undefined,{})]),
+      bonusPass('perc','Bonus percezione passiva'),bonusPass('intu','Bonus intuizione passiva'),bonusPass('indag','Bonus indagare passivo'),
+    ]));
+    dsCard.appendChild(acModsDiv);
+  } else {
+    const attivi=(C.acm||[]).filter(m=>m.on);
+    if(attivi.length)dsCard.appendChild(mk('div',{cls:'ds-note'},['CA: base '+(C.bac||10)+attivi.map(m=>' + '+(m.n||'bonus')+' '+(Number(m.v)||0)).join('')]));
+  }
   refreshAcMods();
-  p.appendChild(CARD([ROW([caCol,acModsDiv],{alignItems:'flex-start'})]));
-
-  const infoRow=GRID([
-    (()=>{const initEl=mk('div',{style:{fontSize:'20px',color:'var(--gold)',fontFamily:'var(--ft)',cursor:'pointer',lineHeight:'1.2'}},[fm(S.dex+(C.featInitBonus||0))]);initEl.addEventListener('click',()=>showRoll('1d20'+fm(S.dex+(C.featInitBonus||0)),'Iniziativa'));return mk('div',{style:{textAlign:'center',padding:'6px'}},[LBL('Iniziativa'),initEl]);})(),
-    mk('div',{style:{textAlign:'center',padding:'6px'}},[LBL('Velocità (m)'),mk('div',{style:{fontSize:'20px',color:'var(--td)',fontFamily:'var(--ft)',lineHeight:'1.2'}},[String((C.spd||C.speed||30)+(C.featSpeedBonus||0))])]),
-    (()=>{
-      if(!C.passBonus)C.passBonus={perc:0,intu:0,indag:0};
-      const bonus=C.passBonus['perc']||0;
-      const featB=(C.featPassBonus||{}).perc||0;
-      const total=10+skB('percezione')+bonus+featB;
-      const wrap=mk('div',{style:{textAlign:'center',padding:'6px'}});
-      wrap.appendChild(LBL('Perc. Passiva'));
-      wrap.appendChild(mk('div',{style:{fontSize:'20px',color:'var(--gold)',fontFamily:'var(--ft)',lineHeight:'1.1',marginBottom:'2px'}},[String(total)]));
-      const bonInp=mk('input',{type:'number',value:String(bonus),style:{width:'48px',textAlign:'center',fontSize:'11px',padding:'2px',border:'1px solid var(--bluel)',borderRadius:'var(--r)',background:'var(--card)',color:'var(--bluel)',boxSizing:'border-box'},placeholder:'+0',title:'Bonus extra (es. Observant +5)'});
-      bonInp.addEventListener('change',ev=>{if(!C.passBonus)C.passBonus={perc:0,intu:0,indag:0};C.passBonus['perc']=Number(ev.target.value)||0;save();render();});
-      wrap.appendChild(bonInp);
-      return wrap;
-    })(),
-  ],'1fr 1fr 1fr',6);
-  p.appendChild(CARD([infoRow]));
-
-  const passiveRow2=GRID([
-    (()=>{
-      if(!C.passBonus)C.passBonus={perc:0,intu:0,indag:0};
-      const bonus=C.passBonus['intu']||0;
-      const featB=(C.featPassBonus||{}).intu||0;
-      const total=10+skB('intuizione')+bonus+featB;
-      const wrap=mk('div',{style:{textAlign:'center',padding:'6px'}});
-      wrap.appendChild(LBL('Intuiz. Passiva'));
-      wrap.appendChild(mk('div',{style:{fontSize:'20px',color:'var(--gold)',fontFamily:'var(--ft)',lineHeight:'1.1',marginBottom:'2px'}},[String(total)]));
-      const bonInp=mk('input',{type:'number',value:String(bonus),style:{width:'48px',textAlign:'center',fontSize:'11px',padding:'2px',border:'1px solid var(--bluel)',borderRadius:'var(--r)',background:'var(--card)',color:'var(--bluel)',boxSizing:'border-box'},placeholder:'+0',title:'Bonus extra (es. Observant +5)'});
-      bonInp.addEventListener('change',ev=>{if(!C.passBonus)C.passBonus={perc:0,intu:0,indag:0};C.passBonus['intu']=Number(ev.target.value)||0;save();render();});
-      wrap.appendChild(bonInp);
-      return wrap;
-    })(),
-    (()=>{
-      if(!C.passBonus)C.passBonus={perc:0,intu:0,indag:0};
-      const bonus=C.passBonus['indag']||0;
-      const featB=(C.featPassBonus||{}).indag||0;
-      const total=10+skB('indagare')+bonus+featB;
-      const wrap=mk('div',{style:{textAlign:'center',padding:'6px'}});
-      wrap.appendChild(LBL('Indag. Passivo'));
-      wrap.appendChild(mk('div',{style:{fontSize:'20px',color:'var(--gold)',fontFamily:'var(--ft)',lineHeight:'1.1',marginBottom:'2px'}},[String(total)]));
-      const bonInp=mk('input',{type:'number',value:String(bonus),style:{width:'48px',textAlign:'center',fontSize:'11px',padding:'2px',border:'1px solid var(--bluel)',borderRadius:'var(--r)',background:'var(--card)',color:'var(--bluel)',boxSizing:'border-box'},placeholder:'+0',title:'Bonus extra (es. Observant +5)'});
-      bonInp.addEventListener('change',ev=>{if(!C.passBonus)C.passBonus={perc:0,intu:0,indag:0};C.passBonus['indag']=Number(ev.target.value)||0;save();render();});
-      wrap.appendChild(bonInp);
-      return wrap;
-    })(),
-  ],'1fr 1fr',6,{marginTop:'6px'});
-  p.appendChild(CARD([passiveRow2]));
+  acModsDiv.removeAttribute('style');acModsDiv.className='ds-mods';
+  p.appendChild(dsCard);
 
   // ── Slot Incantesimo in Combat (on/off per personaggio) ──
   const slotToggleRow=ROW([
@@ -2583,7 +2576,9 @@ function pgCombat(){
     })()
   ],{justifyContent:'space-between',alignItems:'center'});
 
-  if(C.showSlotsInCombat){
+  const _haSlot=[1,2,3,4,5,6,7,8,9].some(l=>(C.ss[l]&&C.ss[l].m>0))||(C.pactMagic&&C.pactMagic.m>0);
+  if(!_haSlot){ /* chi non lancia incantesimi non vede gli slot */ }
+  else if(C.showSlotsInCombat){
     const slotCard=CARD([slotToggleRow]);
     const slotGrid=mk('div',{style:{marginTop:'8px',overflowX:'auto'}});
     // Header livelli
@@ -2665,39 +2660,50 @@ function pgCombat(){
 
   // ── Attacchi con Armi ──
   function atkSection(list,key,title){
-    const sec=mk('div');
-    const hdr=ROW([LBL(title,{color:'var(--gold)'}),BTN('+ Aggiungi',()=>{C[key].push({n:'',stat:'str',pr:true,dmg:'1d6',dt:'',ex:0,cd:'',nt:''});save();render();},'sm')],{justifyContent:'space-between',marginBottom:'4px'});
+    const sec=mk('div',{cls:'card'});
+    const hdr=ROW([LBL(title),BTN('+ Aggiungi',()=>{C[key].push({n:'',stat:'str',pr:true,dmg:'1d6',dt:'',ex:0,cd:'',nt:'',_open:true});save();render();},'sm')],{justifyContent:'space-between',marginBottom:'4px'});
     sec.appendChild(hdr);
+    // Ogni attacco è una riga compatta, come gli elenchi di Pocket GM Screen: nome, colpire, danno,
+    // padronanza e il pulsante per tirare; i campi si aprono solo con Modifica.
     (list||[]).forEach((a,i)=>{
       const bon=(S[a.stat]||0)+(a.pr?pb:0)+(Number(a.ex)||0);
-      const isOpen=a._open!==false;
-      const toggleArr=mk('span',{style:{color:'var(--td)',fontSize:'12px',cursor:'pointer',flexShrink:0,userSelect:'none'}},[isOpen?'▲':'▼']);
-      toggleArr.addEventListener('click',()=>{C[key][i]._open=!isOpen;save();render();});
-      const card=mk('div',{cls:'card',style:{marginTop:'6px',padding:'8px'}});
-      const nameRow=ROW([
-        toggleArr,
-        TI(a.n||'',v=>{C[key][i].n=v;save();},'Nome attacco',{flex:'1',fontFamily:'var(--ft)',fontSize:'12px'}),
-        a.mastery?mk('span',{style:{fontSize:'9px',color:'var(--gold)',border:'1px solid var(--gd)',borderRadius:'3px',padding:'0 4px',fontFamily:'monospace',flexShrink:0}},[a.mastery]):mk('span',{},['']),
-        BTN('⚄',()=>{ showAttackRoll(a, false); },'gold sm'),
-        BTN('✕',()=>{C[key].splice(i,1);save();render();},'ghost sm')
-      ],{marginBottom:isOpen?'4px':'0'});
-      card.appendChild(nameRow);
+      const isOpen=a._open===true;
+      const dk=a.dmgStat||a.stat||'str', dm=dk==='none'?0:(S[dk]||0), dx=Number(a.ex)||0;
+      const danno=(a.dmg||'1d6')+(dm?(dm>0?'+':'')+dm:'')+(dx?(dx>0?'+':'')+dx:'');
+      const card=mk('div',{cls:'atk'+(isOpen?' aperto':'')});
+      const tira=mk('button',{cls:'atk-tira',title:'Tira per colpire e il danno','aria-label':'Tira '+(a.n||'attacco')},[
+        mk('span',{cls:'atk-bon'},[fm(bon)]),mk('span',{cls:'atk-bon-et'},['tira'])]);
+      tira.addEventListener('click',()=>showAttackRoll(a,false));
+      const info=mk('div',{cls:'atk-info'},[
+        mk('div',{cls:'atk-nome'},[a.n||'Attacco senza nome']),
+        mk('div',{cls:'atk-dati'},[
+          mk('span',{},[danno+(a.dt?' '+a.dt.toLowerCase():'')]),
+          a.range?mk('span',{},[a.range]):null,
+          a.mastery?mk('span',{cls:'atk-padr',title:'Padronanza'},[PADR_IT[a.mastery]||a.mastery]):null,
+          !a.pr?mk('span',{cls:'atk-nocomp'},['senza competenza']):null,
+        ]),
+      ]);
+      const mod=mk('button',{cls:'atk-mod ghost',title:isOpen?'Chiudi':'Modifica l\'attacco'},[isOpen?'Fatto':'Modifica']);
+      mod.addEventListener('click',()=>{C[key][i]._open=!isOpen;save();render();});
+      card.appendChild(mk('div',{cls:'atk-riga'},[tira,info,mod]));
       if(isOpen){
-        card.appendChild(GRID([
-          DIV([LBL('Scala Att.'),STATSEL(a.stat||'str',v=>{C[key][i].stat=v;save();render();})]),
-          DIV([LBL('Colpire'),mk('div',{style:{color:'var(--gl)',fontFamily:'var(--ft)',fontSize:'17px',paddingTop:'3px'}},[fm(bon)])]),
-          DIV([LBL('Portata'),TI(a.range||'',v=>{C[key][i].range=v;save();},'1.5m',{})]),
-        ],'1fr 1fr 1fr',4));
-        card.appendChild(DIV([LBL('Danno = dado + stat + extra')],{marginTop:'4px'}));
-        card.appendChild(GRID([
-          DIV([LBL('Dado'),TI(a.dmg||'',v=>{C[key][i].dmg=v;save();},'1d8',{})]),
-          DIV([LBL('+ Car.'),STATSEL_DMG(a.dmgStat||a.stat||'str',v=>{C[key][i].dmgStat=v;save();})]),
-          DIV([LBL('+ Extra'),(()=>{let t;const n=NI(a.ex||0,v=>{C[key][i].ex=v;save();clearTimeout(t);t=setTimeout(render,700);},undefined,undefined,{width:'100%'});return n;})()]),
-          DIV([LBL('Tipo'),TI(a.dt||'',v=>{C[key][i].dt=v;save();},'Perforanti',{})]),
-          DIV([LBL('Critico'),TI(a.cd||'',v=>{C[key][i].cd=v;save();},'2d8',{})]),
-          DIV([LBL('Mastery (2024)'),SEL(a.mastery||'',[['','—'],['Cleave','Cleave'],['Graze','Graze'],['Nick','Nick'],['Push','Push'],['Sap','Sap'],['Slow','Slow'],['Topple','Topple'],['Vex','Vex']],v=>{C[key][i].mastery=v;save();},{width:'100%'})]),
-        ],'1fr 1fr 1fr',4));
-        card.appendChild(ROW([CHK(!!a.pr,v=>{C[key][i].pr=v;save();render();},'Competenza'),TI(a.nt||'',v=>{C[key][i].nt=v;save();},'Note',{flex:'1',fontSize:'11px'})],{marginTop:'4px'}));
+        const corpo=mk('div',{cls:'atk-corpo'});
+        corpo.appendChild(DIV([LBL('Nome'),TI(a.n||'',v=>{C[key][i].n=v;save();},'Nome attacco',{width:'100%'})]));
+        corpo.appendChild(GRID([
+          DIV([LBL('Caratteristica per colpire'),STATSEL(a.stat||'str',v=>{C[key][i].stat=v;save();render();})]),
+          DIV([LBL('Bonus extra'),(()=>{let t;return NI(a.ex||0,v=>{C[key][i].ex=v;save();clearTimeout(t);t=setTimeout(render,700);},undefined,undefined,{width:'100%'});})()]),
+          DIV([LBL('Portata'),TI(a.range||'',v=>{C[key][i].range=v;save();},'1,5 m',{})]),
+          DIV([LBL('Dado del danno'),TI(a.dmg||'',v=>{C[key][i].dmg=v;save();},'1d8',{})]),
+          DIV([LBL('Caratteristica al danno'),STATSEL_DMG(a.dmgStat||a.stat||'str',v=>{C[key][i].dmgStat=v;save();})]),
+          DIV([LBL('Tipo di danno'),TI(a.dt||'',v=>{C[key][i].dt=v;save();},'Perforanti',{})]),
+          DIV([LBL('Dadi del critico'),TI(a.cd||'',v=>{C[key][i].cd=v;save();},'2d8',{})]),
+          DIV([LBL('Padronanza (2024)'),SEL(PADR_IT[a.mastery]||a.mastery||'',[['','Nessuna'],...Object.values(PADR_IT).map(n=>[n,n])],v=>{C[key][i].mastery=v;save();},{width:'100%'})]),
+        ],'repeat(auto-fill,minmax(150px,1fr))',10));
+        corpo.appendChild(ROW([CHK(!!a.pr,v=>{C[key][i].pr=v;save();render();},'Competenza'),TI(a.nt||'',v=>{C[key][i].nt=v;save();},'Note (proprietà, effetti)',{flex:'1'})],{marginTop:'4px'}));
+        const el=mk('button',{cls:'ghost atk-elimina'},['Elimina l\'attacco']);
+        el.addEventListener('click',()=>{C[key].splice(i,1);save();render();});
+        corpo.appendChild(el);
+        card.appendChild(corpo);
       }
       sec.appendChild(card);
     });
@@ -2737,27 +2743,29 @@ function pgCombat(){
     p.appendChild(rageCard);
   }
 
-  p.appendChild(atkSection(C.wa,'wa','Attacchi con Armi'));
+  p.appendChild(atkSection(C.wa,'wa','Attacchi'));
 
   // ── Sezioni Incantesimi (fisse + categorie custom) — solo se hanno incantesimi dentro ──
   if(!C.spellCategories)C.spellCategories=[];
   const ALL_SPELL_CATS=[
-    {key:'attack',label:'Incantesimi di Attacco',icon:'',color:'var(--gold)',borderColor:'var(--gd)',empty:'Nessun incantesimo di attacco preparato. Segna la categoria su un incantesimo nella pagina ✨.'},
-    {key:'buff',label:'Incantesimi di Buff e Debuff',icon:'',color:'var(--purl)',borderColor:'var(--purl)',empty:'Nessun incantesimo Buff/Debuff preparato. Segna la categoria su un incantesimo nella pagina ✨.'},
-    {key:'heal',label:'Incantesimi di Cura',icon:'',color:'var(--greenl)',borderColor:'var(--green)',empty:'Nessun incantesimo di cura preparato. Segna la categoria su un incantesimo nella pagina ✨.'},
+    {key:'attack',label:'Incantesimi di Attacco',icon:'',color:'var(--gold)',borderColor:'var(--gd)',empty:'Nessun incantesimo di attacco preparato. Segna la categoria su un incantesimo nella pagina.'},
+    {key:'buff',label:'Incantesimi di Buff e Debuff',icon:'',color:'var(--purl)',borderColor:'var(--purl)',empty:'Nessun incantesimo Buff/Debuff preparato. Segna la categoria su un incantesimo nella pagina.'},
+    {key:'heal',label:'Incantesimi di Cura',icon:'',color:'var(--greenl)',borderColor:'var(--green)',empty:'Nessun incantesimo di cura preparato. Segna la categoria su un incantesimo nella pagina.'},
     ...C.spellCategories.map(cat=>({key:cat.key,label:'Incantesimi: '+cat.label,icon:'',color:cat.color||'var(--bluel)',borderColor:cat.color||'var(--blue)',empty:null})),
   ];
 
+  let _catMostrate=0;
+  const _haIncantesimi=(C.cn||[]).length>0||[1,2,3,4,5,6,7,8,9].some(l=>(C.sl[l]||[]).some(x=>x.pr));
   ALL_SPELL_CATS.forEach(catDef=>{
     const catSpells=[
       ...(C.cn||[]).filter(s=>s.cat===catDef.key),
       ...[1,2,3,4,5,6,7,8,9].flatMap(l=>(C.sl[l]||[])).filter(s=>s.pr&&s.cat===catDef.key)
     ];
-    // Le categorie custom si nascondono se vuote; le tre fisse mostrano sempre un messaggio
-    if(catSpells.length===0 && catDef.empty===null)return;
-
-    p.appendChild(mk('div',{style:{height:'1px',background:'linear-gradient(90deg,transparent,var(--border),transparent)',margin:'8px 0'}}));
-    const sec=mk('div');
+    // Si mostrano solo le categorie con incantesimi dentro; se il personaggio ne ha ma nessuno è
+    // segnato, una sola tessera spiega come farli comparire qui (vedi sotto).
+    if(catSpells.length===0)return;
+    _catMostrate++;
+    const sec=mk('div',{cls:'card'});
     sec.appendChild(ROW([LBL(catDef.icon+' '+catDef.label,{color:catDef.color})],{marginBottom:'4px'}));
     if(catSpells.length===0){
       sec.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'12px',fontFamily:'var(--fb)',padding:'4px 0'}},[catDef.empty]));
@@ -2782,12 +2790,13 @@ function pgCombat(){
     }
     p.appendChild(sec);
   });
+  if(_haIncantesimi&&_catMostrate===0)p.appendChild(CARD([LBL('Incantesimi in combattimento'),mk('p',{style:{margin:'0',color:'var(--td)'}},['Nella pagina Incantesimi segna su ogni incantesimo se è di attacco, di cura o di supporto: qui compaiono divisi così, pronti da tirare.'])]));
 
   // ── Talenti (consultazione) ──
   const selFeats=(C.selectedFeats||[]);
   if(selFeats.length>0){
     p.appendChild(mk('div',{style:{height:'1px',background:'linear-gradient(90deg,transparent,var(--border),transparent)',margin:'8px 0'}}));
-    const featSec=CARD([LBL('Talenti Attivi')]);
+    const featSec=CARD([LBL('Talenti')]);
     const chipsDiv=mk('div',{style:{display:'flex',flexWrap:'wrap',gap:'5px',marginBottom:'4px'}});
     selFeats.forEach(ft=>{
       const chip=mk('div',{style:{display:'inline-flex',alignItems:'center',gap:'4px',border:'1px solid rgba(201,168,76,0.4)',borderRadius:'5px',padding:'3px 8px',cursor:'pointer',background:'rgba(201,168,76,0.06)',fontSize:'12px',fontFamily:'var(--fb)',color:'var(--gl)',userSelect:'none'}});
@@ -2821,7 +2830,7 @@ function pgCombat(){
   function buildConditionsCard(){
     const condCard=CARD([]);condCard.innerHTML='';
     const ed=C.conditionEdition||'2014';
-    const hdrRow=ROW([LBL('Condizioni Attive',{marginBottom:'0',color:'var(--rl)'}),ROW([mk('span',{style:{color:'var(--td)',fontSize:'11px'}},['Edizione:']),(()=>{const b14=mk('button',{cls:'sm'+(ed==='2014'?' gold':''),style:{padding:'2px 8px',fontSize:'11px'}},[' 2014 ']);const b24=mk('button',{cls:'sm'+(ed==='2024'?' gold':''),style:{padding:'2px 8px',fontSize:'11px'}},[' 2024 ']);b14.addEventListener('click',()=>{C.conditionEdition='2014';save();const nc=buildConditionsCard();condCard.parentNode.replaceChild(nc,condCard);});b24.addEventListener('click',()=>{C.conditionEdition='2024';save();const nc=buildConditionsCard();condCard.parentNode.replaceChild(nc,condCard);});return ROW([b14,b24],{gap:'4px'});})()],{gap:'6px'})],{justifyContent:'space-between',alignItems:'center',marginBottom:'8px'});
+    const hdrRow=ROW([LBL('Condizioni',{marginBottom:'0'}),ROW([mk('span',{style:{color:'var(--td)',fontSize:'11px'}},['Edizione:']),(()=>{const b14=mk('button',{cls:'sm'+(ed==='2014'?' gold':''),style:{padding:'2px 8px',fontSize:'11px'}},[' 2014 ']);const b24=mk('button',{cls:'sm'+(ed==='2024'?' gold':''),style:{padding:'2px 8px',fontSize:'11px'}},[' 2024 ']);b14.addEventListener('click',()=>{C.conditionEdition='2014';save();const nc=buildConditionsCard();condCard.parentNode.replaceChild(nc,condCard);});b24.addEventListener('click',()=>{C.conditionEdition='2024';save();const nc=buildConditionsCard();condCard.parentNode.replaceChild(nc,condCard);});return ROW([b14,b24],{gap:'4px'});})()],{gap:'6px'})],{justifyContent:'space-between',alignItems:'center',marginBottom:'8px'});
     condCard.appendChild(hdrRow);
     const allConds=Object.keys(CONDITIONS);const active=C.conditions||[];
     const grid=mk('div',{style:{display:'flex',flexWrap:'wrap',gap:'5px',marginBottom:'8px'}});
@@ -2838,7 +2847,7 @@ function pgCombat(){
   const CONDITION_TYPES=['Accecato','Affascinato','Afferrato','Ammaliato','Assordato','Avvelenato','Esaurito','Incapacitato','Incaprettato','Invisibile','Paralizzato','Paura','Pietrificato','Privo di Sensi','Prono','Rallentato','Spaventato','Stupefatto','Trattenuto'];
   function buildResCard(){
     const card=CARD([]);
-    card.appendChild(LBL('Resistenze & Immunità'));
+    card.appendChild(LBL('Resistenze e immunità'));
     [
       {key:'resistances',label:'Resistenze',color:'var(--greenl)',bg:'rgba(42,107,58,0.15)'},
       {key:'immunities',label:'Immunità',color:'var(--gold)',bg:'rgba(201,168,76,0.1)'},
