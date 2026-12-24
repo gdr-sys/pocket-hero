@@ -1599,9 +1599,9 @@ function pgMain(){
         i.addEventListener('change',ev=>{C.xp=Number(ev.target.value)||0;save();render();});
         return i;
       })()],{style:{flex:'1'}}),
-      DIV([LBL('Comp.'),(()=>{const i=mk('input',{type:'text',value:String(C.prof||2),style:{width:'100%'}});i.addEventListener('change',ev=>{C.prof=Number(ev.target.value)||2;save();});return i;})()],{style:{flex:'1'}}),
-      DIV([LBL('Vel.'),(()=>{const i=mk('input',{type:'text',value:String(C.spd||30),style:{width:'100%'}});i.addEventListener('change',ev=>{C.spd=Number(ev.target.value)||30;save();});return i;})()],{style:{flex:'1'}}),
-      BTN('⚄',showDiceModal,'gold',{padding:'5px 10px'})
+      DIV([LBL('Bonus competenza'),(()=>{const i=mk('input',{type:'text',value:String(C.prof||2),style:{width:'100%'}});i.addEventListener('change',ev=>{C.prof=Number(ev.target.value)||2;save();});return i;})()],{style:{flex:'1'}}),
+      DIV([LBL('Velocità (m)'),(()=>{const i=mk('input',{type:'text',value:String(C.spd||30),style:{width:'100%'}});i.addEventListener('change',ev=>{C.spd=Number(ev.target.value)||30;save();});return i;})()],{style:{flex:'1'}}),
+      BTN('Tira dadi',showDiceModal,'gold',{padding:'5px 14px'})
     ],{marginTop:'6px',alignItems:'flex-end'})
   ]);
   p.appendChild(hCard);
@@ -1633,16 +1633,17 @@ function pgMain(){
     p.appendChild(xpCard);
   }
 
-  // Caratteristiche — solo input testo, niente +/-
-  const statsGrid=GRID(SK.map(k=>{
-    const modDiv=mk('div',{style:{fontSize:'24px',color:'var(--gl)',fontFamily:'var(--ft)',cursor:'pointer',lineHeight:'1',textAlign:'center'}},[fm(S[k])]);
-    const inp=mk('input',{type:'text',value:String(C[k]),style:{width:'100%',fontSize:'12px',marginTop:'2px',textAlign:'center'}});
+  // Caratteristiche in una tessera, come i valori di GM Screen: nome per intero, modificatore grande
+  // (toccandolo tiri la prova), punteggio sotto in un campo piccolo.
+  const NOMI_CAR={str:'Forza',dex:'Destrezza',con:'Costituzione',int:'Intelligenza',wis:'Saggezza',cha:'Carisma'};
+  const statsGrid=mk('div',{cls:'car-griglia'},SK.map(k=>{
+    const tira=mk('button',{cls:'car-mod',title:'Tira una prova di '+NOMI_CAR[k]},[fm(S[k])]);
+    tira.addEventListener('click',()=>showRoll('1d20'+fm(sm(C[k])),SN[k]));
+    const inp=mk('input',{type:'number',min:'1',max:'30',value:String(C[k]),cls:'car-punti','aria-label':'Punteggio di '+NOMI_CAR[k]});
     inp.addEventListener('change',ev=>{C[k]=Math.max(1,Math.min(30,Number(ev.target.value)||10));save();render();});
-    modDiv.addEventListener('click',()=>showRoll('1d20'+fm(sm(C[k])),SN[k]));
-    const card=CARD([LBL(SN[k]),modDiv,inp],{textAlign:'center',padding:'8px'});
-    return card;
-  }),'repeat(3,1fr)',6);
-  p.appendChild(statsGrid);
+    return mk('div',{cls:'car'},[mk('span',{cls:'car-nome'},[NOMI_CAR[k]]),tira,inp]);
+  }));
+  p.appendChild(CARD([LBL('Caratteristiche'),statsGrid]));
 
   // PF con cap
   function makePfCard(){
