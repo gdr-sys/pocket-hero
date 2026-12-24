@@ -1731,8 +1731,9 @@ function pgMain(){
       C.classes.push(newCls);
       if(newCls.name==='Druido')C.showWildshape=true;
       save();render();
-    },'sm gold')
-  ],{justifyContent:'space-between',alignItems:'center',marginBottom:'8px'}));
+    },'sm ghost'),
+    typeof Livello!=='undefined'&&totalLv<20?Livello.pulsante():null
+  ],{justifyContent:'space-between',alignItems:'center',marginBottom:'8px',gap:'8px'}));
 
   if(C.classes.length===0){
     // Modalità singola classe (legacy)
