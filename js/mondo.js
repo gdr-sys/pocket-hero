@@ -54,7 +54,7 @@ const Mondo = (() => {
     const note = h('button', { type: 'button', role: 'tab', 'aria-selected': sez === 'note' ? 'true' : 'false', class: sez === 'note' ? 'on' : '',
       onclick: () => { sez = 'note'; aperto = null; modifica = false; Diario.chiudi(); ridisegna(); } }, ['Note', Diario.quante() ? h('span', { class: 'mw-conta', text: String(Diario.quante()) }) : null]);
     const collegato = !!(C.dmCampaignCode || '').trim() && typeof DmToolkitSync !== 'undefined';
-    const nM = collegato ? Object.keys(DmToolkitSync.condivisi() || {}).length : 0;
+    const nM = collegato ? Object.keys(DmToolkitSync.condivisi() || {}).length + (typeof Tavolo !== 'undefined' && sez !== 'master' ? Tavolo.nuoviMessaggi() : 0) : 0;
     const master = collegato ? h('button', { type: 'button', role: 'tab', 'aria-selected': sez === 'master' ? 'true' : 'false', class: sez === 'master' ? 'on' : '',
       onclick: () => { sez = 'master'; aperto = null; modifica = false; Diario.chiudi(); ridisegna(); } }, ['Dal master', nM ? h('span', { class: 'mw-conta', text: String(nM) }) : null]) : null;
     return h('div', { class: 'mw-linguette', role: 'tablist', 'aria-label': 'Sezioni del diario' }, [note, master, ...SEZIONI.map(s => {
@@ -144,10 +144,13 @@ const Mondo = (() => {
       return;
     }
     const voci = Object.entries(tutto).map(([k, v]) => ({ k, v })).sort((a, b) => (b.v.at || 0) - (a.v.at || 0));
-    if (!voci.length) { p.appendChild(h('div', { class: 'mw-vuoto' }, [h('p', { text: 'Il master non ti ha ancora mostrato niente. Quando ti fa vedere un personaggio, un luogo o una fazione, lo trovi qui.' })])); return; }
     const v = aperto != null && tutto[aperto];
     if (!v) {
       aperto = null;
+      // Messaggi solo per te e riassunti delle sessioni, sopra le voci
+      const altri = typeof Tavolo !== 'undefined' ? Tavolo.blocchiMaster(p) : 0;
+      if (!voci.length) { if (!altri) p.appendChild(h('div', { class: 'mw-vuoto' }, [h('p', { text: 'Il master non ti ha ancora mostrato niente. Quando ti fa vedere un personaggio, un luogo o una fazione, ti scrive o ti manda il riassunto di una sessione, lo trovi qui.' })])); return; }
+      if (altri) p.appendChild(h('h3', { class: 'tv-sez-titolo', text: 'Quello che ti ha mostrato' }));
       p.appendChild(h('p', { class: 'mw-dm-spiega', text: 'Te li mostra il master da Pocket GM Screen. Si vedono solo con internet e non restano nella scheda.' }));
       const mazzo = h('div', { class: 'mw-mazzo' });
       voci.forEach(({ k, v }) => mazzo.appendChild(h('button', { type: 'button', class: 'mw-carta' + (v.immagine ? ' mw-carta-img' : ''), style: '--th:20', onclick: () => { aperto = k; ridisegna(); window.scrollTo(0, 0); } }, [
@@ -180,7 +183,8 @@ const Mondo = (() => {
     else if (aperto != null) dettaglio(p); else elenco(p);
     return p;
   }
-  return { pagina };
+  const vai = s => { sez = s; aperto = null; modifica = false; try { Diario.chiudi(); } catch (e) {} };
+  return { pagina, vai, sezione: () => sez };
 })();
 
 // La scheda chiama pgWorld() per la pagina Mondo

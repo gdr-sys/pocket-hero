@@ -232,6 +232,8 @@ const DmToolkitSync=(()=>{
       messagingSenderId:"872264957916",appId:["1:872264957916","web","37d3a98932a98c7fc4d919"].join(':')};
   };
   let _condivisi={},_condivisiJson='{}';
+  // Doni (PE, monete, oggetti) e messaggi del master per questo PG; riassunti e borsa del gruppo per tutti (nodo _gruppo)
+  let _posta={doni:{},messaggi:{}},_postaJson='',_gruppo=null,_gruppoJson='',_grRef=null,_grHandler=null;
   let _vivo=false,_ready=false,_authPromise=null,_listenerRef=null,_listenerHandler=null,_lastPushAt=0,_pushTimer=null;
 
   // Stessa normalizzazione usata da dm-toolkit (Sessione._slugNome): niente
@@ -350,6 +352,8 @@ const DmToolkitSync=(()=>{
   const refreshLink=async()=>{
     const ok=await _ensureAuth();
     if(_listenerRef&&_listenerHandler){try{_listenerRef.off('value',_listenerHandler);}catch(e){}_listenerRef=null;_listenerHandler=null;}
+    if(_grRef&&_grHandler){try{_grRef.off('value',_grHandler);}catch(e){}_grRef=null;_grHandler=null;_gruppo=null;_gruppoJson='';}
+    _posta={doni:{},messaggi:{}};_postaJson='';
     if(!ok)return;
     const ref=_ref();
     if(!ref)return;
@@ -358,17 +362,41 @@ const DmToolkitSync=(()=>{
       // Quello che il master mostra: solo in memoria, mai salvato nella scheda
       const cond=JSON.stringify((val&&val.condivisi)||{});
       if(cond!==_condivisiJson){_condivisiJson=cond;_condivisi=(val&&val.condivisi)||{};if(PG==='world'){try{render();}catch(e){}}}
+      const posta={doni:(val&&val.doni)||{},messaggi:(val&&val.messaggi)||{}},pj=JSON.stringify(posta);
+      if(pj!==_postaJson){_postaJson=pj;_posta=posta;_avvisa();}
       _applyIncoming(val);if(primo&&PG==='settings'){try{render();}catch(e){}}};
     ref.on('value',_listenerHandler);
     _listenerRef=ref;
+    // Il gruppo: riassunti delle sessioni e borsa comune
+    if(_grRef&&_grHandler){try{_grRef.off('value',_grHandler);}catch(e){}}
+    _grRef=ref.parent.child('_gruppo');
+    _grHandler=(snap)=>{const v=snap.val()||{},j=JSON.stringify(v);if(j!==_gruppoJson){_gruppoJson=j;_gruppo=v;_avvisa();}};
+    _grRef.on('value',_grHandler);
   };
+  // Qualcosa è cambiato dal master o dal gruppo: ridisegna senza rubare il campo a chi sta scrivendo
+  let _attesa=false;
+  const _avvisa=()=>{
+    if(typeof render!=='function')return;
+    const a=document.activeElement;
+    if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&document.getElementById('content')?.contains(a)){
+      if(_attesa)return;_attesa=true;
+      a.addEventListener('blur',()=>{_attesa=false;setTimeout(()=>{try{render();}catch(e){}},50);},{once:true});
+      return;
+    }
+    try{render();}catch(e){}
+  };
+  const _vivoOk=()=>navigator.onLine&&_vivo&&!!(C.dmCampaignCode||'').trim();
+  const posta=()=>_vivoOk()?_posta:null;
+  const gruppo=()=>_vivoOk()?(_gruppo||{}):null;
+  const refPg=()=>_ref();
+  const refGruppo=()=>{const r=_ref();return r?r.parent.child('_gruppo'):null;};
 
   const isLinked=()=>!!_ref();
 
   // spento: nessun codice · attesa: codice messo, Firebase non ha ancora risposto · vivo: collegato davvero
   const stato=()=>!(C.dmCampaignCode||'').trim()?'spento':(_ref()&&_vivo)?'vivo':'attesa';
   const condivisi=()=>(navigator.onLine&&_vivo&&(C.dmCampaignCode||'').trim())?_condivisi:null; // null: senza internet o non collegato
-  return{push,refreshLink,isLinked,stato,condivisi};
+  return{push,refreshLink,isLinked,stato,condivisi,posta,gruppo,refPg,refGruppo,nomeSlug:_slug};
 })();
 
 // ── HELPERS ──
@@ -2061,19 +2089,19 @@ function pgMain(){
     const caTot=(C.bac||10)+C.acm.filter(m=>m.on).reduce((a,m)=>a+(Number(m.v)||0),0);
     const iniz=S.dex+(C.featInitBonus||0);
     const pass=k=>10+skB({perc:'percezione',intu:'intuizione',indag:'indagare'}[k])+(C.passBonus[k]||0)+((C.featPassBonus||{})[k]||0);
-    const val=(et,v)=>mk('div',{cls:'ds-val'},[mk('span',{cls:'ds-et'},[et]),mk('span',{cls:'ds-num'},[v])]);
+    const val=(et,v,sp)=>{const e=mk(sp?'button':'div',{cls:'ds-val'+(sp?' ds-spiega':''),title:sp?'Da dove viene questo numero':null},[mk('span',{cls:'ds-et'},[et]),mk('span',{cls:'ds-num'},[v])]);if(sp)e.addEventListener('click',()=>Spiega.apri(sp[0],sp[1]));return e;};
     const inizB=mk('button',{cls:'ds-val ds-tira',title:'Tira l\'iniziativa'},[mk('span',{cls:'ds-et'},['Iniziativa']),mk('span',{cls:'ds-num'},[fm(iniz)])]);
     inizB.addEventListener('click',()=>showRoll('1d20'+fm(iniz),'Iniziativa'));
     const aperta=!!C._dsMod;
     const mod=mk('button',{cls:'ghost sm'},[aperta?'Fatto':'Modifica']);
     mod.addEventListener('click',()=>{C._dsMod=!aperta;save();render();});
     const card=CARD([ROW([LBL('Difesa e sensi'),mod],{justifyContent:'space-between',alignItems:'center'}),mk('div',{cls:'ds-griglia'},[
-      val('Classe armatura',String(caTot)),inizB,
+      val('Classe armatura',String(caTot),['ca']),inizB,
       val('Velocità',metri((C.spd||C.speed||30)+(C.featSpeedBonus||0))),
       val('Scurovisione',(Number(C.dkv)||0)?metri(C.dkv):'no'),
-      val('Percezione passiva',String(pass('perc'))),
-      val('Intuizione passiva',String(pass('intu'))),
-      val('Indagare passivo',String(pass('indag'))),
+      val('Percezione passiva',String(pass('perc')),['passiva','perc']),
+      val('Intuizione passiva',String(pass('intu')),['passiva','intu']),
+      val('Indagare passivo',String(pass('indag')),['passiva','indag']),
     ])]);
     if(aperta){
       const num=(et,get,set)=>{const i=mk('input',{type:'number',value:String(get())});i.addEventListener('change',ev=>{set(Number(ev.target.value)||0);save();render();});return mk('label',{cls:'ds-campo'},[mk('span',{},[et]),i]);};
@@ -2338,11 +2366,13 @@ function pgSkills(){
   // La competenza è una pillola; i bonus extra si cambiano con Modifica.
   const NOMI={str:'Forza',dex:'Destrezza',con:'Costituzione',int:'Intelligenza',wis:'Saggezza',cha:'Carisma'};
   const mod=!!C._abMod;
-  const riga=(nome,sotto,tot,stato,onStato,bonus,onBonus,tiro)=>{
+  const riga=(nome,sotto,tot,stato,onStato,bonus,onBonus,tiro,sp)=>{
     const r=mk('div',{cls:'ab-riga'+(stato?' comp':'')});
     const t=mk('button',{cls:'ab-tot',title:'Tira '+nome},[fm(tot)]);t.addEventListener('click',tiro);
     r.appendChild(t);
-    r.appendChild(mk('div',{cls:'ab-nome'},[mk('span',{},[nome]),mk('span',{cls:'ab-car'},[sotto])]));
+    const nm=mk('button',{cls:'ab-nome',title:'Da dove viene '+fm(tot)+'?'},[mk('span',{},[nome]),mk('span',{cls:'ab-car'},[sotto])]);
+    nm.addEventListener('click',()=>Spiega.apri(sp[0],sp[1]));
+    r.appendChild(nm);
     if(mod){
       const i=mk('input',{type:'number',value:String(bonus||0),'aria-label':'Bonus extra per '+nome,title:'Bonus extra'});
       i.addEventListener('change',ev=>{onBonus(Number(ev.target.value)||0);save();render();});
@@ -2361,7 +2391,7 @@ function pgSkills(){
   ['str','dex','con','int','wis','cha'].forEach(k=>{
     const prof=!!(C.sp||{})[k];
     const tot=S[k]+(prof?pb:0)+((C.spBonus||{})[k]||0);
-    svList.appendChild(riga(NOMI[k],SL[k],tot,prof?1:0,()=>{C.sp[k]=!prof;save();render();},(C.spBonus||{})[k]||0,v=>{C.spBonus[k]=v;},()=>showRoll('1d20'+fm(tot),'Tiro salvezza su '+NOMI[k])));
+    svList.appendChild(riga(NOMI[k],SL[k],tot,prof?1:0,()=>{C.sp[k]=!prof;save();render();},(C.spBonus||{})[k]||0,v=>{C.spBonus[k]=v;},()=>showRoll('1d20'+fm(tot),'Tiro salvezza su '+NOMI[k]),['ts',k]));
   });
   svCard.appendChild(svList);
   p.appendChild(svCard);
@@ -2372,12 +2402,12 @@ function pgSkills(){
     const stato=s.e?2:s.p?1:0;
     // un tocco: niente → competente → maestria → niente
     const giro=()=>{const n=(stato+1)%3;C.sk[name].p=n>=1;C.sk[name].e=n===2;save();render();};
-    skList.appendChild(riga(nomeAb(name),NOMI[s.s]||SL[s.s],skB(name),stato,giro,(C.skBonus||{})[name]||0,v=>{C.skBonus[name]=v;},()=>showRoll('1d20'+fm(skB(name)),nomeAb(name))));
+    skList.appendChild(riga(nomeAb(name),NOMI[s.s]||SL[s.s],skB(name),stato,giro,(C.skBonus||{})[name]||0,v=>{C.skBonus[name]=v;},()=>showRoll('1d20'+fm(skB(name)),nomeAb(name)),['abilita',name]));
   });
   const skMod=mk('button',{cls:'ghost sm'},[mod?'Fatto':'Modifica']);
   skMod.addEventListener('click',()=>{C._abMod=!mod;save();render();});
   p.appendChild(CARD([ROW([LBL('Abilità'),skMod],{justifyContent:'space-between',alignItems:'center'}),
-    mk('p',{cls:'ab-aiuto'},['Tocca il numero per tirare. Tocca la pillola a destra per segnare competenza o maestria.']),skList]));
+    mk('p',{cls:'ab-aiuto'},['Tocca il numero per tirare, il nome per vedere da dove viene il numero, la pillola a destra per segnare competenza o maestria.']),skList]));
 
   // Competenze
   p.appendChild(CARD([LBL('Lingue e competenze'),
@@ -2479,16 +2509,16 @@ function pgCombat(){
   if(!C.passBonus)C.passBonus={perc:0,intu:0,indag:0};
   const iniz=S.dex+(C.featInitBonus||0);
   const pass=k=>10+skB({perc:'percezione',intu:'intuizione',indag:'indagare'}[k])+(C.passBonus[k]||0)+((C.featPassBonus||{})[k]||0);
-  const val=(et,v,extra)=>mk('div',{cls:'ds-val'+(extra?' '+extra:'')},[mk('span',{cls:'ds-et'},[et]),mk('span',{cls:'ds-num'},[v])]);
-  const caVal=val('Classe armatura','');caVal.querySelector('.ds-num').appendChild(acTotalEl);acTotalEl.removeAttribute('style');
+  const val=(et,v,extra,sp)=>{const e=mk(sp?'button':'div',{cls:'ds-val'+(extra?' '+extra:'')+(sp?' ds-spiega':''),title:sp?'Da dove viene questo numero':null},[mk('span',{cls:'ds-et'},[et]),mk('span',{cls:'ds-num'},[v])]);if(sp)e.addEventListener('click',()=>Spiega.apri(sp[0],sp[1]));return e;};
+  const caVal=val('Classe armatura','',null,['ca']);caVal.querySelector('.ds-num').appendChild(acTotalEl);acTotalEl.removeAttribute('style');
   const inizVal=mk('button',{cls:'ds-val ds-tira',title:'Tira l\'iniziativa'},[mk('span',{cls:'ds-et'},['Iniziativa']),mk('span',{cls:'ds-num'},[fm(iniz)])]);
   inizVal.addEventListener('click',()=>showRoll('1d20'+fm(iniz),'Iniziativa'));
   const dsGriglia=mk('div',{cls:'ds-griglia'},[
     caVal,inizVal,
     val('Velocità',metri((C.spd||C.speed||30)+(C.featSpeedBonus||0))),
-    val('Percezione passiva',String(pass('perc'))),
-    val('Intuizione passiva',String(pass('intu'))),
-    val('Indagare passivo',String(pass('indag'))),
+    val('Percezione passiva',String(pass('perc')),null,['passiva','perc']),
+    val('Intuizione passiva',String(pass('intu')),null,['passiva','intu']),
+    val('Indagare passivo',String(pass('indag')),null,['passiva','indag']),
   ]);
   const dsAperta=!!C._dsMod;
   const dsBtn=mk('button',{cls:'ghost sm'},[dsAperta?'Fatto':'Modifica']);
@@ -3005,7 +3035,7 @@ function pgSpells(){
       const t=baseVal+(C[key]||[]).filter(m=>m.on).reduce((a,m)=>a+(Number(m.v)||0),0);
       modsDiv.appendChild(ROW([
         LBL(label,{flex:'1',minWidth:'0',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}),
-        mk('div',{id:'spell-'+key+'-total',style:{color:'var(--gl)',fontFamily:'var(--ft)',fontSize:'20px',lineHeight:'1',flexShrink:'0'}},[String(t)]),
+        (()=>{const b=mk('button',{id:'spell-'+key+'-total',cls:'sp-num',title:'Da dove viene questo numero'},[String(t)]);b.addEventListener('click',()=>Spiega.apri(key==='dcMods'?'cd':'att'));return b;})(),
         BTN('+',()=>{C[key].push({n:'',v:0,on:false});save();refresh();},'sm ghost',{style:{flexShrink:'0',marginLeft:'4px'}})
       ],{alignItems:'center',gap:'4px',marginBottom:'4px'}));
       (C[key]||[]).forEach((m,i)=>{
@@ -3294,6 +3324,8 @@ function pgInventory(){
   coinsCard.appendChild(griglia);
   coinsCard.appendChild(mk('p',{cls:'mo-tot'},['In tutto: '+(Math.round(tot*100)/100).toLocaleString('it-IT')+' mo']));
   p.appendChild(coinsCard);
+  // Borsa del gruppo (solo se la scheda è collegata a una campagna di Pocket GM Screen)
+  if(typeof Tavolo!=='undefined'){const bg=Tavolo.borsa();if(bg)p.appendChild(bg);}
 
   // ── Aggiungi dal Database (equipaggiamento + oggetti magici SRD 2014/2024) ──
   // Stessa fonte dati del dm-toolkit: si scrive il nome, si scelgono i risultati
@@ -5242,6 +5274,7 @@ function render(){
     case 'settings':pg=pgSettings();break;
     default:pg=pgMain();
   }
+  if(typeof Tavolo!=='undefined'){try{const av=Tavolo.avvisi();if(av)ct.appendChild(av);}catch(e){console.warn(e);}}
   ct.appendChild(pg);
   updateHdr();
   renderNav();

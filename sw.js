@@ -2,10 +2,10 @@
 // Funziona anche senza internet, come Pocket GM Screen: la scheda si apre e si usa offline,
 // i dati restano nel browser; il salvataggio nel cloud riparte quando torna la rete.
 // Cambiare il numero quando cambia l'elenco dei file, cosi' si scarica tutto di nuovo.
-const CACHE_NAME = 'pocket-hero-v4';
+const CACHE_NAME = 'pocket-hero-v5';
 const APP_SHELL = [
   './', './index.html', './manifest.json',
-  './css/caratteri.css', './css/scheda.css', './css/pocket.css', './css/guida.css', './css/mondo.css',
+  './css/caratteri.css', './css/scheda.css', './css/pocket.css', './css/guida.css', './css/mondo.css', './css/tavolo.css',
   './icons/favicon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
   './assets/fonts/figtree-400-latin-3c512d.woff2','./assets/fonts/figtree-400-latin-ext-467cc9.woff2','./assets/fonts/figtree-400i-latin-e8e776.woff2','./assets/fonts/figtree-400i-latin-ext-6bec9b.woff2','./assets/fonts/gloock-400-latin-d8b731.woff2','./assets/fonts/gloock-400-latin-ext-2fbf99.woff2',
   './img/scene/abilita.webp','./img/scene/battaglia.webp','./img/scene/compagno.webp','./img/scene/diario.webp','./img/scene/eroe.webp','./img/scene/forma.webp','./img/scene/gruppo.webp','./img/scene/homebrew.webp','./img/scene/magia.webp','./img/scene/privilegi.webp','./img/scene/ritratto.webp','./img/scene/schermo.webp','./img/scene/zaino.webp',
