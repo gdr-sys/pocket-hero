@@ -347,3 +347,11 @@ html body #action-tracker { position: static !important; background: none !impor
 .at-pill.usata { background: color-mix(in oklch, var(--testo) 9%, transparent); color: var(--testo-quieto); text-decoration: line-through; }
 .at-nuovo { background: none; color: var(--ac-testo); }
 .ba-accedi svg { margin-right: 2px; }
+
+/* Leggibilità come GM Screen: i testi minuscoli della scheda originale (9-13px in linea) salgono a misure leggibili */
+#content [style*="font-size: 9px"], #content [style*="font-size: 10px"] { font-size: .78rem !important; }
+#content [style*="font-size: 11px"] { font-size: .82rem !important; }
+#content [style*="font-size: 12px"] { font-size: .88rem !important; }
+#content [style*="font-size: 13px"] { font-size: .94rem !important; }
+#content [style*="letter-spacing"]:not(h1):not(h2) { letter-spacing: 0 !important; }
+#content input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--ac); }

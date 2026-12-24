@@ -58,3 +58,13 @@ html body .mw-campo-nome { font-family: var(--font-titoli) !important; font-size
   .mw-iniz { font-size: 4.5rem; }
   .mw-barra button { padding: 10px 14px; }
 }
+
+/* Sul computer le locandine sono più grandi, come nella Wiki di GM Screen, e la lettera resta in alto */
+@media (min-width: 900px) {
+  .mw-mazzo { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
+  .mw-mono { font-size: 7.5rem; top: 8px; }
+  .mw-carta { padding: 20px; }
+}
+.mw-carta { justify-content: flex-end; }
+.mw-carta > .mw-indice { margin-top: auto; }
+.mw-mono { top: 6px; line-height: .9; }
