@@ -446,3 +446,22 @@ html body .inc-cat { width: auto !important; min-height: 34px; padding: 4px 10px
 .inc-via { min-height: 34px; padding: 4px 10px; font-size: .85rem; }
 .inc-det { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 8px; padding: 12px; border-radius: 12px; background: color-mix(in oklch, var(--testo) 5%, transparent); }
 .inc-det label { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; font-weight: 600; color: var(--testo-quieto); }
+
+/* Privilegi, tratti e talenti: da leggere */
+.pv-gruppo { margin: 18px 0 4px; font: 700 .85rem var(--font-testo); color: var(--testo-quieto); display: flex; align-items: center; gap: 8px; }
+.pv-gruppo::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--pv); }
+.card > .row + .pv-gruppo { margin-top: 4px; }
+.pv { padding: 14px 0; border-top: 1px solid var(--filo); }
+.pv-gruppo + .pv { border-top: 0; padding-top: 6px; }
+.pv-testa { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.pv-nome { margin: 0; flex: 1 1 auto; font: 400 1.35rem/1.2 var(--font-titoli); color: var(--testo); }
+.pv-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pv-pill { padding: 2px 10px; border-radius: 999px; background: color-mix(in oklch, var(--ac) 20%, transparent); color: var(--ac-testo); font-size: .8rem; font-weight: 600; }
+.pv-pill.quieta { background: color-mix(in oklch, var(--testo) 9%, transparent); color: var(--testo-quieto); }
+.pv-mod { margin-left: auto; }
+.pv-testo { margin: 8px 0 0; font-size: 1.02rem; line-height: 1.6; color: var(--testo-medio); max-width: 70ch; white-space: pre-wrap; }
+.pv-testo.vuoto { color: var(--testo-quieto); font-style: italic; }
+.pv-campi { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-top: 10px; }
+.pv-campi label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--testo-quieto); }
+html body .pv-area { width: 100%; min-height: 140px; margin-top: 10px; font-size: 1rem !important; line-height: 1.55; }
+.pv-via { margin-top: 8px; color: var(--pericolo) !important; }

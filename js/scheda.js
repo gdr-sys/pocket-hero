@@ -4711,6 +4711,44 @@ const FEATS_DB=[
   {name:'Adepto della Metamagia',en:'Metamagic Adept',ed:'2024',desc:'Impara 2 opzioni metamagiche. Ottieni 2 punti stregoneria extra.'},
 ];
 
+// Privilegi, tratti e talenti da leggere: titolo, tipo di azione e testo grande.
+// I campi (nome, tipo, descrizione) si aprono solo con Modifica.
+const NOME_TIPO={'Azione':'Azione','Azione Bonus':'Azione bonus','Reazione':'Reazione','Movimento':'Movimento','Passiva':'Sempre attivi','Turn Start':'A inizio turno','Risorsa':'Risorse','Altro':'Altro'};
+function schedaPrivilegio(f,arr,i,o){
+  o=o||{};
+  const aperta=!!f._mod;
+  const card=mk('article',{cls:'pv'+(aperta?' aperta':'')});
+  const testa=mk('div',{cls:'pv-testa'});
+  testa.appendChild(mk('h3',{cls:'pv-nome'},[f.name||'Senza nome']));
+  const pill=[];
+  // il tipo di azione lo dice già il titolo del gruppo
+  if(o.tag&&f.tag)pill.push(mk('span',{cls:'pv-pill quieta'},[f.tag]));
+  if(o.edizione&&f.ed)pill.push(mk('span',{cls:'pv-pill quieta'},[f.ed==='Custom'?'personalizzato':f.ed]));
+  if(pill.length)testa.appendChild(mk('div',{cls:'pv-pills'},pill));
+  const mod=mk('button',{cls:'ghost sm pv-mod'},[aperta?'Fatto':'Modifica']);
+  mod.addEventListener('click',()=>{arr[i]._mod=!aperta;save();render();});
+  testa.appendChild(mod);
+  card.appendChild(testa);
+  if(!aperta){
+    card.appendChild(f.desc?mk('p',{cls:'pv-testo'},[f.desc]):mk('p',{cls:'pv-testo vuoto'},['Nessuna descrizione: tocca Modifica per scriverla.']));
+  } else {
+    const campi=mk('div',{cls:'pv-campi'});
+    if(o.nomeLibero)campi.appendChild(mk('label',{},[mk('span',{},['Nome']),TI(f.name||'',v=>{arr[i].name=v;save();},'Nome',{})]));
+    const sel=mk('select',{});
+    Object.keys(NOME_TIPO).forEach(t=>{const op=mk('option',{value:t},[NOME_TIPO[t]]);if((f.actionType||'Passiva')===t)op.selected=true;sel.appendChild(op);});
+    sel.addEventListener('change',ev=>{arr[i].actionType=ev.target.value;save();});
+    campi.appendChild(mk('label',{},[mk('span',{},['Quando si usa']),sel]));
+    if(o.tag)campi.appendChild(mk('label',{},[mk('span',{},['Da dove viene']),TI(f.tag||'',v=>{arr[i].tag=v;save();},'Classe, specie…',{})]));
+    card.appendChild(campi);
+    const ta=TA(f.desc||'',v=>{arr[i].desc=v;save();},'Cosa fa');
+    ta.className='pv-area';ta.removeAttribute('style');
+    card.appendChild(ta);
+    const el=mk('button',{cls:'ghost sm pv-via'},['Elimina']);
+    el.addEventListener('click',()=>{if(confirm('Eliminare "'+(f.name||'senza nome')+'"?')){arr.splice(i,1);save();render();}});
+    card.appendChild(el);
+  }
+  return card;
+}
 function pgFeatures(){
   const p=mk('div',{cls:'page'});
   if(!C.classFeatures)C.classFeatures=[];
@@ -4735,7 +4773,7 @@ function pgFeatures(){
     // Header con titolo e pulsante aggiungi
     sec.appendChild(ROW([
       LBL(title,{marginBottom:'0',color:color}),
-      BTN('+ Aggiungi',()=>{C[key].push({name:'',desc:'',actionType:'Passiva',tag:''});save();render();},'sm')
+      BTN('+ Aggiungi',()=>{C[key].push({name:'',desc:'',actionType:'Passiva',tag:'',_mod:true});save();render();},'sm')
     ],{justifyContent:'space-between',alignItems:'center',marginBottom:'8px'}));
 
     if((list||[]).length===0){
@@ -4757,74 +4795,20 @@ function pgFeatures(){
     ACTION_TYPES.forEach(type=>{
       const items=groups[type]||[];
       if(items.length===0)return;
-      const groupColor=ACTION_COLORS[type]||'var(--td)';
-      const groupKey=key+'_group_'+type;
-      const isGroupOpen=(C._groupOpen||{})[groupKey]!==false;
-
-      // Header gruppo collassabile
-      const groupHdr=mk('div',{style:{
-        display:'flex',alignItems:'center',gap:'8px',
-        padding:'5px 8px',marginTop:'8px',marginBottom:'4px',
-        background:'rgba(0,0,0,0.2)',borderRadius:'5px',
-        cursor:'pointer',userSelect:'none',
-        borderLeft:'3px solid '+groupColor,
-      }});
-      groupHdr.appendChild(mk('span',{style:{color:groupColor,fontSize:'11px',fontFamily:'var(--ft)',letterSpacing:'1px',flex:'1',textTransform:'uppercase'}},[type]));
-      groupHdr.appendChild(mk('span',{style:{color:'var(--td)',fontSize:'10px',background:'rgba(255,255,255,0.05)',borderRadius:'8px',padding:'0 6px'}},[String(items.length)]));
-      groupHdr.appendChild(mk('span',{style:{color:'var(--td)',fontSize:'11px'}},[isGroupOpen?'▲':'▼']));
-      groupHdr.addEventListener('click',()=>{
-        if(!C._groupOpen)C._groupOpen={};
-        C._groupOpen[groupKey]=!isGroupOpen;
-        save();render();
-      });
-      sec.appendChild(groupHdr);
-
-      if(!isGroupOpen)return;
-
-      items.forEach(({f,i})=>{
-        const isOpen=f._open!==false;
-        const card=mk('div',{style:{marginTop:'4px',border:'1px solid rgba(90,62,27,0.3)',borderRadius:'6px',overflow:'hidden'}});
-
-        // Nome row con tipo azione e tag
-        const nameRow=mk('div',{style:{display:'flex',alignItems:'center',gap:'6px',padding:'5px 8px',background:'rgba(0,0,0,0.15)'}});
-        const tog=mk('span',{style:{color:'var(--td)',fontSize:'11px',cursor:'pointer',flexShrink:0}},[isOpen?'▲':'▼']);
-        tog.addEventListener('click',()=>{C[key][i]._open=!isOpen;save();render();});
-        nameRow.appendChild(tog);
-        nameRow.appendChild(TI(f.name||'',v=>{C[key][i].name=v;save();},'Nome abilità...',{flex:'1',fontFamily:'var(--ft)',fontSize:'12px',background:'transparent',border:'none',borderBottom:'1px solid var(--border)',borderRadius:'0'}));
-        // Tag classe/razza opzionale
-        nameRow.appendChild(TI(f.tag||'',v=>{C[key][i].tag=v;save();},'Tag...',{width:'70px',fontSize:'10px',color:'var(--td)',background:'transparent',border:'none',borderBottom:'1px solid rgba(90,62,27,0.3)',borderRadius:'0'}));
-        nameRow.appendChild(BTN('✕',()=>{C[key].splice(i,1);save();render();},'ghost sm'));
-        card.appendChild(nameRow);
-
-        if(isOpen){
-          // Selettore tipo azione
-          const typeSel=mk('select',{style:{background:'var(--card)',border:'none',borderBottom:'1px solid var(--border)',color:groupColor,borderRadius:'0',padding:'3px 6px',fontSize:'11px',width:'calc(100% - 12px)',margin:'4px 6px 0',display:'block'}});
-          ACTION_TYPES.forEach(t=>{
-            const o=mk('option',{value:t},[t]);
-            if((f.actionType||'Passiva')===t)o.selected=true;
-            typeSel.appendChild(o);
-          });
-          typeSel.addEventListener('change',ev=>{C[key][i].actionType=ev.target.value;save();render();});
-          card.appendChild(typeSel);
-
-          const ta=TA(f.desc||'',v=>{C[key][i].desc=v;save();},'Descrizione...');
-          ta.style.margin='4px 6px 6px';ta.style.width='calc(100% - 12px)';ta.style.minHeight='70px';ta.style.fontSize='12px';
-          card.appendChild(ta);
-        }
-        sec.appendChild(card);
-      });
+      sec.appendChild(mk('h4',{cls:'pv-gruppo',style:{'--pv':ACTION_COLORS[type]||'var(--td)'}},[NOME_TIPO[type]||type]));
+      items.forEach(({f,i})=>sec.appendChild(schedaPrivilegio(f,C[key],i,{nomeLibero:true,tag:true})));
     });
     return sec;
   }
 
-  p.appendChild(makeFeatureSection('Privilegi di Classe','var(--gold)',C.classFeatures,'classFeatures'));
-  p.appendChild(makeFeatureSection('Tratti di Razza','var(--greenl)',C.raceFeatures,'raceFeatures'));
+  p.appendChild(makeFeatureSection('Privilegi di classe','var(--gold)',C.classFeatures,'classFeatures'));
+  p.appendChild(makeFeatureSection('Tratti di specie','var(--greenl)',C.raceFeatures,'raceFeatures'));
 
   // ── Talenti ──
   const featCard=CARD([]);
   featCard.appendChild(ROW([
     LBL('Talenti',{marginBottom:'0',color:'var(--gl)'}),
-    BTN('+ Personalizzato',()=>{C.selectedFeats.push({name:'',desc:'',ed:'Custom',actionType:'Passiva'});save();render();},'sm')
+    BTN('+ Personalizzato',()=>{C.selectedFeats.push({name:'',desc:'',ed:'Custom',actionType:'Passiva',_mod:true});save();render();},'sm')
   ],{justifyContent:'space-between',alignItems:'center',marginBottom:'8px'}));
 
   // Talenti selezionati raggruppati per tipo azione
@@ -4840,46 +4824,8 @@ function pgFeatures(){
     ACTION_TYPES.forEach(type=>{
       const items=featGroups[type]||[];
       if(items.length===0)return;
-      const groupColor=ACTION_COLORS[type]||'var(--td)';
-      const groupKey='feats_group_'+type;
-      const isGroupOpen=(C._groupOpen||{})[groupKey]!==false;
-
-      const groupHdr=mk('div',{style:{display:'flex',alignItems:'center',gap:'8px',padding:'5px 8px',marginTop:'6px',marginBottom:'3px',background:'rgba(0,0,0,0.2)',borderRadius:'5px',cursor:'pointer',userSelect:'none',borderLeft:'3px solid '+groupColor}});
-      groupHdr.appendChild(mk('span',{style:{color:groupColor,fontSize:'11px',fontFamily:'var(--ft)',letterSpacing:'1px',flex:'1',textTransform:'uppercase'}},[type]));
-      groupHdr.appendChild(mk('span',{style:{color:'var(--td)',fontSize:'10px',background:'rgba(255,255,255,0.05)',borderRadius:'8px',padding:'0 6px'}},[String(items.length)]));
-      groupHdr.appendChild(mk('span',{style:{color:'var(--td)',fontSize:'11px'}},[isGroupOpen?'▲':'▼']));
-      groupHdr.addEventListener('click',()=>{if(!C._groupOpen)C._groupOpen={};C._groupOpen[groupKey]=!isGroupOpen;save();render();});
-      featCard.appendChild(groupHdr);
-
-      if(!isGroupOpen)return;
-
-      items.forEach(({ft,i})=>{
-        const isOpen=ft._open!==false;
-        const card=mk('div',{style:{marginTop:'4px',border:'1px solid rgba(201,168,76,0.3)',borderRadius:'6px',overflow:'hidden'}});
-        const nameRow=ROW([
-          mk('span',{style:{color:'var(--td)',fontSize:'11px',cursor:'pointer',flexShrink:0}},[isOpen?'▲':'▼']),
-          mk('span',{style:{color:'var(--gl)',fontFamily:'var(--ft)',fontSize:'12px',flex:'1'}},[ft.name||'Talento']),
-          ft.ed?mk('span',{style:{fontSize:'10px',color:'var(--td)',fontFamily:'monospace',border:'1px solid var(--border)',borderRadius:'3px',padding:'0 4px'}},[ft.ed]):mk('span',{},['']),
-          BTN('✕',()=>{C.selectedFeats.splice(i,1);save();render();},'ghost sm')
-        ],{gap:'6px',padding:'5px 8px',background:'rgba(201,168,76,0.06)'});
-        nameRow.children[0].addEventListener('click',()=>{C.selectedFeats[i]._open=!isOpen;save();render();});
-        card.appendChild(nameRow);
-        if(isOpen){
-          const typeSel=mk('select',{style:{background:'var(--card)',border:'none',borderBottom:'1px solid var(--border)',color:groupColor,borderRadius:'0',padding:'3px 6px',fontSize:'11px',width:'calc(100% - 12px)',margin:'4px 6px 0',display:'block'}});
-          ACTION_TYPES.forEach(t=>{const o=mk('option',{value:t},[t]);if((ft.actionType||'Passiva')===t)o.selected=true;typeSel.appendChild(o);});
-          typeSel.addEventListener('change',ev=>{C.selectedFeats[i].actionType=ev.target.value;save();render();});
-          card.appendChild(typeSel);
-          if(ft.ed==='Custom'){
-            const nI=TI(ft.name||'',v=>{C.selectedFeats[i].name=v;save();},'Nome talento',{fontSize:'12px',margin:'4px 6px 0'});
-            nI.style.width='calc(100% - 12px)';
-            card.appendChild(nI);
-          }
-          const ta=TA(ft.desc||'',v=>{C.selectedFeats[i].desc=v;save();},'Descrizione...');
-          ta.style.margin='4px 6px 6px';ta.style.width='calc(100% - 12px)';ta.style.minHeight='60px';ta.style.fontSize='12px';
-          card.appendChild(ta);
-        }
-        featCard.appendChild(card);
-      });
+      featCard.appendChild(mk('h4',{cls:'pv-gruppo',style:{'--pv':ACTION_COLORS[type]||'var(--td)'}},[NOME_TIPO[type]||type]));
+      items.forEach(({ft,i})=>featCard.appendChild(schedaPrivilegio(ft,C.selectedFeats,i,{nomeLibero:ft.ed==='Custom',edizione:true})));
     });
   }
 
