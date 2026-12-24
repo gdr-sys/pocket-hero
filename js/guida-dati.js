@@ -74,8 +74,8 @@ const G_CLASSI = {
       2024: [['Ispirazione bardica', 'Azione bonus: un alleato entro 18 m riceve un d6 da aggiungere a un tiro di d20 fallito. Usi pari al modificatore di Carisma per riposo lungo.', 'Azione Bonus']],
     },
     kit: {
-      2014: { oggetti: ['Stocco', 'Dotazione da diplomatico', 'Liuto', 'Armatura di cuoio', 'Pugnale'], armatura: 'Cuoio', oro: '5d4 × 10 mo' },
-      2024: { oggetti: ['Armatura di cuoio', '2 Pugnali', 'Strumento musicale', 'Dotazione da intrattenitore'], armatura: 'Cuoio', mo: 19, alt: 90 },
+      2014: { oggetti: ['Stocco', 'Dotazione da diplomatico', 'Liuto', 'Armatura di cuoio', 'Pugnale'], armatura: 'Armatura di cuoio', oro: '5d4 × 10 mo' },
+      2024: { oggetti: ['Armatura di cuoio', '2 Pugnali', 'Strumento musicale', 'Dotazione da intrattenitore'], armatura: 'Armatura di cuoio', mo: 19, alt: 90 },
     },
   },
   Chierico: {
@@ -91,8 +91,8 @@ const G_CLASSI = {
     ] } },
     priv: { 2014: [], 2024: [] },
     kit: {
-      2014: { oggetti: ['Mazza', 'Armatura a scaglie', 'Balestra leggera', '20 Quadrelli', 'Dotazione da sacerdote', 'Scudo', 'Simbolo sacro'], armatura: 'Scaglie', scudo: true, oro: '5d4 × 10 mo' },
-      2024: { oggetti: ['Giaco di maglia', 'Scudo', 'Mazza', 'Simbolo sacro', 'Dotazione da sacerdote'], armatura: 'Cotta di Maglia', scudo: true, mo: 7, alt: 110 },
+      2014: { oggetti: ['Mazza', 'Armatura a scaglie', 'Balestra leggera', '20 Quadrelli', 'Dotazione da sacerdote', 'Scudo', 'Simbolo sacro'], armatura: 'Corazza a scaglie', scudo: true, oro: '5d4 × 10 mo' },
+      2024: { oggetti: ['Giaco di maglia', 'Scudo', 'Mazza', 'Simbolo sacro', 'Dotazione da sacerdote'], armatura: 'Giaco di maglia', scudo: true, mo: 7, alt: 110 },
     },
   },
   Druido: {
@@ -108,8 +108,8 @@ const G_CLASSI = {
     ] } },
     priv: { 2014: [], 2024: [] },
     kit: {
-      2014: { oggetti: ['Scudo di legno', 'Scimitarra', 'Armatura di cuoio', 'Dotazione da esploratore', 'Focus druidico'], armatura: 'Cuoio', scudo: true, oro: '2d4 × 10 mo' },
-      2024: { oggetti: ['Armatura di cuoio', 'Scudo', 'Falcetto', 'Focus druidico (bastone)', 'Dotazione da esploratore', 'Borsa da erborista'], armatura: 'Cuoio', scudo: true, mo: 9, alt: 50 },
+      2014: { oggetti: ['Scudo di legno', 'Scimitarra', 'Armatura di cuoio', 'Dotazione da esploratore', 'Focus druidico'], armatura: 'Armatura di cuoio', scudo: true, oro: '2d4 × 10 mo' },
+      2024: { oggetti: ['Armatura di cuoio', 'Scudo', 'Falcetto', 'Focus druidico (bastone)', 'Dotazione da esploratore', 'Borsa da erborista'], armatura: 'Armatura di cuoio', scudo: true, mo: 9, alt: 50 },
     },
   },
   Guerriero: {
@@ -124,8 +124,8 @@ const G_CLASSI = {
     },
     padr: { 2024: 3 },
     kit: {
-      2014: { oggetti: ['Cotta di maglia', 'Spada lunga', 'Scudo', 'Balestra leggera', '20 Quadrelli', 'Dotazione da avventuriero'], armatura: 'Cotta di Maglie', scudo: true, oro: '5d4 × 10 mo' },
-      2024: { oggetti: ['Cotta di maglia', 'Spadone', 'Mazzafrusto', '8 Giavellotti', 'Dotazione da avventuriero'], armatura: 'Cotta di Maglie', mo: 4, alt: 155 },
+      2014: { oggetti: ['Cotta di maglia', 'Spada lunga', 'Scudo', 'Balestra leggera', '20 Quadrelli', 'Dotazione da avventuriero'], armatura: 'Cotta di maglia', scudo: true, oro: '5d4 × 10 mo' },
+      2024: { oggetti: ['Cotta di maglia', 'Spadone', 'Mazzafrusto', '8 Giavellotti', 'Dotazione da avventuriero'], armatura: 'Cotta di maglia', mo: 4, alt: 155 },
     },
   },
   Ladro: {
@@ -141,8 +141,8 @@ const G_CLASSI = {
     },
     padr: { 2024: 2 },
     kit: {
-      2014: { oggetti: ['Stocco', 'Arco corto', '20 Frecce', 'Dotazione da scassinatore', 'Armatura di cuoio', '2 Pugnali', 'Arnesi da scasso'], armatura: 'Cuoio', oro: '4d4 × 10 mo' },
-      2024: { oggetti: ['Armatura di cuoio', '2 Pugnali', 'Spada corta', 'Arco corto', '20 Frecce', 'Arnesi da scasso', 'Dotazione da scassinatore'], armatura: 'Cuoio', mo: 8, alt: 100 },
+      2014: { oggetti: ['Stocco', 'Arco corto', '20 Frecce', 'Dotazione da scassinatore', 'Armatura di cuoio', '2 Pugnali', 'Arnesi da scasso'], armatura: 'Armatura di cuoio', oro: '4d4 × 10 mo' },
+      2024: { oggetti: ['Armatura di cuoio', '2 Pugnali', 'Spada corta', 'Arco corto', '20 Frecce', 'Arnesi da scasso', 'Dotazione da scassinatore'], armatura: 'Armatura di cuoio', mo: 8, alt: 100 },
     },
   },
   Mago: {
@@ -188,8 +188,8 @@ const G_CLASSI = {
     },
     padr: { 2024: 2 },
     kit: {
-      2014: { oggetti: ['Spada lunga', 'Scudo', '5 Giavellotti', 'Dotazione da sacerdote', 'Cotta di maglia', 'Simbolo sacro'], armatura: 'Cotta di Maglie', scudo: true, oro: '5d4 × 10 mo' },
-      2024: { oggetti: ['Cotta di maglia', 'Scudo', 'Spada lunga', '6 Giavellotti', 'Simbolo sacro', 'Dotazione da sacerdote'], armatura: 'Cotta di Maglie', scudo: true, mo: 9, alt: 150 },
+      2014: { oggetti: ['Spada lunga', 'Scudo', '5 Giavellotti', 'Dotazione da sacerdote', 'Cotta di maglia', 'Simbolo sacro'], armatura: 'Cotta di maglia', scudo: true, oro: '5d4 × 10 mo' },
+      2024: { oggetti: ['Cotta di maglia', 'Scudo', 'Spada lunga', '6 Giavellotti', 'Simbolo sacro', 'Dotazione da sacerdote'], armatura: 'Cotta di maglia', scudo: true, mo: 9, alt: 150 },
     },
   },
   Ranger: {
@@ -205,8 +205,8 @@ const G_CLASSI = {
     },
     padr: { 2024: 2 },
     kit: {
-      2014: { oggetti: ['Armatura a scaglie', '2 Spade corte', 'Dotazione da avventuriero', 'Arco lungo', '20 Frecce'], armatura: 'Scaglie', oro: '5d4 × 10 mo' },
-      2024: { oggetti: ['Armatura di cuoio borchiato', 'Scimitarra', 'Spada corta', 'Arco lungo', '20 Frecce', 'Focus druidico (rametto di vischio)', 'Dotazione da esploratore'], armatura: 'Cuoio Borchiato', mo: 7, alt: 150 },
+      2014: { oggetti: ['Armatura a scaglie', '2 Spade corte', 'Dotazione da avventuriero', 'Arco lungo', '20 Frecce'], armatura: 'Corazza a scaglie', oro: '5d4 × 10 mo' },
+      2024: { oggetti: ['Armatura di cuoio borchiato', 'Scimitarra', 'Spada corta', 'Arco lungo', '20 Frecce', 'Focus druidico (rametto di vischio)', 'Dotazione da esploratore'], armatura: 'Cuoio borchiato', mo: 7, alt: 150 },
     },
   },
   Stregone: {
@@ -235,8 +235,8 @@ const G_CLASSI = {
     suppliche: { 2024: 1 },
     priv: { 2014: [], 2024: [] },
     kit: {
-      2014: { oggetti: ['Balestra leggera', '20 Quadrelli', 'Borsa per componenti', 'Dotazione da studioso', 'Armatura di cuoio', 'Bastone ferrato', '2 Pugnali'], armatura: 'Cuoio', oro: '4d4 × 10 mo' },
-      2024: { oggetti: ['Armatura di cuoio', 'Falcetto', '2 Pugnali', 'Focus arcano (globo)', 'Libro di conoscenze occulte', 'Dotazione da studioso'], armatura: 'Cuoio', mo: 15, alt: 100 },
+      2014: { oggetti: ['Balestra leggera', '20 Quadrelli', 'Borsa per componenti', 'Dotazione da studioso', 'Armatura di cuoio', 'Bastone ferrato', '2 Pugnali'], armatura: 'Armatura di cuoio', oro: '4d4 × 10 mo' },
+      2024: { oggetti: ['Armatura di cuoio', 'Falcetto', '2 Pugnali', 'Focus arcano (globo)', 'Libro di conoscenze occulte', 'Dotazione da studioso'], armatura: 'Armatura di cuoio', mo: 15, alt: 100 },
     },
   },
 };
@@ -272,7 +272,7 @@ const G_SPECIE = {
     { n: 'Dragonide', vel: 30, drago: true, tratti: [['Arma a soffio', 'Al posto di un attacco: 1d10 danni del tipo del tuo antenato in un cono di 4,5 m o una linea di 9 m (TS Destrezza, CD 8 + Cos + competenza). Usi pari alla competenza per riposo lungo.'], ['Resistenza ai danni', 'Resistenza al tipo di danno del tuo antenato.'], ['Scurovisione', 'Vedi al buio entro 18 m come in luce fioca.']] },
     { n: 'Nano', vel: 30, pfLiv: 1, tratti: [['Scurovisione', 'Vedi al buio entro 36 m come in luce fioca.'], ['Resilienza nanica', 'Vantaggio ai TS contro l\'essere avvelenato e resistenza ai danni da veleno.'], ['Robustezza nanica', '+1 punto ferita per livello.'], ['Sensi della pietra', 'Azione bonus: percezione tellurica entro 18 m per 10 minuti. Usi pari alla competenza per riposo lungo.']] },
     { n: 'Elfo', vel: 30, abScelte: { n: 1, tra: ['intuizione', 'percezione', 'sopravvivenza'] }, tratti: [['Scurovisione', 'Vedi al buio entro 18 m come in luce fioca.'], ['Retaggio fatato', 'Vantaggio ai TS contro l\'essere affascinato.'], ['Sensi acuti', 'Competenza in Intuizione, Percezione o Sopravvivenza.'], ['Trance', 'Ti basta meditare 4 ore per un riposo lungo.']],
-      sotto: [{ n: 'Alto elfo', tratti: [['Lignaggio: Alto elfo', 'Conosci Prestidigitazione (puoi cambiarlo dopo un riposo lungo con un trucchetto da mago); poi Individuazione del magico e Passo velato.']] }, { n: 'Drow', tratti: [['Lignaggio: Drow', 'Scurovisione 36 m; conosci Luci danzanti; poi Luminescenza e Oscurità.']] }, { n: 'Elfo silvano', vel: 35, tratti: [['Lignaggio: Elfo silvano', 'Velocità 10,5 m; conosci Arte druidica; poi Passo veloce e Passare senza tracce.']] }] },
+      sotto: [{ n: 'Alto elfo', tratti: [['Lignaggio: Alto elfo', 'Conosci Prestidigitazione (puoi cambiarlo dopo un riposo lungo con un trucchetto da mago); poi Individuazione del magico e Passo velato.']] }, { n: 'Drow', tratti: [['Lignaggio: Drow', 'Scurovisione 36 m; conosci Luci danzanti; poi Luminescenza e Oscurità.']] }, { n: 'Elfo silvano', vel: 35, tratti: [['Lignaggio: Elfo silvano', 'Velocità 10,5 m; conosci Artificio druidico; poi Passo veloce e Passare senza tracce.']] }] },
     { n: 'Gnomo', vel: 30, tratti: [['Scurovisione', 'Vedi al buio entro 18 m come in luce fioca.'], ['Astuzia gnomesca', 'Vantaggio ai TS di Intelligenza, Saggezza e Carisma.']],
       sotto: [{ n: 'Gnomo delle foreste', tratti: [['Lignaggio: delle foreste', 'Conosci Illusione minore e hai sempre preparato Parlare con gli animali.']] }, { n: 'Gnomo delle rocce', tratti: [['Lignaggio: delle rocce', 'Conosci Riparare e Prestidigitazione; costruisci piccoli congegni.']] }] },
     { n: 'Goliath', vel: 35, tratti: [['Corporatura possente', 'Vantaggio per liberarti dalla condizione afferrato; conti come una taglia più grande per il carico.'], ['Forma grande', 'Dal 5° livello puoi diventare Grande per 10 minuti.']], gigante: true },

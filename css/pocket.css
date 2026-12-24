@@ -599,3 +599,15 @@ html body .cm-codice { flex: 1 1 160px; min-height: 44px; text-align: center; fo
 .cm-stato.vivo .cm-punto { opacity: 1; }
 .cm-nome { margin: 12px 0 0; font-size: .9rem; color: var(--testo-quieto); }
 .cm-nome.manca { color: var(--ac-testo); font-weight: 600; }
+
+/* Slot incantesimo in Combattimento */
+.sl-riga { display: flex; align-items: center; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--filo); }
+.sl-riga:last-of-type { border-bottom: 0; }
+.sl-et { display: flex; flex-direction: column; min-width: 110px; font-weight: 600; }
+.sl-sotto { font-size: .78rem; font-weight: 400; color: var(--testo-quieto); }
+.sl-pallini { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; }
+.sl-pallino { width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid var(--ac); background: transparent; }
+.sl-pallino.libero { background: var(--ac); }
+.sl-conto { font-size: .88rem; color: var(--testo-quieto); white-space: nowrap; }
+.sl-conto.finiti { color: var(--pericolo); font-weight: 600; }
+.sl-aiuto { margin: 8px 0 0; font-size: .85rem; color: var(--testo-quieto); }

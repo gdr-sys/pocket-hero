@@ -702,8 +702,12 @@ const Guida = (() => {
     const pfLiv = ((s && s.pfLiv) || 0) + ((so && so.pfLiv) || 0);
     N.maxHp = N.hp = Math.max(1, c.dv + S.con + pfLiv);
     N.spd = (so && so.vel) || (s && s.vel) || 30;
+    // Scurovisione dai tratti della specie (in metri nel testo, in piedi nella scheda come la velocità)
+    { const sv = [...((s && s.tratti) || []), ...((so && so.tratti) || [])].filter(([t]) => /Scurovisione/i.test(t)).map(([, d]) => { const m = String(d).match(/(\d+(?:[.,]\d+)?)\s*m\b/); return m ? Math.round(parseFloat(m[1].replace(',', '.')) / 0.3) : 0; });
+      if (sv.length) N.dkv = Math.max(...sv); }
     // Competenze
-    N.lang = [s && s.lingue, c.lingue, so && so.linguaExtra ? 'una lingua a scelta' : ''].filter(Boolean).join(', ');
+    // Nel 2024 le lingue non vengono dalla specie: Comune più due lingue standard a scelta
+    N.lang = [G.ed === '2024' ? 'Comune e due lingue a scelta (Draconico, Elfico, Gigante, Gnomesco, Goblin, Halfling, Nanico, Orchesco, dei Segni)' : (s && s.lingue), c.lingue, so && so.linguaExtra ? 'una lingua a scelta' : ''].filter(Boolean).join(', ');
     const armiRazza = []; [...((s && s.tratti) || []), ...((so && so.tratti) || [])].forEach(([t, d]) => { if (/Addestramento/.test(t) && /Competenza con/.test(d)) armiRazza.push(d.replace('Competenza con ', '').replace(/\.$/, '')); });
     const ord = c.ordine && c.ordine[G.ed] ? c.ordine[G.ed].opz.find(o => o.n === G.ordine) : null;
     N.wprof = [perEd(c.armi), ...armiRazza, ord && /armi da guerra/.test(ord.d) ? 'Armi da guerra' : ''].filter(Boolean).join('; ');

@@ -15,6 +15,52 @@ const PAGES=[
 // ── SPELL DATABASES (SRD 2014 & 2024) ──
 // Il vecchio elenco scritto a mano è stato tolto: ora valgono solo gli elenchi SRD (data/incantesimi.js + js/incantesimi-elenco.js)
 const SD={};
+// Estrae automaticamente dado danno, scaling e tipo TS da una descrizione,
+// sia in italiano che in inglese — usato per incantesimi custom senza dati salvati
+function autoDetectSpellDice(desc){
+  if(!desc)return{da:null,daHigher:null,sv:null};
+  let da=null,daHigher=null,sv=null;
+
+  // ── DADO BASE (italiano + inglese) ──
+  let m=desc.match(/(\d+d\d+)(?:\s*\+\s*(?:\d+|il modificatore[^,.]*?))?\s+(?:danni|punti ferita)/i);
+  if(!m)m=desc.match(/(\d+d\d+)\s+(?:damage|hit points|hp)/i);
+  if(!m)m=desc.match(/recupera[^.]*?pari a (\d+d\d+)/i);
+  if(!m)m=desc.match(/(?:regains?|recovers?)[^.]*?(\d+d\d+)/i);
+  if(!m)m=desc.match(/subisce (\d+d\d+)/i);
+  if(!m)m=desc.match(/(?:takes?|suffers?)[^.]*?(\d+d\d+)/i);
+  if(m)da=m[1].toLowerCase();
+
+  // ── SCALING ──
+  let higherText=null;
+  let hm=desc.match(/A livelli superiori:(.+?)$/is);
+  if(hm)higherText=hm[1];
+  if(!higherText){
+    hm=desc.match(/At Higher Levels\.?:?(.+?)$/is);
+    if(hm)higherText=hm[1];
+  }
+  if(higherText){
+    let sm2=higherText.match(/aument[ao]no?\s+(?:di\s+)?(\d+d\d+)/i);
+    if(!sm2)sm2=higherText.match(/increases? by (\d+d\d+)/i);
+    if(!sm2)sm2=higherText.match(/\+\s*(\d+d\d+)\s+per/i);
+    if(sm2)daHigher=sm2[1].toLowerCase();
+  }
+
+  // ── TIRO SALVEZZA ──
+  let sm3=desc.match(/tiro salvezza su (Forza|Destrezza|Costituzione|Intelligenza|Saggezza|Carisma)/i);
+  if(sm3){
+    const map={forza:'str',destrezza:'dex',costituzione:'con',intelligenza:'int',saggezza:'wis',carisma:'cha'};
+    sv=map[sm3[1].toLowerCase()];
+  }
+  if(!sv){
+    sm3=desc.match(/(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/i);
+    if(sm3){
+      const map={strength:'str',dexterity:'dex',constitution:'con',intelligence:'int',wisdom:'wis',charisma:'cha'};
+      sv=map[sm3[1].toLowerCase()];
+    }
+  }
+
+  return{da,daHigher,sv};
+}
 
 function lkS(n,edition){
   if(!n)return null;
@@ -163,6 +209,8 @@ function undoLastChange(){
 
 // Vero se il personaggio ha una borsa conservante o un contenitore simile
 function haBorsaConservante(){const re=/borsa conservante|bag of holding|sacca pratica|zaino pratico|heward|handy haversack|buco portatile|portable hole/i;return [...(C.mi||[]),...['wea','arm','con_','val','gen'].flatMap(k=>C[k]||[])].some(o=>re.test(o.name||''));}
+// Piedi → metri come si scrive in italiano (30 → "9 m", 35 → "10,5 m")
+function metri(ft){const m=Math.round((Number(ft)||0)*0.3*10)/10;return String(m).replace('.',',')+' m';}
 function save(){clearTimeout(_saveT);_saveT=setTimeout(()=>{try{localStorage.setItem('dnd5',JSON.stringify(C));localStorage.setItem('dnd5_last_local_save',String(Date.now()));}catch(e){}},300);pushUndoSnapshot();
   try{if(typeof DmToolkitSync!=='undefined')DmToolkitSync.push();}catch(e){}
 }
@@ -1621,7 +1669,7 @@ function pgMain(){
         return i;
       })()],{style:{flex:'1'}}),
       DIV([LBL('Bonus competenza'),(()=>{const i=mk('input',{type:'text',value:String(C.prof||2),style:{width:'100%'}});i.addEventListener('change',ev=>{C.prof=Number(ev.target.value)||2;save();});return i;})()],{style:{flex:'1'}}),
-      DIV([LBL('Velocità (m)'),(()=>{const i=mk('input',{type:'text',value:String(C.spd||30),style:{width:'100%'}});i.addEventListener('change',ev=>{C.spd=Number(ev.target.value)||30;save();});return i;})()],{style:{flex:'1'}}),
+      DIV([LBL('Velocità (m)'),(()=>{const i=mk('input',{type:'text',inputmode:'decimal',value:metri(C.spd||30).replace(' m',''),style:{width:'100%'}});i.addEventListener('change',ev=>{const m=parseFloat(String(ev.target.value).replace(',','.'));C.spd=m>0?Math.round(m/0.3):30;save();render();});return i;})()],{style:{flex:'1'}}),
       BTN('Tira dadi',showDiceModal,'gold',{padding:'5px 14px'})
     ],{marginTop:'6px',alignItems:'flex-end'})
   ]);
@@ -1724,7 +1772,7 @@ function pgMain(){
     equipCard.appendChild(shieldRow);
 
     if(C.equip.armor){
-      const arm=ARMOR_DB.find(a=>a.name===C.equip.armor);
+      const arm=ARMOR_DB.find(a=>a.name===nomeArmatura(C.equip.armor));
       if(arm){
         const info=arm.type==='light'?'Leggera · CA '+arm.ca+'+DES':
           arm.type==='medium'?'Media · CA '+arm.ca+'+DES (max +2)':
@@ -1752,8 +1800,8 @@ function pgMain(){
     mod.addEventListener('click',()=>{C._dsMod=!aperta;save();render();});
     const card=CARD([ROW([LBL('Difesa e sensi'),mod],{justifyContent:'space-between',alignItems:'center'}),mk('div',{cls:'ds-griglia'},[
       val('Classe armatura',String(caTot)),inizB,
-      val('Velocità',String((C.spd||C.speed||30)+(C.featSpeedBonus||0))+' m'),
-      val('Scurovisione',(Number(C.dkv)||0)?C.dkv+' m':'no'),
+      val('Velocità',metri((C.spd||C.speed||30)+(C.featSpeedBonus||0))),
+      val('Scurovisione',(Number(C.dkv)||0)?metri(C.dkv):'no'),
       val('Percezione passiva',String(pass('perc'))),
       val('Intuizione passiva',String(pass('intu'))),
       val('Indagare passivo',String(pass('indag'))),
@@ -1762,7 +1810,7 @@ function pgMain(){
       const num=(et,get,set)=>{const i=mk('input',{type:'number',value:String(get())});i.addEventListener('change',ev=>{set(Number(ev.target.value)||0);save();render();});return mk('label',{cls:'ds-campo'},[mk('span',{},[et]),i]);};
       card.appendChild(mk('div',{cls:'ds-modifica'},[
         num('CA base',()=>C.bac||10,v=>{C.bac=v;}),
-        num('Scurovisione (m)',()=>C.dkv||0,v=>{C.dkv=v;}),
+        num('Scurovisione (m)',()=>Math.round((C.dkv||0)*3)/10,v=>{C.dkv=Math.round(v/0.3);}),
         num('Bonus percezione passiva',()=>C.passBonus.perc||0,v=>{C.passBonus.perc=v;}),
         num('Bonus intuizione passiva',()=>C.passBonus.intu||0,v=>{C.passBonus.intu=v;}),
         num('Bonus indagare passivo',()=>C.passBonus.indag||0,v=>{C.passBonus.indag=v;}),
@@ -2372,7 +2420,7 @@ function pgCombat(){
   inizVal.addEventListener('click',()=>showRoll('1d20'+fm(iniz),'Iniziativa'));
   const dsGriglia=mk('div',{cls:'ds-griglia'},[
     caVal,inizVal,
-    val('Velocità',String((C.spd||C.speed||30)+(C.featSpeedBonus||0))+' m'),
+    val('Velocità',metri((C.spd||C.speed||30)+(C.featSpeedBonus||0))),
     val('Percezione passiva',String(pass('perc'))),
     val('Intuizione passiva',String(pass('intu'))),
     val('Indagare passivo',String(pass('indag'))),
@@ -2396,97 +2444,30 @@ function pgCombat(){
   acModsDiv.removeAttribute('style');acModsDiv.className='ds-mods';
   p.appendChild(dsCard);
 
-  // ── Slot Incantesimo in Combat (on/off per personaggio) ──
-  const slotToggleRow=ROW([
-    LBL('Slot Incantesimo',{marginBottom:'0'}),
-    (()=>{
-      const btn=mk('button',{cls:'sm '+(C.showSlotsInCombat?'gold':'ghost')},[C.showSlotsInCombat?'Visibili':'Nascosti']);
-      btn.addEventListener('click',()=>{C.showSlotsInCombat=!C.showSlotsInCombat;save();render();});
-      return btn;
-    })()
-  ],{justifyContent:'space-between',alignItems:'center'});
-
-  const _haSlot=[1,2,3,4,5,6,7,8,9].some(l=>(C.ss[l]&&C.ss[l].m>0))||(C.pactMagic&&C.pactMagic.m>0);
-  if(!_haSlot){ /* chi non lancia incantesimi non vede gli slot */ }
-  else if(C.showSlotsInCombat){
-    const slotCard=CARD([slotToggleRow]);
-    const slotGrid=mk('div',{style:{marginTop:'8px',overflowX:'auto'}});
-    // Header livelli
-    const headerRow=mk('div',{style:{display:'flex',gap:'4px',minWidth:'max-content'}});
-    headerRow.appendChild(mk('div',{style:{width:'28px'}}));
-    for(let l=1;l<=9;l++){
-      const hasSlots=(C.ss[l]?.m||0)>0;
-      if(!hasSlots)continue;
-      headerRow.appendChild(mk('div',{style:{width:'44px',textAlign:'center',color:'var(--td)',fontSize:'10px',fontFamily:'var(--ft)'}},[String(l)+'°']));
-    }
-    slotGrid.appendChild(headerRow);
-
-    // Riga disponibili/totali
-    const availRow=mk('div',{style:{display:'flex',gap:'4px',minWidth:'max-content',marginTop:'3px'}});
-    availRow.appendChild(mk('div',{style:{width:'28px',fontSize:'9px',color:'var(--tk)',display:'flex',alignItems:'center'}},['slot']));
-    for(let l=1;l<=9;l++){
-      const s=C.ss[l]||{m:0,u:0};
-      if(!s.m)continue;
-      const avail=Math.max(0,s.m-s.u);
-      const col=avail===0&&s.m>0?'var(--rl)':avail<s.m?'#e8a030':'var(--greenl)';
-      availRow.appendChild(mk('div',{style:{width:'44px',textAlign:'center',color:col,fontFamily:'var(--ft)',fontSize:'13px'}},[String(avail)+'/'+String(s.m)]));
-    }
-    slotGrid.appendChild(availRow);
-
-    // Riga pulsanti usa/recupera
-    const btnRow=mk('div',{style:{display:'flex',gap:'4px',minWidth:'max-content',marginTop:'3px'}});
-    btnRow.appendChild(mk('div',{style:{width:'28px'}}));
-    for(let l=1;l<=9;l++){
-      const s=C.ss[l]||{m:0,u:0};
-      if(!s.m)continue;
-      const avail=Math.max(0,s.m-s.u);
-      const col=mk('div',{style:{width:'44px',display:'flex',flexDirection:'column',gap:'2px',alignItems:'center'}});
-      const usaB=mk('button',{cls:'sm',style:{fontSize:'9px',padding:'1px 3px',width:'100%',opacity:avail===0?0.4:1}},['Usa']);
-      usaB.addEventListener('click',()=>{if(C.ss[l].u<C.ss[l].m){C.ss[l].u++;save();render();}});
-      const recB=mk('button',{cls:'sm ghost',style:{fontSize:'11px',padding:'0 3px',width:'100%',opacity:s.u===0?0.3:1}},['↺']);
-      recB.addEventListener('click',()=>{if(C.ss[l].u>0){C.ss[l].u--;save();render();}});
-      col.appendChild(usaB);col.appendChild(recB);
-      btnRow.appendChild(col);
-    }
-    slotGrid.appendChild(btnRow);
-    slotCard.appendChild(slotGrid);
-
-    // ── Slot Patto Warlock in Combat ──
-    const wlLvC=getWarlockLevel();
-    if(wlLvC>0){
-      const ptC=pactMagicTable(wlLvC);
-      if(!C.pactMagic)C.pactMagic={lv:1,m:0,u:0};
-      C.pactMagic.m=ptC.m; C.pactMagic.lv=ptC.lv;
-      if(C.pactMagic.u>C.pactMagic.m)C.pactMagic.u=C.pactMagic.m;
-      const pAvail=Math.max(0,C.pactMagic.m-C.pactMagic.u);
-
-      const pHdr=mk('div',{style:{display:'flex',gap:'4px',minWidth:'max-content',marginTop:'8px',borderTop:'1px solid rgba(138,80,192,0.3)',paddingTop:'6px'}});
-      pHdr.appendChild(mk('div',{style:{width:'28px',fontSize:'9px',color:'var(--purl)',display:'flex',alignItems:'center'}},['◆']));
-      pHdr.appendChild(mk('div',{style:{flex:'1',textAlign:'left',color:'var(--purl)',fontFamily:'var(--ft)',fontSize:'10px',display:'flex',alignItems:'center'}},['Patto Lv '+C.pactMagic.lv]));
-      slotGrid.appendChild(pHdr);
-
-      const pAvailRow=mk('div',{style:{display:'flex',gap:'4px',minWidth:'max-content',marginTop:'3px'}});
-      pAvailRow.appendChild(mk('div',{style:{width:'28px'}}));
-      const pColC=pAvail===0&&C.pactMagic.m>0?'var(--rl)':pAvail<C.pactMagic.m?'#e8a030':'var(--purl)';
-      pAvailRow.appendChild(mk('div',{style:{textAlign:'center',color:pColC,fontFamily:'var(--ft)',fontSize:'13px',flex:'1'}},[String(pAvail)+'/'+String(C.pactMagic.m)]));
-      slotGrid.appendChild(pAvailRow);
-
-      const pBtnRow=mk('div',{style:{display:'flex',gap:'4px',minWidth:'max-content',marginTop:'3px'}});
-      pBtnRow.appendChild(mk('div',{style:{width:'28px'}}));
-      const pCol2=mk('div',{style:{flex:'1',display:'flex',flexDirection:'column',gap:'2px',alignItems:'center'}});
-      const pUsaB=mk('button',{cls:'sm',style:{fontSize:'9px',padding:'1px 3px',width:'80px',opacity:pAvail===0?0.4:1,borderColor:'var(--pur)',color:'var(--purl)'}},['Usa']);
-      pUsaB.addEventListener('click',()=>{if(C.pactMagic.u<C.pactMagic.m){C.pactMagic.u++;save();render();}});
-      const pRecB=mk('button',{cls:'sm ghost',style:{fontSize:'11px',padding:'0 3px',width:'80px',opacity:C.pactMagic.u===0?0.3:1,color:'var(--purl)'}},['↺']);
-      pRecB.addEventListener('click',()=>{if(C.pactMagic.u>0){C.pactMagic.u--;save();render();}});
-      pCol2.appendChild(pUsaB);pCol2.appendChild(pRecB);
-      pBtnRow.appendChild(pCol2);
-      slotGrid.appendChild(pBtnRow);
-    }
-
-    p.appendChild(slotCard);
-  } else {
-    p.appendChild(CARD([slotToggleRow]));
-  }
+  // ── Slot incantesimo: sempre visibili per chi li ha, un livello per riga con pallini da toccare ──
+  (()=>{
+    const wl=getWarlockLevel();
+    if(wl>0){const pt=pactMagicTable(wl);if(!C.pactMagic)C.pactMagic={lv:1,m:0,u:0};C.pactMagic.m=pt.m;C.pactMagic.lv=pt.lv;if(C.pactMagic.u>C.pactMagic.m)C.pactMagic.u=C.pactMagic.m;}
+    const livelli=[1,2,3,4,5,6,7,8,9].filter(l=>(C.ss[l]&&C.ss[l].m>0));
+    const patto=C.pactMagic&&C.pactMagic.m>0;
+    if(!livelli.length&&!patto)return;
+    const card=CARD([LBL('Slot incantesimo')]);
+    const riga=(et,o,sotto)=>{
+      const liberi=Math.max(0,o.m-o.u);
+      const pallini=mk('div',{cls:'sl-pallini'});
+      for(let i=0;i<o.m;i++){
+        const libero=i<liberi;
+        const b=mk('button',{cls:'sl-pallino'+(libero?' libero':''),'aria-label':libero?'Usa uno slot':'Recupera uno slot',title:libero?'Usa uno slot':'Recupera uno slot'});
+        b.addEventListener('click',()=>{o.u=libero?Math.min(o.m,o.u+1):Math.max(0,o.u-1);save();render();});
+        pallini.appendChild(b);
+      }
+      return mk('div',{cls:'sl-riga'},[mk('div',{cls:'sl-et'},[mk('span',{},[et]),sotto?mk('span',{cls:'sl-sotto'},[sotto]):null]),pallini,mk('span',{cls:'sl-conto'+(liberi?'':' finiti')},[liberi+' di '+o.m])]);
+    };
+    livelli.forEach(l=>card.appendChild(riga(l+'° livello',C.ss[l])));
+    if(patto)card.appendChild(riga('Magia del patto',C.pactMagic,'slot di '+C.pactMagic.lv+'° livello, tornano col riposo breve'));
+    card.appendChild(mk('p',{cls:'sl-aiuto'},['Tocca un pallino pieno quando lanci, uno vuoto per recuperarlo.']));
+    p.appendChild(card);
+  })();
 
   // ── Attacchi con Armi ──
   function atkSection(list,key,title){
@@ -2578,18 +2559,20 @@ function pgCombat(){
   // ── Sezioni Incantesimi (fisse + categorie custom) — solo se hanno incantesimi dentro ──
   if(!C.spellCategories)C.spellCategories=[];
   const ALL_SPELL_CATS=[
-    {key:'attack',label:'Incantesimi di Attacco',icon:'',color:'var(--gold)',borderColor:'var(--gd)',empty:'Nessun incantesimo di attacco preparato. Segna la categoria su un incantesimo nella pagina.'},
-    {key:'buff',label:'Incantesimi di Buff e Debuff',icon:'',color:'var(--purl)',borderColor:'var(--purl)',empty:'Nessun incantesimo Buff/Debuff preparato. Segna la categoria su un incantesimo nella pagina.'},
-    {key:'heal',label:'Incantesimi di Cura',icon:'',color:'var(--greenl)',borderColor:'var(--green)',empty:'Nessun incantesimo di cura preparato. Segna la categoria su un incantesimo nella pagina.'},
+    {key:'attack',label:'Incantesimi di attacco',icon:'',color:'var(--gold)',borderColor:'var(--gd)',empty:'Nessun incantesimo di attacco preparato. Segna la categoria su un incantesimo nella pagina.'},
+    {key:'buff',label:'Incantesimi di supporto',icon:'',color:'var(--purl)',borderColor:'var(--purl)',empty:'Nessun incantesimo Buff/Debuff preparato. Segna la categoria su un incantesimo nella pagina.'},
+    {key:'heal',label:'Incantesimi di cura',icon:'',color:'var(--greenl)',borderColor:'var(--green)',empty:'Nessun incantesimo di cura preparato. Segna la categoria su un incantesimo nella pagina.'},
     ...C.spellCategories.map(cat=>({key:cat.key,label:'Incantesimi: '+cat.label,icon:'',color:cat.color||'var(--bluel)',borderColor:cat.color||'var(--blue)',empty:null})),
   ];
 
   let _catMostrate=0;
+  const _lvTot=(C.classes||[]).reduce((t,c)=>t+(Number(c.lv)||0),0)||C.lv||1;
+  const _nonAncora=x=>x.dalLiv&&_lvTot<x.dalLiv; // incantesimi di specie che arrivano più avanti
   const _haIncantesimi=(C.cn||[]).length>0||[1,2,3,4,5,6,7,8,9].some(l=>(C.sl[l]||[]).some(x=>x.pr));
   ALL_SPELL_CATS.forEach(catDef=>{
     const catSpells=[
-      ...(C.cn||[]).filter(s=>s.cat===catDef.key),
-      ...[1,2,3,4,5,6,7,8,9].flatMap(l=>(C.sl[l]||[])).filter(s=>s.pr&&s.cat===catDef.key)
+      ...(C.cn||[]).filter(s=>!_nonAncora(s)&&catIncantesimo(s)===catDef.key),
+      ...[1,2,3,4,5,6,7,8,9].flatMap(l=>(C.sl[l]||[])).filter(s=>s.pr&&!_nonAncora(s)&&catIncantesimo(s)===catDef.key)
     ];
     // Si mostrano solo le categorie con incantesimi dentro; se il personaggio ne ha ma nessuno è
     // segnato, una sola tessera spiega come farli comparire qui (vedi sotto).
@@ -2602,7 +2585,7 @@ function pgCombat(){
     } else {
       catSpells.forEach(s=>{
         const d=lkS(s.n);const cu=(C.csp||{})[(s.n||'').toLowerCase()]||null;let info=cu||d||{};
-        if(cu&&!info.da&&!info.sv&&info.de){const auto=autoDetectSpellDice(info.de);info={...info,da:info.da||auto.da,daHigher:info.daHigher||auto.daHigher,sv:info.sv||auto.sv};}
+        if(!info.da&&!info.sv&&info.de){const auto=autoDetectSpellDice(info.de);info={...info,da:info.da||auto.da,daHigher:info.daHigher||auto.daHigher,sv:info.sv||auto.sv};}
         const row=mk('div',{cls:'card',style:{marginTop:'6px',padding:'8px',cursor:'pointer',borderColor:catDef.borderColor}});
         row.appendChild(ROW([
           mk('span',{style:{color:catDef.color,fontFamily:'var(--ft)',fontSize:'13px',flex:'1'}},[info.it||s.n]),
@@ -2758,10 +2741,24 @@ function pgCombat(){
   return p;
 }
 
+// Categoria per Combattimento: quella scelta a mano, altrimenti dedotta dall'incantesimo.
+// Cura se fa recuperare punti ferita, Attacco se ha dadi di danno o un TS con danni, Buff e Debuff
+// se si lancia in un turno (azione, bonus, reazione) e dura; niente per rituali e cose lente.
+function catIncantesimo(s){
+  if(s.cat)return s.cat==='nessuna'?'':s.cat;
+  const d=lkS(s.n);if(!d)return '';
+  const de=d.de||'';
+  if(/recuper[a-z]*[^.]{0,40}punti ferita|riguadagn[a-z]*[^.]{0,40}punti ferita/i.test(de))return 'heal';
+  const auto=autoDetectSpellDice(de);
+  if(d.da||auto.da)return 'attack';
+  if(!['A','AB','R'].includes(d.ca))return '';
+  if(/Concentrazione|1 round|1 minuto|10 minuti/i.test(d.du||''))return 'buff';
+  return '';
+}
 // Costruisce le opzioni categoria per gli incantesimi: fisse + custom create dall'utente
 function buildSpellCatOptions(currentVal, selectEl){
   if(!C.spellCategories)C.spellCategories=[];
-  const fixed=[['','—'],['attack','Attacco'],['buff','Buff e Debuff'],['heal','Cura']];
+  const fixed=[['','Automatica'],['attack','Attacco'],['buff','Buff e Debuff'],['heal','Cura'],['nessuna','Non in combattimento']];
   const custom=C.spellCategories.map(cat=>[cat.key,cat.label]);
   [...fixed,...custom,['__new__','+ Nuova categoria...']].forEach(([v,lb])=>{
     const o=mk('option',{value:v},[lb]);
@@ -4753,25 +4750,25 @@ function pgFeatures(){
 // tipo: 'light' = 11+DES, 'medium' = base+min(DES,2), 'heavy' = base fisso
 // ══════════════════════════════════════════════════════════
 const ARMOR_DB=[
-  // Armature Leggere
-  {name:'Imbottita',ca:11,type:'light',stealth:'svantaggio'},
-  {name:'Cuoio',ca:11,type:'light'},
-  {name:'Cuoio Borchiato',ca:12,type:'light'},
-  // Armature Medie
-  {name:'Cotta di Maglia',ca:13,type:'medium'},
-  {name:'Scaglie',ca:14,type:'medium',stealth:'svantaggio'},
-  {name:'Corazza a Strisce',ca:15,type:'medium',stealth:'svantaggio'},
-  {name:'Mezza Armatura',ca:15,type:'medium',stealth:'svantaggio'},
-  {name:'Corazza',ca:16,type:'medium'},
-  // Armature Pesanti
-  {name:'Anelli',ca:14,type:'heavy',stealth:'svantaggio'},
-  {name:'Cotta di Maglie',ca:16,type:'heavy',stealth:'svantaggio'},
-  {name:'Piastre Parziali',ca:17,type:'heavy',stealth:'svantaggio'},
-  {name:'Armatura Completa',ca:18,type:'heavy',stealth:'svantaggio'},
-  // Speciale
+  // Nomi e valori dell'SRD (gli stessi di Pocket GM Screen)
+  {name:'Armatura imbottita',ca:11,type:'light',stealth:'svantaggio'},
+  {name:'Armatura di cuoio',ca:11,type:'light'},
+  {name:'Cuoio borchiato',ca:12,type:'light'},
+  {name:'Armatura di pelle',ca:12,type:'medium'},
+  {name:'Giaco di maglia',ca:13,type:'medium'},
+  {name:'Corazza a scaglie',ca:14,type:'medium',stealth:'svantaggio'},
+  {name:'Corazza di piastre',ca:14,type:'medium'},
+  {name:'Mezza armatura',ca:15,type:'medium',stealth:'svantaggio'},
+  {name:'Corazza ad anelli',ca:14,type:'heavy',stealth:'svantaggio'},
+  {name:'Cotta di maglia',ca:16,type:'heavy',stealth:'svantaggio'},
+  {name:'Corazza a strisce',ca:17,type:'heavy',stealth:'svantaggio'},
+  {name:'Armatura a piastre',ca:18,type:'heavy',stealth:'svantaggio'},
   {name:'Armatura del Mago',ca:13,type:'mage'}, // 13+DES
   {name:'Nessuna (senza armatura)',ca:10,type:'unarmored'},
 ];
+// Nomi della scheda originale → nomi SRD (le schede vecchie si aggiornano da sole)
+const ARMOR_VECCHIE={'Imbottita':'Armatura imbottita','Cuoio':'Armatura di cuoio','Cuoio Borchiato':'Cuoio borchiato','Cotta di Maglia':'Giaco di maglia','Scaglie':'Corazza a scaglie','Corazza a Strisce':'Corazza a strisce','Mezza Armatura':'Mezza armatura','Corazza':'Corazza di piastre','Anelli':'Corazza ad anelli','Cotta di Maglie':'Cotta di maglia','Piastre Parziali':'Corazza a strisce','Armatura Completa':'Armatura a piastre'};
+const nomeArmatura=n=>ARMOR_VECCHIE[n]||n;
 
 // ── DATABASE EQUIPAGGIAMENTO E OGGETTI MAGICI (SRD 2014 & 2024) ──
 // Stessa fonte dati completa e verificata del dm-toolkit, convertita per il picker
@@ -4780,7 +4777,7 @@ const ARMOR_DB=[
 
 // Calcola CA base dall'armatura equipaggiata
 function calcArmorAc(armorName, desMod){
-  const arm=ARMOR_DB.find(a=>a.name===armorName);
+  const arm=ARMOR_DB.find(a=>a.name===nomeArmatura(armorName));
   if(!arm)return null;
   if(arm.type==='light')return arm.ca+desMod;
   if(arm.type==='medium')return arm.ca+Math.min(desMod,2);
@@ -5097,6 +5094,7 @@ function renderNav(){
 let _isRendering=false;
 let _renderErrorCount=0;
 function render(){
+  if(C&&C.equip&&C.equip.armor&&typeof nomeArmatura==='function')C.equip.armor=nomeArmatura(C.equip.armor); // nomi vecchi delle armature → SRD
   if(_isRendering){
     // Se siamo bloccati in rendering da troppo tempo, forza il reset
     _renderErrorCount++;
