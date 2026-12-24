@@ -841,6 +841,24 @@ function consumeSlotIfAvailable(level){
   }
 }
 
+// Sotto un tiro: chi usa un dado vero scrive il suo risultato; se il tiro cura, un pulsante aggiunge i PF.
+// totEl è il numero grande da aggiornare; extra è quanto si somma al dado (es. il modificatore).
+function tiroAMano(p,totEl,cura,extra){
+  let tot=Number(totEl.textContent)||0;
+  const inp=mk('input',{type:'number',inputmode:'numeric',placeholder:'Ho tirato…','aria-label':'Risultato dei tuoi dadi',style:{width:'110px'}});
+  const fissa=()=>{const v=Math.round(Number(inp.value));if(!(v>=0)||inp.value==='')return;tot=v+(extra||0);totEl.textContent=String(tot);if(bc)bc.textContent='Cura te stesso: +'+tot+' PF';};
+  inp.addEventListener('focus',()=>clearTimeout(rpt));
+  inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')fissa();});
+  inp.addEventListener('change',fissa);
+  p.appendChild(mk('div',{style:{display:'flex',gap:'6px',alignItems:'center',justifyContent:'center',marginTop:'8px'}},[inp,BTN('Usa il mio',fissa,'ghost sm')]));
+  if(extra)p.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'10px',textAlign:'center',marginTop:'2px'}},['Scrivi solo i dadi: aggiungo io '+(extra>0?'+':'')+extra+'.']));
+  let bc=null;
+  if(cura){
+    bc=BTN('Cura te stesso: +'+tot+' PF',()=>{C.hp=Math.min(C.maxHp||0,(Number(C.hp)||0)+tot);save();p.style.display='none';render();},'gold sm',{style:{width:'100%',marginTop:'8px'}});
+    p.appendChild(bc);
+    p.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'10px',textAlign:'center',marginTop:'2px'}},['Se curi un altro, digli il numero.']));
+  }
+}
 function renderSpellRollResult(spellName, dmgDice, saveAttr, spCD, pb, scaMod, consumedSlot, consumedPact, pactLv){
   const p=document.getElementById('rpop');
   p.innerHTML='';
@@ -857,16 +875,23 @@ function renderSpellRollResult(spellName, dmgDice, saveAttr, spCD, pb, scaMod, c
     row.appendChild(mk('div',{style:{width:'1px',background:'var(--border)',alignSelf:'stretch'}}));
   }
 
+  // Incantesimo che cura? (Cura ferite, Parola guaritrice…): il modificatore si aggiunge se la descrizione lo dice
+  const _dS=(typeof lkS==='function'&&lkS(spellName))||{};
+  const _cura=/recuper[a-z]*[^.]{0,60}punti ferita|riguadagn[a-z]*[^.]{0,60}punti ferita/i.test(_dS.de||'');
+  const _extra=_cura&&/modificatore/i.test(_dS.de||'')?scaMod:0;
+  let _totEl=null;
   if(dmgDice){
     const dmgResult=roll(dmgDice);
     const dmgCol=mk('div',{style:{textAlign:'center',flex:'1'}});
-    dmgCol.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'10px',marginBottom:'2px'}},['DANNI']));
-    dmgCol.appendChild(mk('div',{style:{color:'var(--rl)',fontFamily:'var(--ft)',fontSize:'24px',lineHeight:'1'}},[String(dmgResult.t)]));
-    dmgCol.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'9px',marginTop:'2px'}},[dmgDice+' → ['+dmgResult.r.join(',')+']']));
+    dmgCol.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'10px',marginBottom:'2px'}},[_cura?'CURA':'DANNI']));
+    _totEl=mk('div',{style:{color:_cura?'var(--greenl)':'var(--rl)',fontFamily:'var(--ft)',fontSize:'24px',lineHeight:'1'}},[String(Math.max(0,dmgResult.t+_extra))]);
+    dmgCol.appendChild(_totEl);
+    dmgCol.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'9px',marginTop:'2px'}},[dmgDice+(_extra?(_extra>0?'+':'')+_extra:'')+' → ['+dmgResult.r.join(',')+']']));
     row.appendChild(dmgCol);
   }
 
   p.appendChild(row);
+  if(_totEl)tiroAMano(p,_totEl,_cura,_extra);
   if(consumedSlot){
     p.appendChild(mk('div',{style:{color:'var(--bluel)',fontSize:'9px',marginTop:'6px',textAlign:'center'}},['Slot '+consumedSlot+'° livello consumato']));
   }
@@ -1028,7 +1053,7 @@ function STATSEL_DMG(val,cb){
 
 // ── ROLL POPUP ──
 let rpt=null;
-function showRoll(formula,label){
+function showRoll(formula,label,opz){
   const ed=C.baseEdition||'2014';
   const hasIns=(C.ins||0)>0;
   const is1d20=formula.startsWith('1d20');
@@ -1050,6 +1075,7 @@ function showRoll(formula,label){
   const totEl=mk('div',{style:{color:'var(--gl)',fontFamily:'var(--ft)',fontSize:'26px',textAlign:'center'}},[String(r.t)]);
   p.appendChild(totEl);
   p.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'10px',textAlign:'center'}},[r.f+' → ['+r.r.join(',')+']']));
+  if(opz&&opz.cura){const fx=(String(formula).match(/[+-]\s*\d+\s*$/)||['0'])[0].replace(/\s/g,'');tiroAMano(p,totEl,true,Number(fx)||0);}
 
   // 2024: offri Ispirazione Eroica dopo aver visto il risultato (solo su 1d20)
   if(is1d20 && hasIns && ed==='2024' && !usedAdv){
@@ -1068,7 +1094,7 @@ function showRoll(formula,label){
   p.style.display='block';
   // Timer più lungo se c'è il pulsante ispirazione, altrimenti breve
   const timeout=(is1d20 && hasIns && ed==='2024')?10000:3000;
-  clearTimeout(rpt);rpt=setTimeout(()=>p.style.display='none',timeout);
+  clearTimeout(rpt);if(!(opz&&opz.cura))rpt=setTimeout(()=>p.style.display='none',timeout);
 }
 
 // ── MODAL ──
@@ -2460,7 +2486,8 @@ function pgCombat(){
       } else {
         conta.append(BTN('−',()=>{r.cur=Math.max(0,cur-1);save();render();},'ghost sm'),mk('span',{cls:'rs-num'},[cur+' / '+max]),BTN('+',()=>{r.cur=Math.min(max,cur+1);save();render();},'ghost sm'));
       }
-      const tira=r.die&&/\d*d\d+/.test(r.die)?BTN('Tira '+r.die,()=>showRoll(r.die,r.n||'Risorsa'),'gold sm'):(r.die?mk('span',{cls:'sl-sotto'},[r.die]):null);
+      // Tirare una risorsa la usa (un pallino in meno); Recuperare energie cura
+      const tira=r.die&&/\d*d\d+/.test(r.die)?BTN((cur>0?'Usa e tira ':'Tira ')+r.die,()=>{if(cur>0){r.cur=cur-1;save();}showRoll(r.die,r.n||'Risorsa',{cura:r._scalingKey==='second_wind'||/recuper|cura/i.test(r.n||'')});if(cur>0)render();},'gold sm'):(r.die?mk('span',{cls:'sl-sotto'},[r.die]):null);
       card.appendChild(mk('div',{cls:'sl-riga'},[mk('div',{cls:'sl-et'},[mk('span',{},[r.n||'Risorsa']),RIC[r.recharge]?mk('span',{cls:'sl-sotto'},['torna col '+RIC[r.recharge]]):null]),conta,tira]));
     });
     p.appendChild(card);
