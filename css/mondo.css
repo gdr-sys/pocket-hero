@@ -1,0 +1,60 @@
+/* Pocket Hero — © 2026 Noemi Marcolini. */
+/* Mondo: come la Wiki di Pocket GM Screen (linguette, locandine 2:3, scheda della voce). */
+
+.page.mw { gap: 16px; }
+.mw-linguette { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+.mw-linguette::-webkit-scrollbar { display: none; }
+.mw-linguette button { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 18px; border-radius: 999px; background: color-mix(in oklch, var(--testo) 9%, transparent); color: var(--testo-medio); font-weight: 600; }
+.mw-linguette button.on { background: var(--testo); color: var(--fondo); }
+.mw-conta { font-size: .78rem; font-variant-numeric: tabular-nums; opacity: .75; }
+
+.mw-barra { display: flex; gap: 10px; align-items: center; }
+html body .mw-cerca { flex: 1; min-height: 44px; border-radius: 999px !important; padding: 10px 18px !important; }
+.mw-barra button { flex: none; min-height: 44px; padding: 10px 18px; }
+
+.mw-mazzo { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+.mw-carta { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 6px; aspect-ratio: 2 / 3; min-width: 0; width: 100%; padding: 16px; border-radius: 20px; background: var(--tessera); color: var(--testo); text-align: left; font-weight: 400; overflow: hidden; white-space: normal; transition: transform .2s cubic-bezier(.2,.7,.2,1), background-color .2s; }
+.mw-carta:hover, .mw-carta:focus-visible { transform: translateY(-4px); background: var(--tessera-su); }
+.mw-mono { position: absolute; top: 4px; left: 14px; font: 400 6.5rem/1 var(--font-titoli); color: oklch(70% .14 var(--th)); opacity: .32; pointer-events: none; }
+[data-theme="light"] .mw-mono { color: oklch(48% .14 var(--th)); }
+.mw-indice { position: relative; font-size: .8rem; font-weight: 700; color: oklch(72% .12 var(--th)); }
+[data-theme="light"] .mw-indice { color: oklch(42% .12 var(--th)); }
+.mw-nome { position: relative; font: 400 1.35rem/1.15 var(--font-titoli); overflow-wrap: anywhere; }
+.mw-sotto { position: relative; font-size: .88rem; color: var(--testo-quieto); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mw-tag { position: relative; display: flex; flex-wrap: wrap; gap: 5px; }
+.mw-tag span { font-size: .75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: color-mix(in oklch, var(--testo) 10%, transparent); }
+.mw-vuoto { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px; border-radius: 20px; border: 1px dashed var(--filo-forte); color: var(--testo-medio); }
+.mw-vuoto button { min-height: 44px; padding: 10px 20px; }
+.mw-nessuno { color: var(--testo-quieto); }
+
+.mw-corte { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: start; }
+.mw-faccia { aspect-ratio: 2 / 3; border-radius: 20px; background: var(--tessera); display: grid; place-items: center; overflow: hidden; }
+.mw-iniz { font: 400 8rem/1 var(--font-titoli); color: oklch(70% .14 var(--th)); opacity: .45; }
+[data-theme="light"] .mw-iniz { color: oklch(48% .14 var(--th)); }
+.mw-testa { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mw-torna { align-self: flex-start; background: none; padding: 4px 0; min-height: 36px; color: var(--testo-quieto); font-weight: 600; }
+.mw-torna:hover { background: none; color: var(--testo); }
+.mw-tipo { font-weight: 700; font-size: .92rem; color: var(--ac-testo); }
+.mw-testa h2 { margin: 0; font: 400 clamp(2.2rem, 7vw, 3.6rem)/1 var(--font-titoli); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.mw-fatti { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mw-fatti li { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 14px; border-radius: 999px; background: color-mix(in oklch, var(--testo) 10%, transparent); font-size: .92rem; font-weight: 600; }
+.mw-azioni { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 6px; }
+.mw-azioni button { min-height: 44px; padding: 10px 20px; }
+html body .mw-campo { width: 100%; min-height: 44px; }
+html body .mw-campo-nome { font-family: var(--font-titoli) !important; font-size: 1.8rem !important; min-height: 56px; }
+.mw-et { display: flex; flex-direction: column; gap: 4px; }
+.mw-et > span { font-size: .82rem; font-weight: 700; color: var(--testo-quieto); }
+.mw-testi { display: flex; flex-direction: column; gap: 22px; }
+.mw-sez { display: flex; flex-direction: column; gap: 6px; }
+.mw-sez h3 { margin: 0; font: 400 1.35rem var(--font-titoli); color: var(--ac-testo); }
+.mw-sez > div { font-size: 1.08rem; line-height: 1.65; white-space: pre-wrap; max-width: 62ch; }
+
+@media (max-width: 560px) {
+  .mw-mazzo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .mw-carta { padding: 12px; border-radius: 16px; }
+  .mw-mono { font-size: 5rem; }
+  .mw-nome { font-size: 1.15rem; }
+  .mw-corte { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; }
+  .mw-iniz { font-size: 4.5rem; }
+  .mw-barra button { padding: 10px 14px; }
+}

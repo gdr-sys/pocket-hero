@@ -259,7 +259,8 @@ html body.light .nb .ic { filter: none; }
 @media (max-width: 899px) {
   #nav-inner { display: flex; width: 100%; max-width: 640px; }
   .nb { flex: 1 1 0; min-width: 0; }
-  html body .nb .tx { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  html body .nb .tx { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: .72rem !important; letter-spacing: -0.01em; }
+  .nb { padding-left: 2px; padding-right: 2px; }
 }
 
 /* Foglio con tutte le pagine */

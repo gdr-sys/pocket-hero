@@ -13,6 +13,7 @@ const Menu = (() => {
   const IN_BASSO = ['main', 'combat', 'spells', 'inventory'];
   const NOMI = { main: 'Scheda', wildshape: 'Forma selvatica' };
   const nome = pg => NOMI[pg.id] || pg.tx;
+  const CORTI = { combat: 'Battaglia' }; // solo nella barra in basso del telefono, dove lo spazio è poco
   const icona = id => '<svg viewBox="0 0 24 24" aria-hidden="true">' + ((typeof ICONE_PAGINE !== 'undefined' && ICONE_PAGINE[id]) || '<circle cx="12" cy="12" r="8"/>') + '</svg>';
   const freccia = '<svg viewBox="0 0 24 24" aria-hidden="true" class="ba-freccia"><path d="m6 9 6 6 6-6"/></svg>';
 
@@ -69,7 +70,7 @@ const Menu = (() => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'nb' + (PG === id ? ' on' : '');
       if (PG === id) b.setAttribute('aria-current', 'page');
-      b.innerHTML = `<span class="ic">${icona(id)}</span><span class="tx">${nome(pg)}</span>`;
+      b.innerHTML = `<span class="ic">${icona(id)}</span><span class="tx">${CORTI[id] || nome(pg)}</span>`;
       b.addEventListener('click', () => vai(id));
       nav.appendChild(b);
     });
