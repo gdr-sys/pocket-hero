@@ -231,6 +231,7 @@ const DmToolkitSync=(()=>{
       projectId:"dm-tollkit",storageBucket:"dm-tollkit.firebasestorage.app",
       messagingSenderId:"872264957916",appId:["1:872264957916","web","37d3a98932a98c7fc4d919"].join(':')};
   };
+  let _condivisi={},_condivisiJson='{}';
   let _vivo=false,_ready=false,_authPromise=null,_listenerRef=null,_listenerHandler=null,_lastPushAt=0,_pushTimer=null;
 
   // Stessa normalizzazione usata da dm-toolkit (Sessione._slugNome): niente
@@ -353,7 +354,11 @@ const DmToolkitSync=(()=>{
     const ref=_ref();
     if(!ref)return;
     _vivo=false;
-    _listenerHandler=(snap)=>{const primo=!_vivo;_vivo=true;_applyIncoming(snap.val());if(primo&&PG==='settings'){try{render();}catch(e){}}};
+    _listenerHandler=(snap)=>{const primo=!_vivo;_vivo=true;const val=snap.val();
+      // Quello che il master mostra: solo in memoria, mai salvato nella scheda
+      const cond=JSON.stringify((val&&val.condivisi)||{});
+      if(cond!==_condivisiJson){_condivisiJson=cond;_condivisi=(val&&val.condivisi)||{};if(PG==='world'){try{render();}catch(e){}}}
+      _applyIncoming(val);if(primo&&PG==='settings'){try{render();}catch(e){}}};
     ref.on('value',_listenerHandler);
     _listenerRef=ref;
   };
@@ -362,7 +367,8 @@ const DmToolkitSync=(()=>{
 
   // spento: nessun codice · attesa: codice messo, Firebase non ha ancora risposto · vivo: collegato davvero
   const stato=()=>!(C.dmCampaignCode||'').trim()?'spento':(_ref()&&_vivo)?'vivo':'attesa';
-  return{push,refreshLink,isLinked,stato};
+  const condivisi=()=>(navigator.onLine&&_vivo&&(C.dmCampaignCode||'').trim())?_condivisi:null; // null: senza internet o non collegato
+  return{push,refreshLink,isLinked,stato,condivisi};
 })();
 
 // ── HELPERS ──

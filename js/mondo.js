@@ -53,7 +53,11 @@ const Mondo = (() => {
   function linguette() {
     const note = h('button', { type: 'button', role: 'tab', 'aria-selected': sez === 'note' ? 'true' : 'false', class: sez === 'note' ? 'on' : '',
       onclick: () => { sez = 'note'; aperto = null; modifica = false; Diario.chiudi(); ridisegna(); } }, ['Note', Diario.quante() ? h('span', { class: 'mw-conta', text: String(Diario.quante()) }) : null]);
-    return h('div', { class: 'mw-linguette', role: 'tablist', 'aria-label': 'Sezioni del diario' }, [note, ...SEZIONI.map(s => {
+    const collegato = !!(C.dmCampaignCode || '').trim() && typeof DmToolkitSync !== 'undefined';
+    const nM = collegato ? Object.keys(DmToolkitSync.condivisi() || {}).length : 0;
+    const master = collegato ? h('button', { type: 'button', role: 'tab', 'aria-selected': sez === 'master' ? 'true' : 'false', class: sez === 'master' ? 'on' : '',
+      onclick: () => { sez = 'master'; aperto = null; modifica = false; Diario.chiudi(); ridisegna(); } }, ['Dal master', nM ? h('span', { class: 'mw-conta', text: String(nM) }) : null]) : null;
+    return h('div', { class: 'mw-linguette', role: 'tablist', 'aria-label': 'Sezioni del diario' }, [note, master, ...SEZIONI.map(s => {
       const n = lista(s).length;
       return h('button', { type: 'button', role: 'tab', 'aria-selected': s.id === sez ? 'true' : 'false', class: s.id === sez ? 'on' : '',
         onclick: () => { sez = s.id; aperto = null; modifica = false; cerca = ''; ridisegna(); } }, [s.nome, n ? h('span', { class: 'mw-conta', text: String(n) }) : null]);
@@ -131,11 +135,48 @@ const Mondo = (() => {
     p.appendChild(testi);
   }
 
+  // ── Dal master: quello che il master mostra da Pocket GM Screen ──
+  // Si legge dal vivo e non si salva: senza internet non c'è, e se il master smette di mostrarlo sparisce.
+  function dalMaster(p) {
+    const tutto = typeof DmToolkitSync !== 'undefined' ? DmToolkitSync.condivisi() : null;
+    if (tutto === null) {
+      p.appendChild(h('div', { class: 'mw-vuoto' }, [h('p', { text: navigator.onLine ? 'Collegamento con la campagna in corso…' : 'Quello che il master ti mostra si vede solo con internet. Ora sei senza connessione.' })]));
+      return;
+    }
+    const voci = Object.entries(tutto).map(([k, v]) => ({ k, v })).sort((a, b) => (b.v.at || 0) - (a.v.at || 0));
+    if (!voci.length) { p.appendChild(h('div', { class: 'mw-vuoto' }, [h('p', { text: 'Il master non ti ha ancora mostrato niente. Quando ti fa vedere un personaggio, un luogo o una fazione, lo trovi qui.' })])); return; }
+    const v = aperto != null && tutto[aperto];
+    if (!v) {
+      aperto = null;
+      p.appendChild(h('p', { class: 'mw-dm-spiega', text: 'Te li mostra il master da Pocket GM Screen. Si vedono solo con internet e non restano nella scheda.' }));
+      const mazzo = h('div', { class: 'mw-mazzo' });
+      voci.forEach(({ k, v }) => mazzo.appendChild(h('button', { type: 'button', class: 'mw-carta' + (v.immagine ? ' mw-carta-img' : ''), style: '--th:20', onclick: () => { aperto = k; ridisegna(); window.scrollTo(0, 0); } }, [
+        v.immagine ? h('img', { class: 'mw-dm-img', src: v.immagine, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('span', { class: 'mw-mono', 'aria-hidden': 'true', text: iniziale(v.nome) }),
+        h('span', { class: 'mw-indice', text: v.tipo || 'Dal master' }),
+        h('span', { class: 'mw-nome', text: v.nome || 'Senza nome' }),
+        (v.campi && v.campi[0]) ? h('span', { class: 'mw-sotto', text: v.campi[0].testo }) : (v.nota ? h('span', { class: 'mw-sotto', text: v.nota }) : null),
+      ])));
+      p.appendChild(mazzo);
+      return;
+    }
+    const torna = h('button', { type: 'button', class: 'mw-torna', onclick: () => { aperto = null; ridisegna(); } }, [h('span', { 'aria-hidden': 'true', text: '‹' }), ' Dal master']);
+    const faccia = v.immagine
+      ? h('div', { class: 'mw-faccia mw-faccia-img' }, [h('img', { src: v.immagine, alt: 'Immagine di ' + (v.nome || ''), referrerpolicy: 'no-referrer' })])
+      : h('div', { class: 'mw-faccia', style: '--th:20', 'aria-hidden': 'true' }, [h('span', { class: 'mw-iniz', text: iniziale(v.nome) })]);
+    p.appendChild(h('div', { class: 'mw-corte' }, [faccia, h('div', { class: 'mw-testa' }, [torna, h('span', { class: 'mw-tipo', text: v.tipo || '' }), h('h2', { text: v.nome || 'Senza nome' })])]));
+    const testi = h('div', { class: 'mw-testi' });
+    if (v.nota) testi.appendChild(h('section', { class: 'mw-sez mw-dm-nota' }, [h('h3', { text: 'Dal master' }), h('div', { text: v.nota })]));
+    (v.campi || []).forEach(c => testi.appendChild(h('section', { class: 'mw-sez' }, [h('h3', { text: c.et }), h('div', { text: c.testo })])));
+    if (!v.nota && !(v.campi || []).length) testi.appendChild(h('p', { class: 'mw-nessuno', text: 'Il master ti ha mostrato solo il nome.' }));
+    p.appendChild(testi);
+  }
+
   function pagina() {
     const p = document.createElement('div');
     p.className = 'page mw';
     p.appendChild(linguette());
-    if (sez === 'note') Diario.contenuto(p);
+    if (sez === 'master') dalMaster(p);
+    else if (sez === 'note') Diario.contenuto(p);
     else if (aperto != null) dettaglio(p); else elenco(p);
     return p;
   }

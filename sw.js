@@ -2,7 +2,7 @@
 // Funziona anche senza internet, come Pocket GM Screen: la scheda si apre e si usa offline,
 // i dati restano nel browser; il salvataggio nel cloud riparte quando torna la rete.
 // Cambiare il numero quando cambia l'elenco dei file, cosi' si scarica tutto di nuovo.
-const CACHE_NAME = 'pocket-hero-v1';
+const CACHE_NAME = 'pocket-hero-v2';
 const APP_SHELL = [
   './', './index.html', './manifest.json',
   './css/caratteri.css', './css/scheda.css', './css/pocket.css', './css/guida.css', './css/mondo.css',
@@ -35,7 +35,8 @@ self.addEventListener('activate', (event) => {
 });
 
 // Account e sincronizzazione (Supabase, Firebase): dati personali e sempre diversi, solo rete
-const _soloRete = (url) => /supabase\.co$|firebaseio\.com$|firebasedatabase\.app$|identitytoolkit\.googleapis\.com$|securetoken\.googleapis\.com$/.test(url.hostname);
+// Le immagini che mostra il master (Google Drive) non restano sul dispositivo: solo con internet
+const _soloRete = (url) => /drive\.google\.com$|googleusercontent\.com$|supabase\.co$|firebaseio\.com$|firebasedatabase\.app$|identitytoolkit\.googleapis\.com$|securetoken\.googleapis\.com$/.test(url.hostname);
 
 // Prima la rete (sempre l'ultima versione), la copia salvata se la rete manca o e' lenta
 let _lentaFino = 0;
