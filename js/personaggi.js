@@ -114,6 +114,8 @@ const Personaggi = (() => {
   }
 
   async function crea(guidato) {
+    // Con la guida il personaggio nasce solo alla fine (Guida.crea → primaDellaGuida): se si esce prima, non resta una scheda vuota
+    if (guidato) { if (typeof Guida !== 'undefined') Guida.apri(true); return; }
     if (inCloud()) { if (!(await nuovoCloud())) return; } else nuovoLocale();
     PG = 'main'; render(); window.scrollTo(0, 0);
     if (guidato) Guida.apri(true);

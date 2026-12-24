@@ -341,3 +341,108 @@ const G_TALENTI_EXTRA = {
 // Point buy: costo di ogni punteggio
 const G_COSTO_PB = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
 const G_SERIE = [15, 14, 13, 12, 10, 8];
+
+// Attrezzatura dei background (2014: si riceve sempre; 2024: questa oppure 50 mo)
+const G_KIT_BG = {
+  2014: {
+    'Accolito': { ogg: ['Simbolo sacro', 'Libro di preghiere', '5 Bastoncini d\'incenso', 'Paramenti', 'Abiti comuni'], mo: 15 },
+    'Artigiano di gilda': { ogg: ['Strumenti da artigiano', 'Lettera di presentazione della gilda', 'Abiti da viaggiatore'], mo: 15 },
+    'Ciarlatano': { ogg: ['Abiti pregiati', 'Trucchi per il camuffamento', 'Attrezzi da truffa'], mo: 15 },
+    'Criminale': { ogg: ['Piede di porco', 'Abiti comuni scuri con cappuccio'], mo: 15 },
+    'Eremita': { ogg: ['Custodia per pergamene con appunti', 'Coperta invernale', 'Abiti comuni', 'Borsa da erborista'], mo: 5 },
+    'Eroe popolare': { ogg: ['Strumenti da artigiano', 'Pala', 'Pentola di ferro', 'Abiti comuni'], mo: 10 },
+    'Forestiero': { ogg: ['Bastone ferrato', 'Trappola da caccia', 'Trofeo di un animale', 'Abiti da viaggiatore'], mo: 10 },
+    'Intrattenitore': { ogg: ['Strumento musicale', 'Regalo di un ammiratore', 'Costume'], mo: 15 },
+    'Marinaio': { ogg: ['Randello', 'Corda di seta (15 m)', 'Portafortuna', 'Abiti comuni'], mo: 10 },
+    'Monello': { ogg: ['Coltellino', 'Mappa della città', 'Topo domestico', 'Ricordo dei genitori', 'Abiti comuni'], mo: 10 },
+    'Nobile': { ogg: ['Abiti pregiati', 'Anello con sigillo', 'Pergamena di lignaggio'], mo: 25 },
+    'Saggio': { ogg: ['Boccetta d\'inchiostro', 'Pennino', 'Coltellino', 'Lettera di un collega morto', 'Abiti comuni'], mo: 10 },
+    'Soldato': { ogg: ['Insegna del grado', 'Trofeo di un nemico', 'Set da gioco', 'Abiti comuni'], mo: 10 },
+  },
+  2024: {
+    'Accolito': { ogg: ['Strumenti da calligrafo', 'Libro di preghiere', 'Simbolo sacro', 'Pergamena (10 fogli)', 'Veste'], mo: 8 },
+    'Artigiano': { ogg: ['Strumenti da artigiano', '2 Borse', 'Abiti da viaggiatore'], mo: 32 },
+    'Ciarlatano': { ogg: ['Arnesi da falsario', 'Costume', 'Abiti pregiati'], mo: 15 },
+    'Contadino': { ogg: ['Falcetto', 'Strumenti da falegname', 'Kit del guaritore', 'Pentola di ferro', 'Pala', 'Abiti da viaggiatore'], mo: 30 },
+    'Criminale': { ogg: ['2 Pugnali', 'Arnesi da scasso', 'Piede di porco', '2 Borse', 'Abiti da viaggiatore'], mo: 16 },
+    'Eremita': { ogg: ['Bastone ferrato', 'Borsa da erborista', 'Sacco a pelo', 'Libro di filosofia', 'Lampada', '3 Ampolle d\'olio', 'Abiti da viaggiatore'], mo: 16 },
+    'Guardia': { ogg: ['Lancia', 'Balestra leggera', '20 Quadrelli', 'Set da gioco', 'Lanterna schermabile', 'Manette', 'Faretra', 'Abiti da viaggiatore'], mo: 12 },
+    'Guida': { ogg: ['Arco corto', '20 Frecce', 'Strumenti da cartografo', 'Sacco a pelo', 'Faretra', 'Tenda', 'Abiti da viaggiatore'], mo: 3 },
+    'Intrattenitore': { ogg: ['Strumento musicale', '2 Costumi', 'Specchio', 'Profumo', 'Abiti da viaggiatore'], mo: 11 },
+    'Marinaio': { ogg: ['Pugnale', 'Strumenti da navigatore', 'Corda', 'Abiti da viaggiatore'], mo: 20 },
+    'Mercante': { ogg: ['Strumenti da navigatore', '2 Borse', 'Abiti da viaggiatore'], mo: 22 },
+    'Nobile': { ogg: ['Set da gioco', 'Abiti pregiati', 'Profumo'], mo: 29 },
+    'Saggio': { ogg: ['Bastone ferrato', 'Strumenti da calligrafo', 'Libro di storia', 'Pergamena (8 fogli)', 'Veste'], mo: 8 },
+    'Scriba': { ogg: ['Strumenti da calligrafo', 'Abiti pregiati', 'Lampada', '3 Ampolle d\'olio', 'Pergamena (12 fogli)'], mo: 23 },
+    'Soldato': { ogg: ['Lancia', 'Arco corto', '20 Frecce', 'Set da gioco', 'Kit del guaritore', 'Faretra', 'Abiti da viaggiatore'], mo: 14 },
+    'Viandante': { ogg: ['2 Pugnali', 'Arnesi da scasso', 'Set da gioco', 'Sacco a pelo', '2 Borse', 'Abiti da viaggiatore'], mo: 16 },
+  },
+};
+
+// Lingue tra cui scegliere
+const G_LINGUE = {
+  2014: { comuni: ['Comune', 'Elfico', 'Gigante', 'Gnomesco', 'Goblin', 'Halfling', 'Nanico', 'Orchesco'], esotiche: ['Abissale', 'Celestiale', 'Draconico', 'Gergo delle profondità', 'Infernale', 'Primordiale', 'Silvano', 'Sottocomune'] },
+  2024: { comuni: ['Comune', 'Linguaggio dei segni comune', 'Draconico', 'Elfico', 'Gigante', 'Gnomesco', 'Goblin', 'Halfling', 'Nanico', 'Orchesco'], esotiche: ['Abissale', 'Celestiale', 'Gergo delle profondità', 'Infernale', 'Primordiale', 'Silvano', 'Sottocomune'] },
+};
+
+// Spunti per i dettagli del personaggio ("Un'idea" nella guida): scritti per Pocket Hero, non presi dai manuali
+const G_IDEE = {
+  tratti: [
+    'Parla con gli animali come se potessero rispondere, e a volte giura che lo fanno.',
+    'Conta tutto: monete, passi, stelle. Contare lo calma.',
+    'Ride nei momenti sbagliati, soprattutto quando ha paura.',
+    'Non dimentica mai un favore, né un torto.',
+    'Colleziona piccoli oggetti da ogni posto in cui passa.',
+    'Dice sempre la verità, anche quando sarebbe meglio tacere.',
+    'Si offre per primo per i compiti pericolosi, e poi se ne pente ad alta voce.',
+    'Cucina per tutti appena c\'è un fuoco acceso.',
+    'Ha un proverbio per ogni occasione, quasi sempre inventato.',
+    'Osserva in silenzio e parla solo quando ha qualcosa da dire.',
+    'Si fida subito di chiunque gli offra da bere.',
+    'Tiene un diario e ci annota i nomi di chi incontra.',
+  ],
+  ideali: [
+    'Libertà: nessuno dovrebbe vivere in catene, di ferro o di debiti.',
+    'Famiglia: quella di sangue e quella che si sceglie.',
+    'Conoscenza: ogni segreto merita di essere scoperto.',
+    'Onore: la parola data vale più dell\'oro.',
+    'Equilibrio: ogni cosa ha il suo posto, anche il male.',
+    'Redenzione: tutti meritano una seconda possibilità, anche io.',
+    'Gloria: voglio che il mio nome venga cantato nelle taverne.',
+    'Protezione: chi è forte deve difendere chi non lo è.',
+    'Avventura: la strada è più interessante della meta.',
+    'Giustizia: le regole valgono per tutti, re compresi.',
+  ],
+  legami: [
+    'Cerco la persona che ha distrutto il mio villaggio.',
+    'Devo la vita a un compagno di viaggio: un giorno ripagherò il debito.',
+    'Porto con me una lettera che non ho mai avuto il coraggio di aprire.',
+    'Il mio maestro è scomparso: voglio sapere cosa gli è successo.',
+    'Ho promesso a mia sorella che sarei tornato ricco.',
+    'Proteggo un oggetto di famiglia che altri vorrebbero rubare.',
+    'Il mio vecchio gruppo mi ha tradito: li ritroverò.',
+    'C\'è un tempio, una bottega o una taverna che considero casa.',
+    'Un drago ha un conto in sospeso con me (o io con lui).',
+    'Ho un figlio, un fratello o un amico che non sa dove sono.',
+  ],
+  difetti: [
+    'Non so resistere a una scommessa.',
+    'Mi fido troppo dei potenti e troppo poco dei poveri.',
+    'Quando mi arrabbio non ragiono più.',
+    'Mento sulle piccole cose, per abitudine.',
+    'Ho paura del buio e faccio di tutto per non ammetterlo.',
+    'Non riesco a lasciare un tesoro dove l\'ho trovato.',
+    'Giudico le persone dal primo sguardo, e sbaglio spesso.',
+    'Ho un segreto che, se scoperto, mi rovinerebbe.',
+    'Non chiedo mai aiuto, nemmeno quando serve.',
+    'Bevo più di quanto dovrei.',
+  ],
+  aspetto: [
+    'Una cicatrice sottile sul sopracciglio, occhi chiari, capelli legati in fretta.',
+    'Alto e magro, mani sempre macchiate d\'inchiostro.',
+    'Spalle larghe, sorriso storto, un dente d\'oro.',
+    'Vestiti consumati ma puliti, un ciondolo che non toglie mai.',
+    'Lentiggini, capelli corti e un tatuaggio sul polso che non spiega.',
+    'Piccolo di statura, voce sorprendentemente profonda.',
+  ],
+};

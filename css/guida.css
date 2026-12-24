@@ -162,3 +162,5 @@ html body textarea.g-campo { min-height: 80px; }
   .g-bonus button { min-width: 38px; padding: 0 6px; }
   html body .g-campo.stretto { width: 76px; }
 }
+.g-etichetta-riga { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.g-etichetta .g-idea { min-height: 32px; padding: 4px 12px; font-size: .85rem; }

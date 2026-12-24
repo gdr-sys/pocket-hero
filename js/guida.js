@@ -24,7 +24,7 @@ const Guida = (() => {
     bonusScelti: {},
     abClasse: [], abSpecie: [], abBg: [], abTalento: [], maestria: [],
     trucchetti: [], inc1: [], trSpecie: [], trIniz: [], incIniz: [],
-    kit: 'A', oroTirato: 0,
+    kit: 'A', oroTirato: 0, kitBg: 'A', lingue: [],
     allin: '', aspetto: '', storia: '', tratti: '', ideali: '', legami: '', difetti: '',
   });
   const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(G)); } catch (e) {} };
@@ -314,10 +314,7 @@ const Guida = (() => {
     inp.addEventListener('input', () => { G.nome = inp.value; salva(); });
     el.appendChild(sez('Nome del personaggio', [inp]));
     const pieno = typeof C !== 'undefined' && (C.name || (C.classes && C.classes.length) || C.race);
-    if (pieno) el.appendChild(h('div', { class: 'g-avviso' }, [
-      h('p', { text: 'Alla fine la guida sostituisce la scheda aperta (' + (C.name || 'senza nome') + '). Se vuoi tenerla, salvala prima in un file.' }),
-      h('button', { class: 'g-btn quieto', type: 'button', onclick: () => { if (typeof doExport === 'function') doExport(); } }, ['Salva la scheda attuale in un file']),
-    ]));
+    if (pieno) el.appendChild(nota('Alla fine il personaggio nuovo si aggiunge ai tuoi personaggi: ' + (C.name || 'quello aperto ora') + ' resta com\'è. Se esci prima, non si crea niente.'));
   }
 
   // ── Passo: classe ──
@@ -382,7 +379,8 @@ const Guida = (() => {
     (G_SPECIE[G.ed] || []).forEach(s => {
       const b = s.bonus ? Object.entries(s.bonus).map(([k, v]) => G_CAR_BR[k] + ' +' + v).join(', ') : '';
       const sotto = [b || (s.scegliBonus ? '+1 a ' + s.scegliBonus.n + ' a scelta' : ''), metri(s.vel)].filter(Boolean).join(' · ');
-      griglia.appendChild(scheda(G.specie === s.n, s.n, G.ed === '2014' ? sotto : 'Velocità ' + metri(s.vel), () => {
+      const cosa = (s.tratti || []).map(t => t[0]).join(', '); // cosa dà, già sulla carta
+      griglia.appendChild(scheda(G.specie === s.n, s.n, (G.ed === '2014' ? sotto : 'Velocità ' + metri(s.vel)) + (cosa ? ' · ' + cosa : ''), () => {
         if (G.specie !== s.n) { G.specie = s.n; G.sottoSp = ''; G.drago = (cls() && G.sotto === 'Discendenza draconica') ? G.drago : ''; G.gigante = ''; G.abSpecie = []; G.trSpecie = []; G.talento = ''; G.bonusScelti = G.ed === '2014' ? {} : G.bonusScelti; }
         ridisegna();
       }));
@@ -399,7 +397,9 @@ const Guida = (() => {
     const s = specie();
     if (s.sotto) el.appendChild(sez(G.ed === '2014' ? 'Sottorazza' : 'Lignaggio', [h('div', { class: 'g-righe2' }, s.sotto.map(o => {
       const b = o.bonus ? Object.entries(o.bonus).map(([k, v]) => G_CAR_BR[k] + ' +' + v).join(', ') : '';
-      return scheda(G.sottoSp === o.n, o.n, [b, o.tratti.map(t => t[0]).join(', ')].filter(Boolean).join(' · '), () => { G.sottoSp = o.n; G.trSpecie = []; ridisegna(); });
+      // Lignaggi e retaggi del 2024 hanno un solo tratto col loro nome: si mostra cosa danno
+      const tr = o.tratti.length === 1 && /^(Lignaggio|Retaggio|Antenato)/.test(o.tratti[0][0]) ? o.tratti[0][1] : o.tratti.map(t => t[0]).join(', ');
+      return scheda(G.sottoSp === o.n, o.n, [b, tr].filter(Boolean).join(' · '), () => { G.sottoSp = o.n; G.trSpecie = []; ridisegna(); });
     }))]));
     if (s.drago) el.appendChild(sceltaDrago());
     if (s.gigante) el.appendChild(sez('Antenato gigante', [h('div', { class: 'g-righe2' }, G_GIGANTI.map(o => scheda(G.gigante === o.n, o.n, o.d, () => { G.gigante = o.n; ridisegna(); })))]));
@@ -427,6 +427,31 @@ const Guida = (() => {
         h('dt', { text: 'Altro' }), h('dd', { text: b.altro }),
       ]),
     ]));
+    if (b) el.appendChild(sezLingue());
+  }
+
+  // Lingue: quelle fisse (Comune, quelle della razza nel 2014) e quante se ne scelgono
+  function infoLingue() {
+    const s = specie(), so = sottoSp(), b = bg();
+    if (G.ed === '2024') return { fisse: ['Comune'], n: 2 };
+    const testo = (s && s.lingue) || 'Comune';
+    let n = /una lingua a scelta/.test(testo) ? 1 : 0;
+    if (so && so.linguaExtra) n += 1;
+    if (b) n += /[Dd]ue lingue/.test(b.altro) ? 2 : /una lingua|lingue e strumenti/.test(b.altro) ? 1 : 0;
+    const fisse = testo.replace(/ e una lingua a scelta/, '').split(/,\s*/).filter(Boolean);
+    return { fisse, n };
+  }
+  function sezLingue() {
+    if (!G.lingue) G.lingue = [];
+    const { fisse, n } = infoLingue();
+    if (!n) return sez('Lingue', [nota('Parli ' + fisse.join(', ') + '.')]);
+    const L = G_LINGUE[G.ed] || G_LINGUE[2024];
+    G.lingue = G.lingue.filter(x => !fisse.includes(x)).slice(0, n);
+    const chips = lista => h('div', { class: 'g-chips' }, lista.filter(x => !fisse.includes(x)).map(x => chip(G.lingue.includes(x), x, () => { alterna(G.lingue, x, n); ridisegna(); }, !G.lingue.includes(x) && G.lingue.length >= n)));
+    return sez('Lingue: ' + G.lingue.length + ' di ' + n, [
+      nota('Parli già ' + fisse.join(', ') + '. Scegline ' + (n === 1 ? 'un\'altra' : 'altre ' + n) + ' (puoi anche farlo dopo sulla scheda).'),
+      chips(L.comuni), h('p', { class: 'g-etichetta', text: G.ed === '2024' ? 'Lingue rare (chiedi al master)' : 'Lingue esotiche (chiedi al master)' }), chips(L.esotiche),
+    ]);
   }
 
   // ── Passo: talento ──
@@ -612,10 +637,15 @@ const Guida = (() => {
         G.oroTirato ? h('strong', { class: 'g-tiri', text: G.oroTirato + ' mo' }) : null,
       ]));
     }
-    const b = bg();
-    el.appendChild(nota(G.ed === '2024'
-      ? 'Il background ' + (b ? b.n : '') + ' aggiunge 50 mo (oppure, se il master preferisce, la sua attrezzatura: aggiungila poi nell\'inventario).'
-      : 'Il background ' + (b ? b.n + ' ti dà anche: ' + b.altro.toLowerCase() + '. ' : '') + 'La sua attrezzatura aggiungila poi nell\'inventario.'));
+    const b = bg(), kb = b && (G_KIT_BG[G.ed] || {})[b.n];
+    if (kb) {
+      const listaB = h('div', { class: 'g-kit' }, [h('ul', null, kb.ogg.map(o => { const a = analizzaOggetto(o); return h('li', null, [h('span', { text: o }), h('span', { class: 'g-dove', text: DOVE[a.cat] })]); })), h('p', { class: 'g-oro', text: '+ ' + kb.mo + ' mo' })]);
+      if (G.ed === '2024') el.appendChild(sez('Dal background ' + b.n, [h('div', { class: 'g-righe2' }, [
+        scheda((G.kitBg || 'A') === 'A', 'Attrezzatura del background', b.n, () => { G.kitBg = 'A'; ridisegna(); }, listaB),
+        scheda(G.kitBg === 'B', 'Solo monete', '50 mo da spendere come vuoi', () => { G.kitBg = 'B'; ridisegna(); }),
+      ])]));
+      else el.appendChild(sez('Dal background ' + b.n, [listaB, nota('Nel 2014 l\'attrezzatura del background si riceve sempre, insieme a quella della classe.')]));
+    } else if (b) el.appendChild(nota('Il background personalizzato non ha attrezzatura fissa: ' + (G.ed === '2024' ? 'ricevi 50 mo.' : 'chiedi al master.')));
   }
   function tiraOro(formula) {
     const m = formula.match(/(\d+)d(\d+)(?:\s*×\s*(\d+))?/);
@@ -630,7 +660,10 @@ const Guida = (() => {
       const inp = h(area ? 'textarea' : 'input', { class: 'g-campo', placeholder: ph, rows: area ? '3' : null });
       inp.value = G[chiave] || '';
       inp.addEventListener('input', () => { G[chiave] = inp.value; salva(); });
-      return h('label', { class: 'g-etichetta' }, [h('span', { text: et }), inp]);
+      // Un'idea: un spunto a caso dagli elenchi (si può tenere, cambiare o cancellare)
+      const idee = typeof G_IDEE !== 'undefined' && G_IDEE[chiave];
+      const idea = idee ? h('button', { class: 'g-chip g-idea', type: 'button', onclick: ev => { ev.preventDefault(); const altre = idee.filter(x => x !== inp.value); inp.value = altre[Math.floor(Math.random() * altre.length)]; G[chiave] = inp.value; salva(); } }, ['Un\'idea']) : null;
+      return h('label', { class: 'g-etichetta' }, [h('span', { class: 'g-etichetta-riga' }, [h('span', { text: et }), idea]), inp]);
     };
     el.appendChild(nota('Tutto facoltativo: puoi scriverlo adesso o più avanti nella pagina Personalità.'));
     if (!G.nome) el.appendChild(campo('Nome', 'nome', 'Il nome del personaggio'));
@@ -660,6 +693,8 @@ const Guida = (() => {
     const tutti = [...G.trucchetti, ...G.inc1, ...G.trSpecie, ...G.trIniz, ...G.incIniz];
     if (tutti.length) { const db = G.ed === '2024' ? SRD24 : SRD14; righe.push(['Incantesimi', tutti.map(k => (db[k] || {}).it || k).join(', ')]); }
     righe.push(['Attrezzatura', G.kit === 'A' ? perEd(c.kit).oggetti.join(', ') : (perEd(c.kit).alt || G.oroTirato || 0) + ' mo']);
+    { const kb = b && (G_KIT_BG[G.ed] || {})[b.n]; if (kb && (G.ed === '2014' || (G.kitBg || 'A') === 'A')) righe.push(['Dal background', kb.ogg.join(', ') + ', ' + kb.mo + ' mo']); else if (G.ed === '2024') righe.push(['Dal background', '50 mo']); }
+    { const { fisse, n } = infoLingue(); const sc = (G.lingue || []).slice(0, n); righe.push(['Lingue', [...fisse, ...sc].join(', ') + (n > sc.length ? ' + ' + (n - sc.length) + ' da scegliere' : '')]); }
     el.appendChild(h('dl', { class: 'g-riep' }, righe.flatMap(([t, d]) => [h('dt', { text: t }), h('dd', { text: d })])));
     el.appendChild(nota('Con "Crea la scheda" tutto questo va nella scheda: poi puoi cambiare ogni cosa a mano.'));
   }
@@ -711,7 +746,8 @@ const Guida = (() => {
       if (sv.length) N.dkv = Math.max(...sv); }
     // Competenze
     // Nel 2024 le lingue non vengono dalla specie: Comune più due lingue standard a scelta
-    N.lang = [G.ed === '2024' ? 'Comune e due lingue a scelta (Draconico, Elfico, Gigante, Gnomesco, Goblin, Halfling, Nanico, Orchesco, dei Segni)' : (s && s.lingue), c.lingue, so && so.linguaExtra ? 'una lingua a scelta' : ''].filter(Boolean).join(', ');
+    { const { fisse, n } = infoLingue(); const scelte = (G.lingue || []).slice(0, n); const mancano = n - scelte.length;
+      N.lang = [...fisse, ...scelte, c.lingue, mancano ? (mancano === 1 ? 'una lingua a scelta' : mancano + ' lingue a scelta') : ''].filter(Boolean).join(', '); }
     const armiRazza = []; [...((s && s.tratti) || []), ...((so && so.tratti) || [])].forEach(([t, d]) => { if (/Addestramento/.test(t) && /Competenza con/.test(d) && !/armatur/i.test(d)) armiRazza.push(d.replace('Competenza con ', '').replace(/\.$/, '')); });
     const ord = c.ordine && c.ordine[G.ed] ? c.ordine[G.ed].opz.find(o => o.n === G.ordine) : null;
     N.wprof = [perEd(c.armi), ...armiRazza, ord && /armi da guerra/.test(ord.d) ? 'Armi da guerra' : ''].filter(Boolean).join('; ');
@@ -787,7 +823,17 @@ const Guida = (() => {
     } else {
       mo += k.alt || G.oroTirato || 0;
     }
-    if (G.ed === '2024') mo += 50;
+    // Background: la sua attrezzatura (sempre nel 2014; nel 2024 se non si prendono le 50 mo)
+    const kb = b && (G_KIT_BG[G.ed] || {})[b.n];
+    if (kb && (G.ed === '2014' || (G.kitBg || 'A') === 'A')) {
+      kb.ogg.map(analizzaOggetto).forEach(o => {
+        const voce = { name: o.nome, qty: o.qta, weight: o.peso, desc: o.it ? o.it.desc || '' : '' };
+        if (o.cat === 'wea') { N.wea.push(voce); if (!N.wa.some(a => a.n === o.nome)) N.wa.push(attaccoDaArma(o, S)); }
+        else if (o.cat === 'arm') N.arm.push(voce);
+        else { const gia = N.gen.find(x => x.name === voce.name); if (gia) gia.qty = (gia.qty || 1) + (voce.qty || 1); else N.gen.push(voce); }
+      });
+      mo += kb.mo;
+    } else if (G.ed === '2024') mo += 50;
     N.coins.gp = mo;
     // Difesa senza armatura (Barbaro, Monaco, Stregone draconico)
     if (c.ca && !(G.kit === 'A' && k.armatura)) { N.equip = { armor: '', shield: G.classe === 'Barbaro' && G.kit === 'A' && !!k.scudo }; N.bac = 10 + S.dex + S[c.ca]; }
