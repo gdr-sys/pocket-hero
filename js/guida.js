@@ -682,11 +682,13 @@ const Guida = (() => {
     };
   }
 
-  function crea() {
+  async function crea() {
+    // Il personaggio guidato va in una scheda nuova (account o dispositivo), non sopra quella aperta
+    if (typeof Personaggi !== "undefined") await Personaggi.primaDellaGuida();
     const c = cls(), s = specie(), so = sottoSp(), b = bg(), i = inc();
     const N = JSON.parse(JSON.stringify(DEF));
     N.name = G.nome.trim();
-    N.baseEdition = N.spellEdition = N.conditionEdition = N.exhaustionEdition = G.ed;
+    N.baseEdition = N.spellEdition = N.itemEdition = N.conditionEdition = N.exhaustionEdition = G.ed;
     N.cls = G.classe; N.sub = G.sotto; N.lv = 1; N.hdType = '1d' + c.dv;
     N.classes = [{ name: G.classe, sub: G.sotto, lv: 1, hdType: '1d' + c.dv, hdUsed: 0 }];
     N.race = s ? (so ? so.n : s.n) : '';

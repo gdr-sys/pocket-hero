@@ -8,6 +8,7 @@ const PAGES=[
   {id:'features',ic:'⭐',tx:'Privilegi'},
   {id:'inventory',ic:'🎒',tx:'Inventario'},{id:'personality',ic:'🎭',tx:'Personalità'},
   {id:'world',ic:'📓',tx:'Diario'},{id:'homebrew',ic:'⚗',tx:'Homebrew'},
+  {id:'personaggi',ic:'',tx:'Personaggi'},
   {id:'settings',ic:'⚙',tx:'Impostazioni'},
 ];
 
@@ -298,6 +299,8 @@ function undoLastChange(){
   }catch(e){alert('Errore nel ripristino.');}
 }
 
+// Vero se il personaggio ha una borsa conservante o un contenitore simile
+function haBorsaConservante(){const re=/borsa conservante|bag of holding|sacca pratica|zaino pratico|heward|handy haversack|buco portatile|portable hole/i;return [...(C.mi||[]),...['wea','arm','con_','val','gen'].flatMap(k=>C[k]||[])].some(o=>re.test(o.name||''));}
 function save(){clearTimeout(_saveT);_saveT=setTimeout(()=>{try{localStorage.setItem('dnd5',JSON.stringify(C));localStorage.setItem('dnd5_last_local_save',String(Date.now()));}catch(e){}},300);pushUndoSnapshot();
   try{if(typeof DmToolkitSync!=='undefined')DmToolkitSync.push();}catch(e){}
 }
@@ -1412,8 +1415,7 @@ function showMagicModal(idx){
         show.desc&&DIV([LBL('Descrizione'),mk('div',{style:{color:'var(--text)',fontFamily:'var(--fb)',fontSize:'13px',lineHeight:'1.6'}},[show.desc])]),
         ROW([
           BTN('Modifica',()=>{dr={...show};editing=true;renderMagicModal();},'sm'),
-          CHK(!!show.bagOfHolding,v=>{C.mi[idx].bagOfHolding=v;save();closeModal();render();}),
-          mk('span',{style:{color:'var(--td)',fontSize:'12px'}},['Borsa Conservante'])
+          ...(haBorsaConservante()&&!/borsa conservante|bag of holding|heward|haversack|buco portatile|portable hole/i.test(show.name||'')?[CHK(!!show.bagOfHolding,v=>{C.mi[idx].bagOfHolding=v;save();closeModal();render();},'Nella borsa conservante')]:[])
         ],{gap:'8px',marginTop:'10px',flexWrap:'wrap'})
       ].filter(Boolean),{display:'flex',flexDirection:'column',gap:'8px'});
     }
@@ -1587,9 +1589,9 @@ function pgMain(){
   const hCard=CARD([
     TI(C.name||'',v=>{C.name=v;save();document.getElementById('hn').textContent=v||'Nuovo Personaggio';},'Nome del personaggio',{fontSize:'16px',fontFamily:'var(--ft)',color:'var(--gl)',background:'transparent',border:'none',borderBottom:'1px solid var(--border)',borderRadius:'0',marginBottom:'12px',width:'100%'}),
     classCard,
-    mk('div',{style:{height:'10px'}}),
+    mk('div',{cls:'ed-riga'},[Edizione.scelta()]),
     GRID([
-      DIV([LBL('Specie'),TI(C.race||'',v=>{C.race=v;save();},'',{fontSize:'12px'})]),
+      DIV([LBL(Edizione.nomeSpecie()),TI(C.race||'',v=>{C.race=v;save();},'',{fontSize:'12px'})]),
       DIV([LBL('Background'),TI(C.bg||'',v=>{C.bg=v;save();},'',{fontSize:'12px'})]),
       DIV([LBL('Allineamento'),TI(C.align||'',v=>{C.align=v;save();},'',{fontSize:'12px'})]),
     ],'1fr 1fr 1fr',4),
@@ -1917,6 +1919,7 @@ function pgMain(){
   const exBtns=exCard.querySelectorAll('button');
   if(exBtns[0]){exBtns[0].className='sm'+(exEd==='2014'?' gold':'');exBtns[0].addEventListener('click',()=>{C.exhaustionEdition='2014';save();render();});}
   if(exBtns[1]){exBtns[1].className='sm'+(exEd==='2024'?' gold':'');exBtns[1].addEventListener('click',()=>{C.exhaustionEdition='2024';save();render();});}
+  {const av=Edizione.avviso('exhaustion');if(av)exCard.appendChild(av);}
   p.appendChild(exCard);
 
   // ── Auto-gestione risorse con dado scalabile (Ispirazione Bardica, Dadi Superiorità) ──
@@ -2813,6 +2816,7 @@ function pgCombat(){
     const ed=C.conditionEdition||'2014';
     const hdrRow=ROW([LBL('Condizioni',{marginBottom:'0'}),ROW([mk('span',{style:{color:'var(--td)',fontSize:'11px'}},['Edizione:']),(()=>{const b14=mk('button',{cls:'sm'+(ed==='2014'?' gold':''),style:{padding:'2px 8px',fontSize:'11px'}},[' 2014 ']);const b24=mk('button',{cls:'sm'+(ed==='2024'?' gold':''),style:{padding:'2px 8px',fontSize:'11px'}},[' 2024 ']);b14.addEventListener('click',()=>{C.conditionEdition='2014';save();const nc=buildConditionsCard();condCard.parentNode.replaceChild(nc,condCard);});b24.addEventListener('click',()=>{C.conditionEdition='2024';save();const nc=buildConditionsCard();condCard.parentNode.replaceChild(nc,condCard);});return ROW([b14,b24],{gap:'4px'});})()],{gap:'6px'})],{justifyContent:'space-between',alignItems:'center',marginBottom:'8px'});
     condCard.appendChild(hdrRow);
+    {const av=Edizione.avviso('condition');if(av)condCard.appendChild(av);}
     const allConds=Object.keys(CONDITIONS);const active=C.conditions||[];
     const grid=mk('div',{style:{display:'flex',flexWrap:'wrap',gap:'5px',marginBottom:'8px'}});
     allConds.forEach(name=>{const isActive=active.includes(name);const chip=mk('div',{style:{display:'inline-flex',alignItems:'center',gap:'4px',border:'1px solid '+(isActive?'var(--rl)':'var(--border)'),borderRadius:'5px',padding:'3px 8px',cursor:'pointer',background:isActive?'rgba(139,32,32,0.25)':'rgba(0,0,0,0.2)',fontSize:'12px',fontFamily:'var(--fb)',color:isActive?'var(--rl)':'var(--td)',transition:'all 0.15s',userSelect:'none'}});if(isActive)chip.appendChild(mk('span',{style:{fontSize:'10px'}},['✦']));chip.appendChild(mk('span',null,[name]));chip.addEventListener('click',()=>{const idx=(C.conditions||[]).indexOf(name);if(idx>=0)C.conditions.splice(idx,1);else{if(!C.conditions)C.conditions=[];C.conditions.push(name);}save();const nc=buildConditionsCard();condCard.parentNode.replaceChild(nc,condCard);});grid.appendChild(chip);});
@@ -3190,7 +3194,7 @@ function pgSpells(){
 
   // Aggiungi con ricerca autocomplete
   let newLv=0,newN='';
-  if(!C.spellEdition)C.spellEdition='2014';
+  if(!C.spellEdition)C.spellEdition=C.baseEdition||'2014';
 
   const edSel=SEL(C.spellEdition,[['2014','SRD 2014'],['2024','SRD 2024']],v=>{C.spellEdition=v;save();render();},{});
 
@@ -3238,6 +3242,7 @@ function pgSpells(){
 
   p.appendChild(CARD([
     ROW([LBL('Aggiungi Incantesimo'),ROW([mk('span',{style:{color:'var(--td)',fontSize:'11px'}},['Edizione:']),edSel],{gap:'4px'})],{justifyContent:'space-between',alignItems:'center'}),
+    Edizione.avviso('spell'),
     ROW([lvSel,inputWrap,fonteSel,BTN('+',()=>{
       const n=nInp.value.trim();if(!n)return;
       const lv=Number(lvSel.value)||newLv;
@@ -3312,12 +3317,17 @@ function pgInventory(){
     if(C.coins[k+'BagAmt']===undefined)C.coins[k+'BagAmt']=0;
   });
 
+  // La borsa conservante (o un altro contenitore extradimensionale) esiste solo se il personaggio ne ha una:
+  // senza, niente pulsanti né colonne "nella borsa".
+  const RE_BORSA=/borsa conservante|bag of holding|sacca pratica|zaino pratico|heward|handy haversack|buco portatile|portable hole/i;
+  const BORSA=(()=>{const tutti=[...(C.mi||[]),...['wea','arm','con_','val','gen'].flatMap(k=>C[k]||[])];const b=tutti.find(o=>RE_BORSA.test(o.name||''));return b?b.name:null;})();
+  const eBorsa=o=>RE_BORSA.test((o&&o.name)||'');
   // Monete con il nome intero; la colonna della borsa conservante compare solo se la usi
   const MONETE=[['pp','Platino','mp'],['gp','Oro','mo'],['ep','Electrum','me'],['sp','Argento','ma'],['cp','Rame','mr']];
-  const conBorsa=!!C.showCoinBag||MONETE.some(([k])=>(C.coins[k+'BagAmt']||0)>0);
+  const conBorsa=(!!BORSA&&!!C.showCoinBag)||MONETE.some(([k])=>(C.coins[k+'BagAmt']||0)>0);
   const borsaBtn=mk('button',{cls:'ghost sm'},[conBorsa?'Nascondi borsa conservante':'Borsa conservante']);
   borsaBtn.addEventListener('click',()=>{C.showCoinBag=!conBorsa;save();render();});
-  const coinsCard=CARD([ROW([LBL('Monete'),borsaBtn],{justifyContent:'space-between',alignItems:'center'})]);
+  const coinsCard=CARD([ROW([LBL('Monete'),BORSA||conBorsa?borsaBtn:null],{justifyContent:'space-between',alignItems:'center'})]);
   const tot=MONETE.reduce((a,[k])=>a+((C.coins[k]||0)+(C.coins[k+'BagAmt']||0))*({pp:10,gp:1,ep:.5,sp:.1,cp:.01}[k]),0);
   const griglia=mk('div',{cls:'mo-griglia'+(conBorsa?' con-borsa':'')});
   if(conBorsa)griglia.appendChild(mk('div',{cls:'mo-testa'},[mk('span',{},['']),mk('span',{},['Addosso']),mk('span',{},['Nella borsa'])]));
@@ -3339,7 +3349,7 @@ function pgInventory(){
   // (oggetti magici ed equipaggiamento mondano separati), e la voce viene creata già
   // compilata nella categoria giusta (Armi/Armature/Inventario/Oggetti Magici) invece
   // di dover ricopiare tutto a mano dal manuale.
-  if(!C.itemEdition)C.itemEdition='2014';
+  if(!C.itemEdition)C.itemEdition=C.baseEdition||'2014';
   if(!C._itemSearch)C._itemSearch='';
   (()=>{
     const dbCard=CARD([]);
@@ -3350,6 +3360,7 @@ function pgInventory(){
         BTN('2024',()=>{C.itemEdition='2024';save();render();},C.itemEdition==='2024'?'gold sm':'sm ghost'),
       ],{gap:'4px'})
     ],{justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}));
+    {const av=Edizione.avviso('item');if(av)dbCard.appendChild(av);}
     const srchInp=mk('input',{type:'text',placeholder:'Scrivi il nome di un\'arma, oggetto o oggetto magico...',value:C._itemSearch||'',style:{width:'100%',fontSize:'13px',padding:'5px 8px',background:'var(--card)',border:'1px solid var(--border)',borderRadius:'6px',color:'var(--text)',boxSizing:'border-box'}});
     dbCard.appendChild(srchInp);
     const resultsDiv=mk('div',{style:{maxHeight:'260px',overflowY:'auto',marginTop:'6px',display:'flex',flexDirection:'column',gap:'3px'}});
@@ -3596,7 +3607,7 @@ function pgInventory(){
     const dati=mk('div',{cls:'og-dati'});
     if(item.rarity)dati.appendChild(mk('span',{cls:'om-rar om-'+String(item.rarity).replace(/[ _]/g,'-')},[RARITA[item.rarity]||item.rarity]));
     if(item.type)dati.appendChild(mk('span',{},[item.type]));
-    if(item.bagOfHolding)dati.appendChild(mk('span',{cls:'og-borsa'},['nella borsa conservante']));
+    if(BORSA&&item.bagOfHolding)dati.appendChild(mk('span',{cls:'og-borsa'},['nella borsa conservante']));
     testa.appendChild(dati);
     if(item.requiresAttunement){
       const b=mk('button',{cls:'sm '+(item.attuned?'gold':'ghost'),'aria-pressed':item.attuned?'true':'false'},[item.attuned?'Sintonizzato':'Sintonizza']);
@@ -3605,7 +3616,7 @@ function pgInventory(){
     }
     const borsa=mk('button',{cls:'ghost sm',title:item.bagOfHolding?'Togli dalla borsa conservante':'Metti nella borsa conservante'},[item.bagOfHolding?'Nello zaino':'Nella borsa']);
     borsa.addEventListener('click',()=>{C.mi[i].bagOfHolding=!item.bagOfHolding;save();render();});
-    testa.appendChild(borsa);
+    if(BORSA&&!eBorsa(item))testa.appendChild(borsa);
     r.appendChild(testa);
     mgCard.appendChild(r);
   });
@@ -3634,7 +3645,7 @@ function pgInventory(){
     const dati=mk('div',{cls:'og-dati'});
     if(fields.includes('qty')&&(Number(item.qty)||1)>1)dati.appendChild(mk('span',{cls:'og-qta'},['×'+item.qty]));
     if(item.weight)dati.appendChild(mk('span',{},[String(item.weight).replace('.',',')+' kg']));
-    if(item.borsa)dati.appendChild(mk('span',{cls:'og-borsa'},['nella borsa conservante']));
+    if(BORSA&&item.borsa)dati.appendChild(mk('span',{cls:'og-borsa'},['nella borsa conservante']));
     testa.appendChild(dati);
     if(fields.includes('qty')){
       const meno=mk('button',{cls:'og-pm ghost','aria-label':'Uno in meno'},['−']);
@@ -3657,7 +3668,7 @@ function pgInventory(){
       const ta=TA(item.desc||'',v=>{C[key][i].desc=v;save();},'Note, proprietà, da dove viene…');ta.className='og-area';ta.removeAttribute('style');
       r.appendChild(ta);
       const piede=mk('div',{cls:'og-piede'});
-      piede.appendChild(CHK(!!item.borsa,v=>{C[key][i].borsa=v;save();render();},'Nella borsa conservante'));
+      if(BORSA&&!eBorsa(item))piede.appendChild(CHK(!!item.borsa,v=>{C[key][i].borsa=v;save();render();},'Dentro: '+BORSA));
       const via=mk('button',{cls:'ghost sm og-via'},['Elimina']);
       via.addEventListener('click',()=>{C[key].splice(i,1);save();render();});
       piede.appendChild(via);
@@ -3725,7 +3736,7 @@ function pgInventory(){
       bagCard.appendChild(row);
     });
   }
-  if(bagItems.length)p.appendChild(bagCard); // la borsa compare solo quando c'è dentro qualcosa
+  if(BORSA&&bagItems.length)p.appendChild(bagCard); // la borsa compare solo quando c'è dentro qualcosa
 
   return p;
 }
@@ -4082,7 +4093,7 @@ function pgWorld(){
     irow.appendChild(ROW([TI(npc.n||'',v=>{C.npcs[i].n=v;save();},'Nome NPC',{flex:'1',fontFamily:'var(--ft)',fontSize:'12px'}),BTN(npc._exp?'▲':'▼',()=>{C.npcs[i]._exp=!npc._exp;save();render();},'ghost sm'),BTN('✕',()=>{C.npcs.splice(i,1);save();render();},'ghost sm')]));
     if(npc._exp){
       const exp=mk('div',{style:{marginTop:'5px',display:'flex',flexDirection:'column',gap:'4px'}});
-      exp.appendChild(GRID([DIV([LBL('Razza'),TI(npc.race||'',v=>{C.npcs[i].race=v;save();})]),DIV([LBL('Città'),TI(npc.city||'',v=>{C.npcs[i].city=v;save();})])],'1fr 1fr',4));
+      exp.appendChild(GRID([DIV([LBL(Edizione.nomeSpecie()),TI(npc.race||'',v=>{C.npcs[i].race=v;save();})]),DIV([LBL('Città'),TI(npc.city||'',v=>{C.npcs[i].city=v;save();})])],'1fr 1fr',4));
       exp.appendChild(DIV([LBL('Relazione'),TI(npc.rel||'',v=>{C.npcs[i].rel=v;save();},'Alleato, nemico...',{})]));
       exp.appendChild(DIV([LBL('Aspetto'),TA(npc.app||'',v=>{C.npcs[i].app=v;save();})]));
       exp.appendChild(DIV([LBL('Info'),TA(npc.info||'',v=>{C.npcs[i].info=v;save();})]));
@@ -4868,7 +4879,8 @@ function pgFeatures(){
 
     fedSel.addEventListener('change',ev=>renderFeatList(ev.target.value,searchInp.value));
     searchInp.addEventListener('input',ev=>renderFeatList(fedSel.value,ev.target.value));
-    renderFeatList('','');
+    fedSel.value=C.baseEdition||'2014';
+    renderFeatList(fedSel.value,'');
     featCard.appendChild(fedSel);
     featCard.appendChild(searchInp);
     featCard.appendChild(featListDiv);
@@ -5121,20 +5133,8 @@ function pgSettings(){
   p.appendChild(xpCard);
   p.appendChild(card);
 
-  // ── Edizione Regole (globale) ──
-  if(!C.baseEdition)C.baseEdition='2014';
-  const editionCard=CARD([
-    LBL('Edizione Regole'),
-    mk('div',{style:{color:'var(--tk)',fontSize:'11px',marginBottom:'8px',lineHeight:'1.5'}},['Usata per Bestiario Forma Selvatica e altri contenuti. La ricerca incantesimi nella pagina ha un selettore separato e può usare un\'edizione diversa.']),
-    ROW([
-      LBL('Edizione',{marginBottom:'0'}),
-      ROW([
-        BTN('2014',()=>{C.baseEdition='2014';save();render();},C.baseEdition==='2014'?'gold sm':'ghost sm'),
-        BTN('2024',()=>{C.baseEdition='2024';save();render();},C.baseEdition==='2024'?'gold sm':'ghost sm'),
-      ],{gap:'6px'})
-    ],{justifyContent:'space-between',alignItems:'center'}),
-  ]);
-  p.appendChild(editionCard);
+  // ── Regole del personaggio: edizione unica e parti forzate (js/edizione.js) ──
+  p.appendChild(Edizione.tessera());
 
   // ── Companion / Forma Selvatica ──
   const compCard=CARD([
@@ -5213,6 +5213,7 @@ const ICONE_PAGINE={
   inventory:'<path d="M6 8h12l1 12H5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9 12h6"/>',
   personality:'<path d="M4 5h9v6c0 3-2 5-4.5 5S4 14 4 11z"/><path d="M13 8h7v6c0 3-2 5-4.5 5-1.4 0-2.6-.6-3.4-1.6"/><path d="M7 9h.01M10 9h.01M16 12h.01M18 12h.01"/>',
   diario:'<path d="M6 3h11a1 1 0 0 1 1 1v17H7a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><path d="M9 7h6"/>',
+  personaggi:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
   world:'<path d="M6 3h11a1 1 0 0 1 1 1v17H7a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><path d="M9 7h6"/>',
   homebrew:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 14h9"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
@@ -5268,6 +5269,7 @@ function render(){
     case 'personality':pg=pgPersonality();break;
     case 'combo':case 'diario':PG='world';pg=pgWorld();break; // pagine tolte o unite al Diario
     case 'world':pg=pgWorld();break;
+    case 'personaggi':pg=typeof Personaggi!=='undefined'?Personaggi.pagina():pgMain();break;
     case 'features':pg=pgFeatures();break;
     case 'homebrew':pg=pgHomebrew();break;
     case 'companions':pg=pgCompanions();break;

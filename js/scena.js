@@ -16,6 +16,7 @@ const Scena = (() => {
     personality:['scrittoio',  'Tratti, ideali, legami e difetti'],
     features:   ['calendario', 'Privilegi di classe, di specie e talenti'],
     homebrew:   ['generatori', 'Regole, oggetti e incantesimi della tua tavola'],
+    personaggi: ['citta',      'Tutti i tuoi eroi, delle regole 2014 e 2024'],
     settings:   ['schermo',    'Tema, tavolozza, salvataggi e collegamento al master'],
   };
   function aggiorna() {
@@ -29,6 +30,10 @@ const Scena = (() => {
     const hp = document.getElementById('hp');
     if (t && hp) t.textContent = hp.textContent;
     document.body.dataset.pagina = PG;
+    const pn = document.getElementById('ba-pg-nome');
+    if (pn) pn.textContent = (C && C.name) || 'Senza nome';
+    const pb = document.getElementById('ba-pg');
+    if (pb) pb.classList.toggle('on', PG === 'personaggi');
   }
   return { aggiorna };
 })();
