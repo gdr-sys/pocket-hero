@@ -5,22 +5,22 @@
 // Le immagini stanno in img/scene/<nome>.webp.
 const Scena = (() => {
   const PAGINE = {
-    main:       ['colline',    'Chi è il tuo personaggio, in un colpo d\'occhio'],
-    skills:     ['montagne',   'Prove, tiri salvezza e competenze'],
-    combat:     ['rovine',     'Attacchi, difesa, punti ferita e condizioni'],
-    spells:     ['compendio',  'Trucchetti, incantesimi preparati e slot'],
-    inventory:  ['generatori', 'Cosa porti con te, monete comprese'],
-    world:      ['wiki',       'Note di sessione, PNG, luoghi, fazioni e lore'],
-    companions: ['foresta',    'Famigli, cavalcature e compagni animali'],
-    wildshape:  ['foresta',    'Le forme che puoi assumere'],
-    personality:['scrittoio',  'Tratti, ideali, legami e difetti'],
-    features:   ['calendario', 'Privilegi di classe, di specie e talenti'],
-    homebrew:   ['generatori', 'Regole, oggetti e incantesimi della tua tavola'],
-    personaggi: ['citta',      'Tutti i tuoi eroi, delle regole 2014 e 2024'],
+    main:       ['eroe',       'Chi è il tuo personaggio, in un colpo d\'occhio'],
+    skills:     ['abilita',    'Prove, tiri salvezza e competenze'],
+    combat:     ['battaglia',  'Attacchi, difesa, punti ferita e condizioni'],
+    spells:     ['magia',      'Trucchetti, incantesimi preparati e slot'],
+    inventory:  ['zaino',      'Cosa porti con te, monete comprese'],
+    world:      ['diario',     'Note di sessione, PNG, luoghi, fazioni e lore'],
+    companions: ['compagno',   'Famigli, cavalcature e compagni animali'],
+    wildshape:  ['forma',      'Le forme che puoi assumere'],
+    personality:['ritratto',   'Tratti, ideali, legami e difetti'],
+    features:   ['privilegi',  'Privilegi di classe, di specie e talenti'],
+    homebrew:   ['homebrew',   'Regole, oggetti e incantesimi della tua tavola'],
+    personaggi: ['gruppo',     'Tutti i tuoi eroi, delle regole 2014 e 2024'],
     settings:   ['schermo',    'Tema, tavolozza, salvataggi e collegamento al master'],
   };
   function aggiorna() {
-    const [img, sotto] = PAGINE[PG] || ['colline', ''];
+    const [img, sotto] = PAGINE[PG] || ['eroe', ''];
     const el = document.getElementById('sc-img');
     const src = 'img/scene/' + img + '.webp';
     if (el && el.getAttribute('src') !== src) el.setAttribute('src', src);
