@@ -1763,6 +1763,7 @@ function pgMain(){
       if(newCls.name==='Druido')C.showWildshape=true;
       save();render();
     },'sm ghost'),
+    typeof Livello!=='undefined'?Livello.pulsanteIndietro():null,
     typeof Livello!=='undefined'&&totalLv<20?Livello.pulsante():null
   ],{justifyContent:'space-between',alignItems:'center',marginBottom:'8px',gap:'8px'}));
 

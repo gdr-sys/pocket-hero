@@ -222,12 +222,23 @@ const Livello = (() => {
           chip(L.sub && (!srd || L.sub !== srd.nome), 'Un\'altra', () => { L.sub = L.subAltra || ' '; disegna(); }),
         ]),
         L.sub && (!srd || L.sub !== srd.nome) ? (() => {
-          const i = h('input', { class: 'g-campo', type: 'text', value: L.subAltra || '', placeholder: 'Nome della sottoclasse', oninput: ev => { L.subAltra = ev.target.value; L.sub = ev.target.value || ' '; } });
+          const i = h('input', { class: 'g-campo', type: 'text', value: L.subAltra || '', placeholder: 'Nome della sottoclasse', oninput: ev => { L.subAltra = ev.target.value; L.sub = ev.target.value || ' '; piede(); } });
           return i;
         })() : null,
         nota(srd ? 'Nelle regole libere (SRD) c\'è ' + srd.nome + ', con i suoi privilegi già pronti. Le altre sottoclassi le scrivi tu.' : 'Scrivi la sottoclasse e aggiungi i privilegi a mano.'),
       ]));
     }
+
+    // Sottoclasse non delle regole libere: i suoi privilegi li scrive chi gioca
+    const subLibera = subFuoriSrd();
+    if (subLibera) corpo.appendChild(sez(subLibera === 'la tua sottoclasse' ? 'Privilegi della tua sottoclasse' : 'Privilegi di ' + subLibera, [
+      nota('A questo livello la tua sottoclasse ti dà qualcosa di nuovo. Non è nelle regole libere: copia nome e testo dal tuo manuale, così li ritrovi nella scheda. Puoi anche lasciarli vuoti e scriverli dopo.'),
+      ...L.privSub.map((p, i) => h('div', { class: 'lv-priv' }, [
+        h('input', { class: 'g-campo', type: 'text', value: p.n, placeholder: 'Nome del privilegio', 'aria-label': 'Nome del privilegio', oninput: ev => { p.n = ev.target.value; } }),
+        h('textarea', { class: 'g-campo', rows: '2', placeholder: 'Cosa fa (facoltativo)', 'aria-label': 'Cosa fa il privilegio', oninput: ev => { p.d = ev.target.value; } }, [p.d]),
+      ])),
+      h('button', { class: 'g-btn quieto', type: 'button', onclick: () => { L.privSub.push({ n: '', d: '' }); disegna(); } }, ['+ Un altro privilegio']),
+    ]));
 
     // Privilegi nuovi
     const nov = novita();
@@ -269,7 +280,7 @@ const Livello = (() => {
         const s = h('select', { class: 'g-campo', onchange: ev => { L.talento = ev.target.value; disegna(); } }, [h('option', { value: '' }, ['Scegli un talento…']), ...lista.map(f => h('option', { value: f.name }, [f.name])), h('option', { value: '__altro' }, ['Un altro (lo scrivo io)'])]);
         s.value = L.talento || '';
         figli.push(s);
-        if (L.talento === '__altro') figli.push(h('input', { class: 'g-campo', type: 'text', value: L.talentoAltro || '', placeholder: 'Nome del talento', oninput: ev => { L.talentoAltro = ev.target.value; } }));
+        if (L.talento === '__altro') figli.push(h('input', { class: 'g-campo', type: 'text', value: L.talentoAltro || '', placeholder: 'Nome del talento', oninput: ev => { L.talentoAltro = ev.target.value; piede(); } }));
         const f = lista.find(x => x.name === L.talento);
         if (f) figli.push(nota(f.desc));
         if (f && /(Aumenta|\+1 a)/i.test(f.desc)) figli.push(nota('Se il talento aumenta una caratteristica, segnalo poi nella scheda.'));
@@ -284,15 +295,77 @@ const Livello = (() => {
       h('div', { class: 'g-righe2' }, sc.lista.map(([n, dd]) => scheda(L.opz.includes(n), n, dd, () => { const i = L.opz.indexOf(n); if (i >= 0) L.opz.splice(i, 1); else if (L.opz.length < sc.n) L.opz.push(n); disegna(); }))),
     ]));
 
+    // Padronanza, maestria, nemico e terreno
+    const nP = quante('padr');
+    if (nP) {
+      const gia = giaPadr(), filtro = (typeof G_ARMI_PADR !== 'undefined' && G_ARMI_PADR[cl.name]) || (() => true);
+      corpo.appendChild(sez('Padronanza delle armi: ' + L.padr.length + ' di ' + nP, [nota(gia.length ? 'Ora hai: ' + gia.join(', ') + '. Aggiungine ' + nP + '.' : 'Aggiungi ' + nP + (nP > 1 ? ' armi.' : ' arma.')),
+        h('div', { class: 'g-chips' }, G_ARMI.filter(a => filtro(a) && !gia.includes(a)).map(a => chip(L.padr.includes(a), a, () => { const i = L.padr.indexOf(a); if (i >= 0) L.padr.splice(i, 1); else if (L.padr.length < nP) L.padr.push(a); disegna(); })))]));
+    }
+    const nM = quante('maestria');
+    if (nM) {
+      const ab = Object.entries(C.sk || {}).filter(([k, s]) => s.p && !s.e).map(([k]) => k).sort();
+      corpo.appendChild(sez('Maestria: ' + L.maestria.length + ' di ' + nM, [nota('Raddoppi il bonus di competenza in ' + nM + (nM > 1 ? ' abilità' : ' abilità') + ' in cui sei già competente.'),
+        h('div', { class: 'g-chips' }, ab.map(a => chip(L.maestria.includes(a), G_NOME_ABILITA(a), () => { const i = L.maestria.indexOf(a); if (i >= 0) L.maestria.splice(i, 1); else if (L.maestria.length < nM) L.maestria.push(a); disegna(); })))]));
+    }
+    if (quante('nemico')) {
+      const gia = giaNemici('Nemico prescelto: ');
+      corpo.appendChild(sez('Un altro nemico prescelto', [h('div', { class: 'g-chips' }, NEMICI.filter(n => !gia.includes(n)).map(n => chip(L.nemico === n, n, () => { L.nemico = n; disegna(); })))]));
+    }
+    if (quante('terreno')) {
+      const gia = giaNemici('Esploratore nato: ');
+      corpo.appendChild(sez('Un altro terreno prescelto', [h('div', { class: 'g-chips' }, TERRENI.filter(n => !gia.includes(n)).map(n => chip(L.terreno === n, n, () => { L.terreno = n; disegna(); })))]));
+    }
+
     // Incantesimi
     const m = contiMagia();
-    if (m && (m.nTr || m.nInc || m.testo)) {
+    if (m && (m.nTr || m.nInc || m.testo || (m.maxLv && sostituibili().length))) {
       if (m.testo) corpo.appendChild(sez('Incantesimi', [nota(m.testo)]));
       if (m.nTr) corpo.appendChild(sceltaIncantesimi('Trucchetti nuovi', L.tr, m.nTr, elenco(cl.name, [0])));
-      if (m.nInc && m.maxLv) corpo.appendChild(sceltaIncantesimi('Incantesimi nuovi (fino al ' + m.maxLv + '° livello)', L.inc, m.nInc, elenco(cl.name, Array.from({ length: m.maxLv }, (_, i) => i + 1))));
+      const sost = sostituibili();
+      if (sost.length && m.maxLv) {
+        const s = h('select', { class: 'g-campo', 'aria-label': 'Incantesimo da sostituire', onchange: ev => { L.via = ev.target.value; if (!L.via && L.inc.length > m.nInc) L.inc.length = m.nInc; disegna(); } }, [h('option', { value: '' }, ['Nessuno, li tengo tutti']), ...sost.map(n => h('option', { value: n }, [n]))]);
+        s.value = L.via || '';
+        corpo.appendChild(sez('Sostituire un incantesimo (facoltativo)', [nota('Salendo di livello puoi dimenticare un incantesimo che conosci e sceglierne un altro al suo posto.'), s]));
+      }
+      const nIncTot = m.nInc + (L.via ? 1 : 0);
+      if (nIncTot && m.maxLv) corpo.appendChild(sceltaIncantesimi('Incantesimi nuovi (fino al ' + m.maxLv + '° livello)', L.inc, nIncTot, elenco(cl.name, Array.from({ length: m.maxLv }, (_, i) => i + 1))));
     }
 
     monta(corpo, scorri, true);
+  }
+
+  // Altre scelte che arrivano salendo: livello di classe → quante
+  const ALTRE = {
+    padr: { Guerriero: { 2024: { 4: 1, 10: 1, 16: 1 } }, Barbaro: { 2024: { 4: 1, 10: 1 } } },
+    maestria: { Ladro: { 2014: { 6: 2 }, 2024: { 6: 2 } }, Bardo: { 2014: { 3: 2, 10: 2 }, 2024: { 2: 2, 9: 2 } }, Ranger: { 2024: { 2: 1, 9: 2 } } },
+    nemico: { Ranger: { 2014: { 6: 1, 14: 1 } } },
+    terreno: { Ranger: { 2014: { 6: 1, 10: 1 } } },
+  };
+  const NEMICI = ['Aberrazioni', 'Bestie', 'Celestiali', 'Costrutti', 'Draghi', 'Elementali', 'Folletti', 'Giganti', 'Immondi', 'Melme', 'Mostruosità', 'Non morti', 'Vegetali', 'Due razze umanoidi'];
+  const TERRENI = ['Artico', 'Costa', 'Deserto', 'Foresta', 'Montagna', 'Palude', 'Pianura', 'Sottosuolo'];
+  function quante(tipo) { const cl = scelta(); return cl ? ((((ALTRE[tipo] || {})[cl.name] || {})[ed()] || {})[nuovoLiv()] || 0) : 0; }
+  const giaPadr = () => { const f = (C.classFeatures || []).find(x => x.name === 'Padronanza delle armi'); const m = f && (f.desc || '').match(/di: ([^.]+)/); return m ? m[1].split(',').map(s => s.trim()) : []; };
+  const giaNemici = p => (C.classFeatures || []).filter(f => f.name.startsWith(p)).map(f => f.name.slice(p.length));
+  // Chi conosce gli incantesimi può sostituirne uno salendo di livello
+  function sostituibili() {
+    const cl = scelta(); if (!cl || L.nuova || !['Bardo', 'Ranger', 'Stregone', 'Warlock'].includes(cl.name)) return [];
+    const d = datiClasse(cl.name); if (!d || !Array.isArray(d.conosciuti && d.conosciuti[ed()])) return [];
+    const out = [];
+    for (let l = 1; l <= 9; l++) (C.sl[l] || []).forEach(s => { if (!s.sempre && !s.dalLiv && (!s.fonte || s.fonte === 'Classe')) out.push(s.n); });
+    return out;
+  }
+
+  // Il nome della sottoclasse se non è quella delle regole libere e a questo livello dà privilegi
+  function subFuoriSrd() {
+    const cl = scelta(); if (!cl) return '';
+    const d = datiClasse(cl.name); if (!d) return '';
+    const e = ed(), lv = nuovoLiv(), srd = d.srd && d.srd[e];
+    const altra = !cl.sub && L.sub && (!srd || L.sub !== srd.nome); // ha scelto Un'altra, magari senza nome ancora
+    const sub = ((L.sub || '').trim() || cl.sub || '').trim() || (altra ? 'la tua sottoclasse' : '');
+    if (!sub || (srd && sub.toLowerCase().includes(srd.chiave) && !altra)) return '';
+    const livelliSub = srd ? Object.keys(srd.f || {}).map(Number) : [];
+    return (lv === d.sotto[e] || livelliSub.includes(lv)) ? sub : '';
   }
 
   // Quante suppliche o metamagie si scelgono a questo livello, e tra quali
@@ -319,11 +392,23 @@ const Livello = (() => {
       if (L.asi === '11' && L.car.length < 2) return 'Scegli due caratteristiche.';
       if (L.asi === 'talento' && !(L.talento && (L.talento !== '__altro' || (L.talentoAltro || '').trim()))) return 'Scegli il talento.';
     }
+    const nP = quante('padr'), nM = quante('maestria');
+    if (nP && L.padr.length < nP) return 'Scegli le armi per la padronanza (' + L.padr.length + '/' + nP + ').';
+    if (nM && L.maestria.length < Math.min(nM, Object.values(C.sk || {}).filter(s => s.p && !s.e).length)) return 'Scegli le abilità per la maestria (' + L.maestria.length + '/' + nM + ').';
+    if (quante('nemico') && !L.nemico) return 'Scegli il nemico prescelto.';
+    if (quante('terreno') && !L.terreno) return 'Scegli il terreno prescelto.';
+    if (L.via && L.inc.length < (contiMagia() || {}).nInc + 1) return 'Scegli l\'incantesimo che prende il posto di ' + L.via + '.';
     const sc = sceltePrivilegi();
     if (sc && L.opz.length < sc.n) return 'Scegli ' + sc.d.titolo.toLowerCase() + ' (' + L.opz.length + '/' + sc.n + ').';
     return '';
   }
 
+  // Aggiorna solo il piede (scrivendo nei campi non si ridisegna, per non perdere il cursore)
+  function piede() {
+    if (!radice) return;
+    const m = manca(), s = radice.querySelector('.g-manca'), bt = radice.querySelector('.g-piede .g-btn.azione');
+    if (s) s.textContent = m; if (bt) bt.disabled = !!m;
+  }
   function monta(corpo, scorri, pronto) {
     const m = pronto ? manca() : 'Scegli la classe.';
     const cl = scelta();
@@ -348,8 +433,12 @@ const Livello = (() => {
   function applica() {
     if (manca()) return;
     const e = ed(), cl = scelta(), d = datiClasse(cl.name);
-    const nuovi = novita(), extraPf = pfExtra(), sd = slotDopo(), sc = sceltePrivilegi(); // prima di toccare la scheda
+    const nuovi = novita(), extraPf = pfExtra(), sd = slotDopo(), sc = sceltePrivilegi(), nP = quante('padr'), nM = quante('maestria'), vuoleNem = quante('nemico'), vuoleTer = quante('terreno'); // prima di toccare la scheda
     if (typeof snapshot === 'function') try { snapshot(); } catch (er) {}
+    // Com'era prima: serve a "Torna al livello precedente"
+    const prima = { quando: Date.now(), daLv: totLiv() + 1, classe: cl.name };
+    CAMPI_LIV.forEach(k => { prima[k] = C[k] === undefined ? null : JSON.parse(JSON.stringify(C[k])); });
+    C._livelli = [...(C._livelli || []), prima].slice(-5);
     if (!C.classes || !C.classes.length) C.classes = classi().map(c => ({ ...c }));
     let idx = L.ci;
     if (L.nuova) {
@@ -378,6 +467,17 @@ const Livello = (() => {
       C.classFeatures.push({ name: f.n, desc: f.d, actionType: f.t || tipoAzione(f.d), tag: cl.name });
     });
     if (sc) L.opz.forEach(n => { const o = sc.lista.find(x => x[0] === n); C.classFeatures.push({ name: sc.d.prefisso + n, desc: o ? o[1] : '', actionType: tipoAzione(o ? o[1] : ''), tag: cl.name }); });
+    if (nP && L.padr.length) {
+      let f = C.classFeatures.find(x => x.name === 'Padronanza delle armi');
+      const tutte = [...giaPadr(), ...L.padr];
+      if (!f) { f = { name: 'Padronanza delle armi', actionType: 'Passiva', tag: cl.name }; C.classFeatures.push(f); }
+      f.desc = 'Usi la proprietà di padronanza di: ' + tutte.join(', ') + '.';
+    }
+    if (nM) L.maestria.forEach(a => { if (C.sk[a]) C.sk[a].e = true; });
+    if (vuoleNem && L.nemico) C.classFeatures.push({ name: 'Nemico prescelto: ' + L.nemico, desc: 'Vantaggio alle prove di Saggezza (Sopravvivenza) per seguirne le tracce e alle prove di Intelligenza per ricordare informazioni su di loro.', actionType: 'Passiva', tag: cl.name });
+    if (vuoleTer && L.terreno) C.classFeatures.push({ name: 'Esploratore nato: ' + L.terreno, desc: 'Nel terreno prescelto viaggi meglio, non ti perdi e trovi il doppio del cibo.', actionType: 'Passiva', tag: cl.name });
+    if (L.via) for (let k = 1; k <= 9; k++) { const arr = C.sl[k] || []; const i = arr.findIndex(s => s.n === L.via); if (i >= 0) { arr.splice(i, 1); break; } }
+    L.privSub.filter(p => (p.n || '').trim()).forEach(p => C.classFeatures.push({ name: p.n.trim(), desc: (p.d || '').trim(), actionType: tipoAzione(p.d || ''), tag: cl.name, sub: true }));
     // Aumento o talento
     const conPrima = mod(C.con);
     if (L.asi === '2' || L.asi === '11') L.car.forEach(k => { C[k] = Math.min(20, (Number(C[k]) || 10) + (L.asi === '2' ? 2 : 1)); });
@@ -423,7 +523,7 @@ const Livello = (() => {
     return 'Passiva';
   }
 
-  function azzera() { L.pfModo = 'media'; L.pfTiro = 0; L.pfMano = 0; L.sub = ''; L.subAltra = ''; L.asi = ''; L.car = []; L.talento = ''; L.talentoAltro = ''; L.tr = []; L.inc = []; L.opz = []; }
+  function azzera() { L.pfModo = 'media'; L.pfTiro = 0; L.pfMano = 0; L.sub = ''; L.subAltra = ''; L.asi = ''; L.car = []; L.talento = ''; L.talentoAltro = ''; L.tr = []; L.inc = []; L.opz = []; L.padr = []; L.maestria = []; L.nemico = ''; L.terreno = ''; L.via = ''; L.privSub = [{ n: '', d: '' }]; }
   function tasti(ev) { if (ev.key === 'Escape' && radice) chiudi(); }
   function chiudi() {
     if (radice) { radice.remove(); radice = null; }
@@ -442,11 +542,47 @@ const Livello = (() => {
     radice.querySelector('.g-finestra')?.focus();
   }
   // Pulsante da mettere nella tessera della classe
+  // I campi che salire di livello cambia (il resto della scheda non si tocca tornando indietro)
+  const CAMPI_LIV = ['classes', 'cls', 'sub', 'lv', 'prof', 'maxHp', 'classFeatures', 'selectedFeats', 'sk', 'str', 'dex', 'con', 'int', 'wis', 'cha', 'ss', 'sl', 'cn', 'sca', 'showWildshape'];
+  function ultimo() { const u = (C._livelli || [])[(C._livelli || []).length - 1]; return u && u.daLv === (Number(C.lv) || 0) ? u : null; }
+  function indietro() {
+    const u = ultimo(); if (!u) return;
+    radice = h('div', { class: 'g-velo' });
+    const fine = () => {
+      const guadagnati = (Number(C.maxHp) || 0) - (Number(u.maxHp) || 0);
+      CAMPI_LIV.forEach(k => { if (u[k] === null) delete C[k]; else C[k] = u[k]; });
+      C.hp = Math.max(0, Math.min(Number(C.maxHp) || 0, (Number(C.hp) || 0) - guadagnati));
+      C._livelli = C._livelli.slice(0, -1);
+      if (typeof saveNow === 'function') saveNow(); else save();
+      chiudi(); render();
+    };
+    radice.appendChild(h('div', { class: 'g-finestra rp-finestra', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'lv-indietro' }, [
+      h('header', { class: 'g-testa' }, [
+        h('div', { class: 'g-testa-riga' }, [h('span', { class: 'g-passo', text: (C.name || 'Il personaggio') + ' · livello ' + C.lv + ' → ' + (C.lv - 1) }), h('button', { class: 'g-esci', type: 'button', onclick: chiudi }, ['Annulla'])]),
+        h('h2', { id: 'lv-indietro', text: 'Torna al livello ' + (C.lv - 1) }),
+      ]),
+      h('div', { class: 'g-corpo' }, [sez('Cosa succede', [
+        nota('La scheda torna com\'era prima di salire al ' + C.lv + '° livello da ' + String(u.classe).toLowerCase() + ': classi, punti ferita massimi, privilegi, caratteristiche, talenti, abilità, slot e incantesimi.'),
+        nota('Il resto resta come adesso: oggetti, monete, note, condizioni e i danni che hai preso.'),
+      ])]),
+      h('footer', { class: 'g-piede' }, [h('span', { class: 'g-manca' }), h('button', { class: 'g-btn azione', type: 'button', onclick: fine }, ['Torna al livello ' + (C.lv - 1)])]),
+    ]));
+    document.body.appendChild(radice);
+    document.documentElement.classList.add('g-aperta');
+    document.addEventListener('keydown', tasti);
+  }
+  function pulsanteIndietro() {
+    if (!ultimo()) return null;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'sm ghost'; b.textContent = 'Torna al livello ' + (C.lv - 1);
+    b.addEventListener('click', indietro);
+    return b;
+  }
   function pulsante() {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'sm gold'; b.textContent = 'Sali di livello';
     b.addEventListener('click', apri);
     return b;
   }
-  return { apri, pulsante };
+  return { apri, pulsante, pulsanteIndietro, indietro };
 })();
