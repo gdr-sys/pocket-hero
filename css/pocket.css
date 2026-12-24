@@ -625,3 +625,6 @@ html body .cm-codice { flex: 1 1 160px; min-height: 44px; text-align: center; fo
 .rp-tiri { margin: 10px 0 0; padding-left: 18px; color: var(--testo-quieto); font-size: .9rem; }
 .g-finestra.rp-finestra { height: auto; max-height: 100%; }
 .lv-dado { display: block; flex: none; height: auto; align-self: flex-start; }
+/* Al tavolo: interruttore a destra nella barra del turno */
+.at-ess { margin-left: auto; min-height: 38px; padding: 6px 14px; border-radius: 999px; font-size: .88rem; font-weight: 600; background: none; color: var(--testo-quieto); border: 1px solid var(--filo-forte); }
+.at-ess.on { background: var(--ac); color: var(--sul-ac); border-color: var(--ac); }

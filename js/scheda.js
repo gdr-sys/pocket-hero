@@ -2641,8 +2641,9 @@ function pgCombat(){
   if(_haIncantesimi&&_catMostrate===0)p.appendChild(CARD([LBL('Incantesimi in combattimento'),mk('p',{style:{margin:'0',color:'var(--td)'}},['Nella pagina Incantesimi segna su ogni incantesimo se è di attacco, di cura o di supporto: qui compaiono divisi così, pronti da tirare.'])]));
 
   // ── Talenti (consultazione) ──
+  const _ess=localStorage.getItem('ph-tavolo')==='1';
   const selFeats=(C.selectedFeats||[]);
-  if(selFeats.length>0){
+  if(selFeats.length>0&&!_ess){
     p.appendChild(mk('div',{style:{height:'1px',background:'linear-gradient(90deg,transparent,var(--border),transparent)',margin:'8px 0'}}));
     const featSec=CARD([LBL('Talenti')]);
     const chipsDiv=mk('div',{style:{display:'flex',flexWrap:'wrap',gap:'5px',marginBottom:'4px'}});
@@ -2666,7 +2667,7 @@ function pgCombat(){
   }
 
   // ── Condizioni ──
-  p.appendChild(mk('div',{style:{height:'1px',background:'linear-gradient(90deg,transparent,var(--border),transparent)',margin:'8px 0'}}));
+  if(!_ess)p.appendChild(mk('div',{style:{height:'1px',background:'linear-gradient(90deg,transparent,var(--border),transparent)',margin:'8px 0'}}));
   function showConditionModal(name){
     const ed=C.conditionEdition||'2014';const data=CONDITIONS[name];if(!data)return;
     const text=data[ed]||'Nessuna informazione disponibile.';const lines=text.split('\n');
@@ -2689,7 +2690,12 @@ function pgCombat(){
     else{condCard.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'12px',fontFamily:'var(--fb)',textAlign:'center',padding:'4px 0'}},['Nessuna condizione attiva']));}
     return condCard;
   }
-  p.appendChild(buildConditionsCard());
+  if(_ess&&!(C.conditions||[]).length){
+    // Al tavolo, senza condizioni attive: una riga sola per aggiungerne una
+    const sel=mk('select',{'aria-label':'Aggiungi una condizione',style:{flex:'1',minWidth:'0'}},[mk('option',{value:''},['Aggiungi una condizione…']),...Object.keys(CONDITIONS).map(n=>mk('option',{value:n},[n]))]);
+    sel.addEventListener('change',()=>{if(!sel.value)return;C.conditions=[...(C.conditions||[]),sel.value];save();render();});
+    p.appendChild(CARD([ROW([LBL('Condizioni',{marginBottom:'0'}),sel],{gap:'12px',alignItems:'center'})]));
+  } else p.appendChild(buildConditionsCard());
 
   // ── Resistenze, Immunità, Vulnerabilità ──
   const DAMAGE_TYPES=['Acido','Freddo','Fuoco','Fulmine','Forza','Necrotici','Radianti','Psichici','Sonoro','Tuono','Veleno','Perforanti','Taglienti','Contundenti','Non magici P/T/C','Veleno Psichico'];
@@ -2760,7 +2766,7 @@ function pgCombat(){
     card.appendChild(condImmSec);
     return card;
   }
-  p.appendChild(buildResCard());
+  if(!_ess)p.appendChild(buildResCard());
 
   return p;
 }
@@ -5073,6 +5079,11 @@ function updateHdr(){
     const resetBtn=mk('button',{cls:'at-nuovo',title:'Nuovo turno: tutte le azioni di nuovo disponibili','aria-label':'Nuovo turno'},['Nuovo turno']);
     resetBtn.addEventListener('click',()=>{C.turnActions={a:false,ab:false,r:false,m:false};save();updateHdr();});
     actBar.appendChild(resetBtn);
+    // Al tavolo: solo quello che serve durante il combattimento (PF, difesa, risorse, slot, attacchi, incantesimi)
+    const ess=localStorage.getItem('ph-tavolo')==='1';
+    const essBtn=mk('button',{cls:'at-ess'+(ess?' on':''),'aria-pressed':ess?'true':'false',title:'Nasconde talenti, resistenze e l\'elenco delle condizioni finché non servono'},[ess?'Al tavolo: sì':'Al tavolo']);
+    essBtn.addEventListener('click',()=>{try{localStorage.setItem('ph-tavolo',ess?'0':'1');}catch(e){}render();});
+    actBar.appendChild(essBtn);
   } else {
     actBar.style.display='none';
   }
