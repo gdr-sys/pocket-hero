@@ -1,7 +1,7 @@
 /* Pocket Hero — © 2026 Noemi Marcolini. */
 // ══ DATA ══
 const PAGES=[
-  {id:'main',ic:'📜',tx:'Principale'},{id:'skills',ic:'🎯',tx:'Abilità'},
+  {id:'main',ic:'📜',tx:'Scheda'},{id:'skills',ic:'🎯',tx:'Abilità'},
   {id:'combat',ic:'⚔',tx:'Combattimento'},
   {id:'companions',ic:'🐾',tx:'Companion'},{id:'wildshape',ic:'🐺',tx:'Forma Selv.'},
   {id:'spells',ic:'✨',tx:'Incantesimi'},

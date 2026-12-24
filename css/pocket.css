@@ -229,3 +229,48 @@ html body.light .nb .ic { filter: none; }
   html body input[type=number] { min-height: 40px; }
   .nb { min-width: 62px; padding: 8px 6px 6px; }
 }
+
+/* ══ Menu come Pocket GM Screen: in alto da 900px, in basso sul telefono ══ */
+.ba-nav { display: none; }
+.solo-largo { display: none !important; }
+.ba-freccia { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+@media (min-width: 900px) {
+  #nav { display: none !important; }
+  #content { padding-bottom: 40px; }
+  .app-firma { padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
+  .solo-largo { display: grid !important; }
+  #hdr.barra { padding-top: calc(4px + env(safe-area-inset-top, 0px)); padding-bottom: 4px; }
+  .ba-nav { display: flex; align-items: stretch; gap: 2px; margin-left: 10px; height: 56px; }
+  .ba-voce { position: relative; display: flex; align-items: center; gap: 4px; padding: 0 12px; height: 56px; min-height: 56px; background: none; border-radius: 0; color: var(--testo-quieto); font-weight: 600; font-size: .95rem; }
+  .ba-voce:hover { background: none; color: var(--testo); }
+  .ba-voce[aria-current="page"], .ba-voce[data-dentro] { color: var(--testo); }
+  .ba-voce[aria-current="page"]::after, .ba-voce[data-dentro]::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 12px; height: 2px; border-radius: 2px; background: var(--ac); }
+  .ba-gruppo { position: relative; display: flex; }
+  .ba-menu { position: absolute; top: calc(100% - 6px); left: 0; min-width: 230px; padding: 6px; z-index: 300; background: var(--fondo-alto); border-radius: 16px; box-shadow: 0 18px 40px -16px rgba(0,0,0,.55), inset 0 0 0 1px var(--filo); display: flex; flex-direction: column; }
+  .ba-menu[hidden] { display: none; }
+  .ba-menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 0 12px; border-radius: 10px; background: none; color: var(--testo-medio); font-weight: 500; text-align: left; }
+  .ba-menu button:hover, .ba-menu button[aria-current="page"] { background: var(--tessera); color: var(--testo); }
+  .ba-menu svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  #ba-impostazioni[aria-current="page"] { background: var(--ac); color: var(--sul-ac); }
+}
+@media (min-width: 900px) and (max-width: 1100px) { .marchio span { display: none; } }
+
+/* Barra in basso: cinque voci larghe uguali, niente scorrimento */
+@media (max-width: 899px) {
+  #nav-inner { display: flex; width: 100%; max-width: 640px; }
+  .nb { flex: 1 1 0; min-width: 0; }
+  html body .nb .tx { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* Foglio con tutte le pagine */
+.mf-velo { position: fixed; inset: 0; z-index: 2500; display: flex; align-items: flex-end; justify-content: center; background: color-mix(in oklch, var(--fondo) 60%, transparent); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.mf-foglio { width: min(640px, 100%); max-height: 85vh; overflow-y: auto; background: var(--fondo-alto); border-radius: 28px 28px 0 0; padding: 10px 14px calc(18px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -18px 40px -16px rgba(0,0,0,.55), inset 0 1px 0 var(--filo); animation: mf-su .22s cubic-bezier(.2,.7,.2,1); }
+@keyframes mf-su { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+.mf-maniglia { width: 40px; height: 4px; border-radius: 4px; background: var(--filo-forte); margin: 2px auto 14px; }
+.mf-griglia { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mf-voce { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 84px; padding: 12px 6px; border-radius: 18px; background: var(--tessera); color: var(--testo); font-weight: 600; font-size: .88rem; }
+.mf-voce svg, .mf-azione svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.mf-voce.on { background: var(--ac); color: var(--sul-ac); }
+.mf-azioni { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.mf-azione { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: 16px; background: transparent; color: var(--testo-medio); font-weight: 600; text-align: left; }
+.mf-azione:hover { background: var(--tessera); color: var(--testo); }
