@@ -2356,42 +2356,53 @@ function pgSkills(){
   function skB(k){const s=C.sk[k];return(S[s.s]||0)+(s.e?pb*2:s.p?pb:0)+(Number((C.skBonus||{})[k])||0);}
   const p=mk('div',{cls:'page'});
 
-  // Tiri salvezza con modificatore
-  const svCard=CARD([LBL('Tiri Salvezza'),
-    GRID(['str','dex','con','int','wis','cha'].map(s=>{
-      const total=S[s]+((C.sp||{})[s]?pb:0)+((C.spBonus||{})[s]||0);
-      return ROW([
-        CHK(!!(C.sp||{})[s],v=>{C.sp[s]=v;save();render();}),
-        mk('span',{style:{color:'var(--td)',fontFamily:'var(--fb)',fontSize:'12px',flex:'1'}},[SL[s]]),
-        (()=>{const bv=(C.spBonus||{})[s]||0;const inp=mk('input',{type:'number',value:String(bv),title:'Bonus extra',style:{width:'32px',textAlign:'center',fontSize:'10px',padding:'2px 1px',border:'1px solid '+(bv!==0?'var(--bluel)':'var(--border)'),borderRadius:'var(--r)',background:'var(--card)',color:'var(--bluel)',boxSizing:'border-box',opacity:bv!==0?'1':'0.5'}});inp.addEventListener('change',ev=>{if(!C.spBonus)C.spBonus={};C.spBonus[s]=Number(ev.target.value)||0;save();render();});return inp;})(),
-        (()=>{const btn=BTN(fm(total),()=>showRoll('1d20'+fm(total),'TS '+SL[s]),'gold sm',{style:{minWidth:'42px',padding:'3px 6px',fontFamily:'var(--ft)',fontSize:'13px'}});return btn;})()
-      ]);
-    }),'1fr 1fr',4,{marginTop:'6px'})
-  ]);
+  // Tiri salvezza e abilità come righe da leggere: nome, caratteristica, bonus grande da toccare per tirare.
+  // La competenza è una pillola; i bonus extra si cambiano con Modifica.
+  const NOMI={str:'Forza',dex:'Destrezza',con:'Costituzione',int:'Intelligenza',wis:'Saggezza',cha:'Carisma'};
+  const mod=!!C._abMod;
+  const riga=(nome,sotto,tot,stato,onStato,bonus,onBonus,tiro)=>{
+    const r=mk('div',{cls:'ab-riga'+(stato?' comp':'')});
+    const t=mk('button',{cls:'ab-tot',title:'Tira '+nome},[fm(tot)]);t.addEventListener('click',tiro);
+    r.appendChild(t);
+    r.appendChild(mk('div',{cls:'ab-nome'},[mk('span',{},[nome]),mk('span',{cls:'ab-car'},[sotto])]));
+    if(mod){
+      const i=mk('input',{type:'number',value:String(bonus||0),'aria-label':'Bonus extra per '+nome,title:'Bonus extra'});
+      i.addEventListener('change',ev=>{onBonus(Number(ev.target.value)||0);save();render();});
+      r.appendChild(mk('label',{cls:'ab-bonus'},[mk('span',{},['extra']),i]));
+    } else if(bonus){r.appendChild(mk('span',{cls:'ab-extra'},[fm(bonus)+' extra']));}
+    const pill=mk('button',{cls:'ab-pill'+(stato?' on':'')+(stato===2?' mae':''),title:'Tocca per cambiare'},[stato===2?'Maestria':stato?'Competente':'—']);
+    pill.addEventListener('click',onStato);
+    r.appendChild(pill);
+    return r;
+  };
+  const modBtn=mk('button',{cls:'ghost sm'},[mod?'Fatto':'Modifica']);
+  modBtn.addEventListener('click',()=>{C._abMod=!mod;save();render();});
+
+  const svCard=CARD([ROW([LBL('Tiri salvezza'),modBtn],{justifyContent:'space-between',alignItems:'center'})]);
+  const svList=mk('div',{cls:'ab-lista ab-due'});
+  ['str','dex','con','int','wis','cha'].forEach(k=>{
+    const prof=!!(C.sp||{})[k];
+    const tot=S[k]+(prof?pb:0)+((C.spBonus||{})[k]||0);
+    svList.appendChild(riga(NOMI[k],SL[k],tot,prof?1:0,()=>{C.sp[k]=!prof;save();render();},(C.spBonus||{})[k]||0,v=>{C.spBonus[k]=v;},()=>showRoll('1d20'+fm(tot),'Tiro salvezza su '+NOMI[k])));
+  });
+  svCard.appendChild(svList);
   p.appendChild(svCard);
 
-  // Abilità con modificatore manuale
-  const skList=mk('div',{style:{marginTop:'6px'}});
+  const nomeAb=n=>n.charAt(0).toUpperCase()+n.slice(1);
+  const skList=mk('div',{cls:'ab-lista ab-due'});
   Object.entries(C.sk||{}).sort(([a],[b])=>a.localeCompare(b,'it')).forEach(([name,s])=>{
-    const row=mk('div',{style:{display:'flex',alignItems:'center',gap:'6px',padding:'4px 0',borderBottom:'1px solid rgba(90,62,27,.2)'}});
-    row.appendChild(CHK(!!s.p,v=>{C.sk[name].p=v;save();render();}));
-    row.appendChild(CHK(!!s.e,v=>{C.sk[name].e=v;save();render();}));
-    const nm=mk('span',{style:{color:s.e?'var(--gl)':s.p?'var(--text)':'var(--td)',fontFamily:'var(--fb)',fontSize:'13px',flex:'1',textTransform:'capitalize'}});
-    nm.textContent=name+' ('+SL[s.s]+')';
-    row.appendChild(nm);
-    const total=skB(name);
-    const bonVal=(C.skBonus||{})[name]||0;
-    // Campo bonus: piccolo, visibile solo con bordo se non zero
-    const bonI=(()=>{const inp=mk('input',{type:'number',value:String(bonVal),title:'Bonus extra',style:{width:'32px',textAlign:'center',fontSize:'10px',padding:'2px 1px',border:'1px solid '+(bonVal!==0?'var(--bluel)':'var(--border)'),borderRadius:'var(--r)',background:'var(--card)',color:'var(--bluel)',boxSizing:'border-box',opacity:bonVal!==0?'1':'0.5'}});inp.addEventListener('change',ev=>{if(!C.skBonus)C.skBonus={};C.skBonus[name]=Number(ev.target.value)||0;save();render();});return inp;})();
-    row.appendChild(bonI);
-    const rollBtn=BTN(fm(total),()=>showRoll('1d20'+fm(total),name.charAt(0).toUpperCase()+name.slice(1)),'gold sm',{style:{minWidth:'44px',padding:'3px 6px',fontFamily:'var(--ft)',fontSize:'14px'}});
-    row.appendChild(rollBtn);
-    skList.appendChild(row);
+    const stato=s.e?2:s.p?1:0;
+    // un tocco: niente → competente → maestria → niente
+    const giro=()=>{const n=(stato+1)%3;C.sk[name].p=n>=1;C.sk[name].e=n===2;save();render();};
+    skList.appendChild(riga(nomeAb(name),NOMI[s.s]||SL[s.s],skB(name),stato,giro,(C.skBonus||{})[name]||0,v=>{C.skBonus[name]=v;},()=>showRoll('1d20'+fm(skB(name)),nomeAb(name))));
   });
-  p.appendChild(CARD([LBL('Abilità  ·  ✦=competenza  ✦✦=maestria  ·  campo blu=bonus extra  ·  tasto=tira'),skList]));
+  const skMod=mk('button',{cls:'ghost sm'},[mod?'Fatto':'Modifica']);
+  skMod.addEventListener('click',()=>{C._abMod=!mod;save();render();});
+  p.appendChild(CARD([ROW([LBL('Abilità'),skMod],{justifyContent:'space-between',alignItems:'center'}),
+    mk('p',{cls:'ab-aiuto'},['Tocca il numero per tirare. Tocca la pillola a destra per segnare competenza o maestria.']),skList]));
 
   // Competenze
-  p.appendChild(CARD([LBL('Lingue & Competenze'),
+  p.appendChild(CARD([LBL('Lingue e competenze'),
     DIV([DIV([LBL('Lingue'),TA(C.lang||'',v=>{C.lang=v;save();})]),DIV([LBL('Armi'),TA(C.wprof||'',v=>{C.wprof=v;save();})]),DIV([LBL('Armature'),TA(C.aprof||'',v=>{C.aprof=v;save();})]),DIV([LBL('Strumenti'),TA(C.tprof||'',v=>{C.tprof=v;save();})])],{display:'flex',flexDirection:'column',gap:'6px',marginTop:'6px'})
   ]));
   return p;

@@ -54,8 +54,8 @@ const Edizione = (() => {
   // Tessera per le Impostazioni: edizione e parti forzate
   function tessera() {
     const c = el('div', 'card ed-tessera', [
-      el('div', 'lbl', ['Regole del personaggio']),
-      el('p', 'ed-spiega', ['Tutta la scheda segue l\'edizione scelta: incantesimi, oggetti, talenti, condizioni, esaurimento, nomi (razza nel 2014, specie nel 2024). Se il tuo tavolo prende qualcosa dall\'altra edizione, puoi forzare solo quella parte.']),
+      el('div', 'lbl', ['Regole di ' + ((C.name || '').trim() || 'questo personaggio')]),
+      el('p', 'ed-spiega', ['Vale solo per questo personaggio: ogni personaggio ha la sua edizione, e puoi averne uno 2014 e uno 2024. La sua scheda segue l\'edizione scelta in tutto: incantesimi, oggetti, talenti, condizioni, esaurimento, nomi (razza nel 2014, specie nel 2024). Se il tuo tavolo prende qualcosa dall\'altra edizione, puoi forzare solo quella parte.']),
       scelta(),
     ]);
     const lista = el('div', 'ed-parti');

@@ -558,3 +558,22 @@ html body .car-punti { width: 64px !important; min-height: 34px; text-align: cen
 .ed-val { font-size: .88rem; color: var(--testo-quieto); }
 .ed-val.forz { color: var(--ac-testo); font-weight: 700; }
 @media (max-width: 560px) { .ed-parte { grid-template-columns: 1fr auto; } .ed-val { grid-column: 1 / -1; grid-row: 2; } }
+
+/* Abilità e tiri salvezza */
+.ab-lista { display: grid; gap: 4px 18px; margin-top: 8px; }
+@media (min-width: 700px) { .ab-due { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ab-riga { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 8px; border-radius: 14px; }
+.ab-riga:hover { background: color-mix(in oklch, var(--testo) 5%, transparent); }
+.ab-tot { flex: none; width: 56px; min-height: 40px; padding: 0; border: 0; border-radius: 12px; background: color-mix(in oklch, var(--testo) 8%, transparent); color: var(--testo); font: 700 1.25rem/1 var(--font-testo); }
+.ab-riga.comp .ab-tot { background: color-mix(in oklch, var(--ac) 22%, transparent); }
+.ab-tot:hover { background: var(--ac); color: var(--sul-ac); }
+.ab-nome { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.ab-nome span:first-child { font-weight: 600; font-size: 1rem; }
+.ab-car { font-size: .8rem; color: var(--testo-quieto); }
+.ab-extra { font-size: .8rem; color: var(--ac-testo); font-weight: 600; }
+.ab-bonus { display: flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--testo-quieto); }
+html body .ab-bonus input { width: 60px; min-height: 34px; text-align: center; }
+.ab-pill { flex: none; min-width: 104px; min-height: 32px; padding: 4px 12px; border: 1px dashed var(--filo-forte); border-radius: 999px; background: none; color: var(--testo-quieto); font-size: .82rem; font-weight: 600; }
+.ab-pill.on { border: 0; background: color-mix(in oklch, var(--ac) 22%, transparent); color: var(--ac-testo); }
+.ab-pill.mae { background: var(--ac); color: var(--sul-ac); }
+.ab-aiuto { margin: 2px 0 0; font-size: .88rem; color: var(--testo-quieto); }
