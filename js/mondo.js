@@ -26,7 +26,7 @@ const Mondo = (() => {
       fatti: [['tipo', 'Argomento', 'Storia, religione, leggenda…']],
       testi: [['info', 'Cosa sappiamo']] },
   ];
-  let sez = 'png', aperto = null, modifica = false, cerca = '';
+  let sez = 'note', aperto = null, modifica = false, cerca = '';
 
   const h = (tag, attr, figli) => {
     const e = document.createElement(tag);
@@ -51,11 +51,13 @@ const Mondo = (() => {
   }
 
   function linguette() {
-    return h('div', { class: 'mw-linguette', role: 'tablist', 'aria-label': 'Sezioni del mondo' }, SEZIONI.map(s => {
+    const note = h('button', { type: 'button', role: 'tab', 'aria-selected': sez === 'note' ? 'true' : 'false', class: sez === 'note' ? 'on' : '',
+      onclick: () => { sez = 'note'; aperto = null; modifica = false; Diario.chiudi(); ridisegna(); } }, ['Note', Diario.quante() ? h('span', { class: 'mw-conta', text: String(Diario.quante()) }) : null]);
+    return h('div', { class: 'mw-linguette', role: 'tablist', 'aria-label': 'Sezioni del diario' }, [note, ...SEZIONI.map(s => {
       const n = lista(s).length;
       return h('button', { type: 'button', role: 'tab', 'aria-selected': s.id === sez ? 'true' : 'false', class: s.id === sez ? 'on' : '',
         onclick: () => { sez = s.id; aperto = null; modifica = false; cerca = ''; ridisegna(); } }, [s.nome, n ? h('span', { class: 'mw-conta', text: String(n) }) : null]);
-    }));
+    })]);
   }
 
   // ── Elenco: il mazzo di locandine ──
@@ -133,7 +135,8 @@ const Mondo = (() => {
     const p = document.createElement('div');
     p.className = 'page mw';
     p.appendChild(linguette());
-    if (aperto != null) dettaglio(p); else elenco(p);
+    if (sez === 'note') Diario.contenuto(p);
+    else if (aperto != null) dettaglio(p); else elenco(p);
     return p;
   }
   return { pagina };

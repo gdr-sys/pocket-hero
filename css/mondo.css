@@ -68,3 +68,27 @@ html body .mw-campo-nome { font-family: var(--font-titoli) !important; font-size
 .mw-carta { justify-content: flex-end; }
 .mw-carta > .mw-indice { margin-top: auto; }
 .mw-mono { top: 6px; line-height: .9; }
+
+/* ── Note del diario (linguetta Note) ── */
+.di-filtri { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.di-filtri button { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 4px 14px; border-radius: 999px; border: 1px solid var(--filo); background: none; color: var(--testo-medio); font-size: .88rem; font-weight: 600; }
+.di-filtri button.on { border-color: var(--testo); color: var(--testo); background: color-mix(in oklch, var(--testo) 10%, transparent); }
+.di-punto { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.di-filtri .di-gestisci { border-style: dashed; color: var(--testo-quieto); }
+.di-etichette { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 16px; background: var(--tessera); }
+.di-etichette p { margin: 0 0 4px; color: var(--testo-quieto); font-size: .92rem; }
+.di-eti-riga { display: flex; gap: 8px; align-items: center; }
+.di-eti-riga input[type="color"] { width: 40px; height: 38px; padding: 2px; border-radius: 10px; flex: none; }
+.di-eti-riga input[type="text"] { flex: 1; min-width: 0; min-height: 38px; }
+.di-etichette > .gold { align-self: flex-start; min-height: 40px; padding: 8px 16px; }
+.di-mazzo { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.di-carta { aspect-ratio: auto; min-height: 190px; justify-content: flex-start; border-top: 4px solid var(--col, var(--filo-forte)); }
+.di-carta > .mw-indice { margin-top: 0; }
+.di-data { font-size: .82rem; color: var(--testo-quieto); font-variant-numeric: tabular-nums; }
+.di-indice { color: var(--col, var(--testo-quieto)) !important; }
+.di-carta .mw-sotto { -webkit-line-clamp: 4; }
+.di-corte { max-width: 70ch; }
+.di-tipo { font-weight: 700; }
+.di-campi { display: flex; flex-wrap: wrap; gap: 12px; }
+.di-campi .mw-et { flex: 1 1 180px; }
+html body .di-testo { min-height: 320px; font-size: 1.05rem !important; line-height: 1.6; }

@@ -6,8 +6,8 @@ const PAGES=[
   {id:'companions',ic:'🐾',tx:'Companion'},{id:'wildshape',ic:'🐺',tx:'Forma Selv.'},
   {id:'spells',ic:'✨',tx:'Incantesimi'},
   {id:'features',ic:'⭐',tx:'Privilegi'},
-  {id:'combo',ic:'⚡',tx:'Combo'},{id:'inventory',ic:'🎒',tx:'Inventario'},{id:'personality',ic:'🎭',tx:'Personalità'},
-  {id:'diario',ic:'📓',tx:'Diario'},{id:'world',ic:'🗺',tx:'Mondo'},{id:'homebrew',ic:'⚗',tx:'Homebrew'},
+  {id:'inventory',ic:'🎒',tx:'Inventario'},{id:'personality',ic:'🎭',tx:'Personalità'},
+  {id:'world',ic:'📓',tx:'Diario'},{id:'homebrew',ic:'⚗',tx:'Homebrew'},
   {id:'settings',ic:'⚙',tx:'Impostazioni'},
 ];
 
@@ -5050,7 +5050,7 @@ function applyFeatEffects(){
 function pgSettings(){
   const p=mk('div',{cls:'page'});
   if(!C.hiddenPages)C.hiddenPages=[];
-  const optionalPages=['spells','combo','diario','world','personality','homebrew'];
+  const optionalPages=['spells','world','personality','homebrew'];
   const labels={spells:'Incantesimi',combo:'Combo',diario:'Diario',world:'Mondo',personality:'Personalità',homebrew:'Homebrew'};
 
   // ── Account ──
@@ -5281,7 +5281,7 @@ const ICONE_PAGINE={
   inventory:'<path d="M6 8h12l1 12H5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9 12h6"/>',
   personality:'<path d="M4 5h9v6c0 3-2 5-4.5 5S4 14 4 11z"/><path d="M13 8h7v6c0 3-2 5-4.5 5-1.4 0-2.6-.6-3.4-1.6"/><path d="M7 9h.01M10 9h.01M16 12h.01M18 12h.01"/>',
   diario:'<path d="M6 3h11a1 1 0 0 1 1 1v17H7a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><path d="M9 7h6"/>',
-  world:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  world:'<path d="M6 3h11a1 1 0 0 1 1 1v17H7a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><path d="M9 7h6"/>',
   homebrew:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 14h9"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
 };
@@ -5334,8 +5334,7 @@ function render(){
     case 'spells':pg=pgSpells();break;
     case 'inventory':pg=pgInventory();break;
     case 'personality':pg=pgPersonality();break;
-    case 'combo':pg=pgCombo();break;
-    case 'diario':pg=pgDiario();break;
+    case 'combo':case 'diario':PG='world';pg=pgWorld();break; // pagine tolte o unite al Diario
     case 'world':pg=pgWorld();break;
     case 'features':pg=pgFeatures();break;
     case 'homebrew':pg=pgHomebrew();break;
