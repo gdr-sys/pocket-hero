@@ -277,6 +277,13 @@ const Livello = (() => {
       corpo.appendChild(sez(dono ? 'Dono epico' : 'Aumento dei punteggi di caratteristica', figli));
     }
 
+    // Suppliche occulte e metamagia
+    const sc = sceltePrivilegi();
+    if (sc) corpo.appendChild(sez(sc.d.titolo + ': ' + L.opz.length + ' di ' + sc.n, [
+      nota('Ne scegli ' + sc.n + (sc.n > 1 ? ' nuove' : ' nuova') + '. Quelle che hai già non compaiono.'),
+      h('div', { class: 'g-righe2' }, sc.lista.map(([n, dd]) => scheda(L.opz.includes(n), n, dd, () => { const i = L.opz.indexOf(n); if (i >= 0) L.opz.splice(i, 1); else if (L.opz.length < sc.n) L.opz.push(n); disegna(); }))),
+    ]));
+
     // Incantesimi
     const m = contiMagia();
     if (m && (m.nTr || m.nInc || m.testo)) {
@@ -286,6 +293,17 @@ const Livello = (() => {
     }
 
     monta(corpo, scorri, true);
+  }
+
+  // Quante suppliche o metamagie si scelgono a questo livello, e tra quali
+  function sceltePrivilegi() {
+    const cl = scelta(); if (!cl || typeof LIVELLI_SCELTE === 'undefined') return null;
+    const d = LIVELLI_SCELTE[cl.name]; if (!d) return null;
+    const e = ed(), lv = nuovoLiv(), n = (d.nuove[e] || {})[lv] || 0;
+    if (!n) return null;
+    const prese = (C.classFeatures || []).map(f => f.name);
+    const lista = (d.opz[e] || []).filter(([nome, , min]) => lv >= (min || 1) && !prese.includes(d.prefisso + nome));
+    return { d, n: Math.min(n, lista.length), lista };
   }
 
   function manca() {
@@ -301,6 +319,8 @@ const Livello = (() => {
       if (L.asi === '11' && L.car.length < 2) return 'Scegli due caratteristiche.';
       if (L.asi === 'talento' && !(L.talento && (L.talento !== '__altro' || (L.talentoAltro || '').trim()))) return 'Scegli il talento.';
     }
+    const sc = sceltePrivilegi();
+    if (sc && L.opz.length < sc.n) return 'Scegli ' + sc.d.titolo.toLowerCase() + ' (' + L.opz.length + '/' + sc.n + ').';
     return '';
   }
 
@@ -328,7 +348,7 @@ const Livello = (() => {
   function applica() {
     if (manca()) return;
     const e = ed(), cl = scelta(), d = datiClasse(cl.name);
-    const nuovi = novita(), extraPf = pfExtra(), sd = slotDopo(); // prima di toccare la scheda
+    const nuovi = novita(), extraPf = pfExtra(), sd = slotDopo(), sc = sceltePrivilegi(); // prima di toccare la scheda
     if (typeof snapshot === 'function') try { snapshot(); } catch (er) {}
     if (!C.classes || !C.classes.length) C.classes = classi().map(c => ({ ...c }));
     let idx = L.ci;
@@ -357,6 +377,7 @@ const Livello = (() => {
       if (C.classFeatures.some(x => x.name === f.n && x.tag === cl.name)) return;
       C.classFeatures.push({ name: f.n, desc: f.d, actionType: f.t || tipoAzione(f.d), tag: cl.name });
     });
+    if (sc) L.opz.forEach(n => { const o = sc.lista.find(x => x[0] === n); C.classFeatures.push({ name: sc.d.prefisso + n, desc: o ? o[1] : '', actionType: tipoAzione(o ? o[1] : ''), tag: cl.name }); });
     // Aumento o talento
     const conPrima = mod(C.con);
     if (L.asi === '2' || L.asi === '11') L.car.forEach(k => { C[k] = Math.min(20, (Number(C[k]) || 10) + (L.asi === '2' ? 2 : 1)); });
@@ -402,7 +423,7 @@ const Livello = (() => {
     return 'Passiva';
   }
 
-  function azzera() { L.pfModo = 'media'; L.pfTiro = 0; L.pfMano = 0; L.sub = ''; L.subAltra = ''; L.asi = ''; L.car = []; L.talento = ''; L.talentoAltro = ''; L.tr = []; L.inc = []; }
+  function azzera() { L.pfModo = 'media'; L.pfTiro = 0; L.pfMano = 0; L.sub = ''; L.subAltra = ''; L.asi = ''; L.car = []; L.talento = ''; L.talentoAltro = ''; L.tr = []; L.inc = []; L.opz = []; }
   function tasti(ev) { if (ev.key === 'Escape' && radice) chiudi(); }
   function chiudi() {
     if (radice) { radice.remove(); radice = null; }

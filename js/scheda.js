@@ -4603,6 +4603,14 @@ const FEATS_DB=[
   {name:'Toccato dalle Fate',en:'Fey Touched',ed:'2024',desc:'Aumenta INT, SAG o CAR di 1. Impara Passo Velato + 1 incantesimo divination/enchantment di 1°. 1 lancio gratis/riposo lungo ciascuno.'},
   {name:'Toccato dall\'Ombra',en:'Shadow Touched',ed:'2024',desc:'Aumenta INT, SAG o CAR di 1. Impara Invisibilità + 1 incantesimo illusion/necromancy di 1°. 1 lancio gratis/riposo lungo ciascuno.'},
   {name:'Adepto Occulto',en:'Eldritch Adept',ed:'2024',desc:'Impara un\'invocazione occulta. Puoi cambiarla a ogni livello.'},
+  {name:'Lottatore',en:'Grappler',ed:'2024',desc:'Talento generale (4° livello, Forza o Destrezza 13). +1 a Forza o Destrezza. Quando colpisci con un colpo senz\'armi puoi infliggere danni e afferrare insieme; vantaggio agli attacchi contro chi tieni afferrato; trascinarlo non ti costa movimento extra.'},
+  {name:'Dono di Abilità in combattimento',en:'Boon of Combat Prowess',ed:'2024',desc:'Dono epico (19° livello). +1 a una caratteristica (max 30). Una volta per turno, se manchi un attacco, puoi colpire lo stesso.'},
+  {name:'Dono del Viaggio dimensionale',en:'Boon of Dimensional Travel',ed:'2024',desc:'Dono epico (19° livello). +1 a una caratteristica (max 30). Dopo un\'azione di Attacco o di Magia puoi teletrasportarti fino a 9 m in un punto che vedi.'},
+  {name:'Dono del Destino',en:'Boon of Fate',ed:'2024',desc:'Dono epico (19° livello). +1 a una caratteristica (max 30). Quando una creatura entro 18 m fa una prova o un TS, puoi aggiungere o togliere 2d4; una volta per tiro di iniziativa o riposo breve.'},
+  {name:'Dono dell\'Offesa irresistibile',en:'Boon of Irresistible Offense',ed:'2024',desc:'Dono epico (19° livello). +1 a Forza o Destrezza (max 30). I tuoi danni contundenti, perforanti e taglienti ignorano la resistenza; con un 20 naturale aggiungi danni pari alla caratteristica aumentata.'},
+  {name:'Dono del Richiamo degli incantesimi',en:'Boon of Spell Recall',ed:'2024',desc:'Dono epico (19° livello). +1 a Intelligenza, Saggezza o Carisma (max 30). Una volta per riposo lungo lanci un incantesimo preparato con uno slot da 1° a 4° livello senza spenderlo.'},
+  {name:'Dono dello Spirito della notte',en:'Boon of the Night Spirit',ed:'2024',desc:'Dono epico (19° livello). +1 a una caratteristica (max 30). In luce fioca o oscurità puoi diventare invisibile come azione bonus; lì hai resistenza a tutti i danni tranne psichici e radiosi.'},
+  {name:'Dono della Vista del vero',en:'Boon of Truesight',ed:'2024',desc:'Dono epico (19° livello). +1 a una caratteristica (max 30). Hai vista del vero entro 18 m.'},
   {name:'Adepto della Metamagia',en:'Metamagic Adept',ed:'2024',desc:'Impara 2 opzioni metamagiche. Ottieni 2 punti stregoneria extra.'},
 ];
 
