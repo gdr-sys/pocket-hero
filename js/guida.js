@@ -41,7 +41,7 @@ const Guida = (() => {
       'Aasimar': [['Luce', 0, 1]],
       'Alto elfo': [['Prestidigitazione', 0, 1], ['Individuazione del magico', 1, 3], ['Passo velato', 2, 5]],
       'Drow': [['Luci danzanti', 0, 1], ['Luminescenza', 1, 3], ['Oscurità', 2, 5]],
-      'Elfo silvano': [['Arte druidica', 0, 1], ['Passo veloce', 1, 3], ['Passare senza tracce', 2, 5]],
+      'Elfo silvano': [['Artificio druidico', 0, 1], ['Passo veloce', 1, 3], ['Passare senza tracce', 2, 5]],
       'Gnomo delle foreste': [['Illusione minore', 0, 1], ['Parlare con gli animali', 1, 1]],
       'Gnomo delle rocce': [['Riparare', 0, 1], ['Prestidigitazione', 0, 1]],
       'Abissale': [['Taumaturgia', 0, 1], ['Spruzzo velenoso', 0, 1], ['Raggio di infermità', 1, 3], ['Blocca persone', 2, 5]],
@@ -746,9 +746,9 @@ const Guida = (() => {
     // quelli dei livelli più alti si segnano già, con "dal 3° livello" finché non ci arrivi
     const innati = (INC_SPECIE[G.ed] || {})[(so && so.n) || ''] || (INC_SPECIE[G.ed] || {})[(s && s.n) || ''] || [];
     innati.forEach(([n, lv, dal]) => {
-      const v = { n, fonte: 'Specie', da: nomeSp };
+      const v = { n: (typeof nomeIncantesimo === 'function' && nomeIncantesimo(n, G.ed)) || n, fonte: 'Specie', da: nomeSp };
       if (dal > 1) v.dalLiv = dal;
-      if (lv === 0) { if (!N.cn.some(x => x.n.toLowerCase() === n.toLowerCase())) N.cn.push(v); }
+      if (lv === 0) { if (!N.cn.some(x => x.n.toLowerCase() === v.n.toLowerCase())) N.cn.push(v); }
       else (N.sl[lv] = N.sl[lv] || []).push({ ...v, pr: true, usi: { max: 1, u: 0, ric: 'lungo' } });
     });
     if (i) {
