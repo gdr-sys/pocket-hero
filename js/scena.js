@@ -13,6 +13,7 @@ const Scena = (() => {
     world:      ['diario',     'Note di sessione, PNG, luoghi, fazioni e lore'],
     companions: ['compagno',   'Famigli, cavalcature e compagni animali'],
     wildshape:  ['forma',      'Le forme che puoi assumere'],
+    base:       ['gruppo',     'Il posto del tuo personaggio: stanze, aiutanti, progetti'],
     personality:['ritratto',   'Tratti, ideali, legami e difetti'],
     features:   ['privilegi',  'Privilegi di classe, di specie e talenti'],
     homebrew:   ['homebrew',   'Regole, oggetti e incantesimi della tua tavola'],

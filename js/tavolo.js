@@ -45,6 +45,7 @@ const Tavolo = (() => {
   }
   function descrDono(d) {
     const parti = [];
+    if (d.livello) parti.push('un livello in più');
     if (Number(d.pe) > 0) parti.push(Number(d.pe).toLocaleString('it-IT') + ' PE');
     const m = moneteTesto(d.monete); if (m) parti.push(m);
     (d.oggetti || []).forEach(o => parti.push((Number(o.qt) > 1 ? o.qt + ' × ' : '') + o.nome));
@@ -62,6 +63,7 @@ const Tavolo = (() => {
       const c = mk('div', { cls: 'tv-dono' });
       if (d.at) c.appendChild(mk('div', { cls: 'tv-quando' }, [quando(d.at)]));
       const lista = mk('ul', { cls: 'tv-lista' });
+      if (d.livello) lista.appendChild(mk('li', {}, [mk('b', {}, ['Sali di livello']), (C.lv || 1) < 20 ? ' (al ' + ((C.lv || 1) + 1) + '°)' : '']));
       if (Number(d.pe) > 0) lista.appendChild(mk('li', {}, [mk('b', {}, [Number(d.pe).toLocaleString('it-IT') + ' PE']), ' (punti esperienza)']));
       const m = moneteTesto(d.monete); if (m) lista.appendChild(mk('li', {}, [mk('b', {}, [m])]));
       (d.oggetti || []).forEach(o => lista.appendChild(mk('li', {}, [(Number(o.qt) > 1 ? o.qt + ' × ' : ''), mk('b', {}, [o.nome || 'Oggetto']), o.nota ? ' · ' + o.nota : ''])));
@@ -89,7 +91,10 @@ const Tavolo = (() => {
     const fatto = mk('div', { cls: 'tv-dono tv-fatto' }, [mk('b', {}, ['Preso: ' + descrDono(d)]),
       dove.length ? mk('span', { cls: 'tv-quando' }, [dove.join(', ').replace(/^./, x => x.toUpperCase()) + '.']) : null]);
     const prossimo = XP_TABLE[lvPrima];
-    if (Number(d.pe) > 0 && lvPrima < 20 && (C.xp || 0) >= prossimo) {
+    if (d.livello && lvPrima < 20) {
+      fatto.appendChild(mk('p', { cls: 'tv-nota' }, ['Il master ti fa salire al livello ' + (lvPrima + 1) + '.']));
+      if (typeof Livello !== 'undefined') fatto.appendChild(BTN('Sali di livello', () => { closeModal(); PG = 'main'; render(); Livello.apri(); }, 'gold'));
+    } else if (Number(d.pe) > 0 && lvPrima < 20 && (C.xp || 0) >= prossimo) {
       fatto.appendChild(mk('p', { cls: 'tv-nota' }, ['Ora hai ' + Number(C.xp).toLocaleString('it-IT') + ' PE: abbastanza per il livello ' + (lvPrima + 1) + '.']));
       if (typeof Livello !== 'undefined') fatto.appendChild(BTN('Sali di livello', () => { closeModal(); PG = 'main'; render(); Livello.apri(); }, 'gold'));
     }

@@ -84,3 +84,20 @@ button.sp-num { background: none; padding: 2px 8px; min-height: 0; font: 700 1.3
 /* Il campo numerico della scheda è largo 52px per tutti: qui serve intero */
 html body .tv-riga-azioni input.tv-num { width: 100% !important; padding: 8px 10px !important; }
 .tv-sez, .tv-avvisi .tv-avviso { max-width: 760px; }
+
+/* ── La mia base (js/base.js) ── */
+.bs-aiuto { margin: 0 0 10px; color: var(--testo-quieto); font-size: .9rem; line-height: 1.45; }
+.bs-vuoto { margin: 4px 0 0; color: var(--testo-quieto); font-size: .92rem; }
+.bs-campo { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; min-width: 0; }
+.bs-campo > span { color: var(--testo-quieto); font-size: .82rem; font-weight: 700; }
+.bs-campo input, .bs-voce input, .bs-progetto input { width: 100%; min-height: 44px; min-width: 0; }
+.bs-due { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+textarea.bs-testo { width: 100%; min-height: 84px; resize: vertical; line-height: 1.5; }
+.bs-voce { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid var(--filo); }
+.bs-voce-testa { display: flex; gap: 8px; align-items: center; }
+.bs-voce-testa input { flex: 1; }
+.bs-voce-testa button, .bs-progetto button { flex: none; min-height: 40px; }
+.bs-progetto { display: flex; gap: 10px; align-items: center; padding: 6px 0; }
+.bs-progetto input { flex: 1; }
+.bs-progetto.fatto input { text-decoration: line-through; color: var(--testo-quieto); }
+@media (max-width: 560px) { .bs-due { grid-template-columns: 1fr; } .bs-voce-testa { flex-wrap: wrap; } .bs-voce-testa input { flex: 1 1 40%; } }

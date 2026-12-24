@@ -3,7 +3,7 @@
 const PAGES=[
   {id:'main',ic:'📜',tx:'Scheda'},{id:'skills',ic:'🎯',tx:'Abilità'},
   {id:'combat',ic:'⚔',tx:'Combattimento'},
-  {id:'companions',ic:'🐾',tx:'Companion'},{id:'wildshape',ic:'🐺',tx:'Forma selvatica'},
+  {id:'companions',ic:'🐾',tx:'Companion'},{id:'wildshape',ic:'🐺',tx:'Forma selvatica'},{id:'base',ic:'',tx:'La mia base'},
   {id:'spells',ic:'✨',tx:'Incantesimi'},
   {id:'features',ic:'⭐',tx:'Privilegi'},
   {id:'inventory',ic:'🎒',tx:'Inventario'},{id:'personality',ic:'🎭',tx:'Personalità'},
@@ -139,6 +139,7 @@ const DEF={
   showCompanions:false,
   companions:[],
   showWildshape:false,
+  showBase:false,
   raging:false,
   wildshapes:[],
   wsUses:{cur:2,max:2},
@@ -5128,10 +5129,11 @@ function pgSettings(){
 
   // ── Companion / Forma Selvatica ──
   const compCard=CARD([
-    LBL('Companion e forma selvatica'),
-    mk('div',{style:{color:'var(--tk)',fontSize:'11px',marginBottom:'8px',lineHeight:'1.5'}},['Attiva queste pagine se il tuo personaggio ha un companion (es. Steel Defender, familiare) o può trasformarsi (es. Forma Selvatica del Druido).']),
+    LBL('Pagine in più'),
+    mk('div',{style:{color:'var(--tk)',fontSize:'11px',marginBottom:'8px',lineHeight:'1.5'}},['Accendile solo se servono, così le altre non prendono spazio: un companion (familiare, cavalcatura, Steel Defender), la Forma selvatica del druido, la base del personaggio (torre, locanda, nave, covo).']),
     ROW([LBL('Companion',{marginBottom:'0'}),CHK(!!C.showCompanions,v=>{C.showCompanions=v;save();render();},'Mostra pagina')],{justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}),
-    ROW([LBL('Forma selvatica',{marginBottom:'0'}),CHK(!!C.showWildshape,v=>{C.showWildshape=v;save();render();},'Mostra pagina')],{justifyContent:'space-between',alignItems:'center'}),
+    ROW([LBL('Forma selvatica',{marginBottom:'0'}),CHK(!!C.showWildshape,v=>{C.showWildshape=v;save();render();},'Mostra pagina')],{justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}),
+    ROW([LBL('La mia base',{marginBottom:'0'}),CHK(!!C.showBase,v=>{C.showBase=v;save();render();},'Mostra pagina')],{justifyContent:'space-between',alignItems:'center'}),
   ]);
   p.appendChild(compCard);
 
@@ -5210,6 +5212,7 @@ const ICONE_PAGINE={
   diario:'<path d="M6 3h11a1 1 0 0 1 1 1v17H7a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><path d="M9 7h6"/>',
   personaggi:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
   world:'<path d="M6 3h11a1 1 0 0 1 1 1v17H7a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><path d="M9 7h6"/>',
+  base:'<path d="M4 21V9l3-2 3 2V5l2-2 2 2v4l3-2 3 2v12z"/><path d="M10 21v-5a2 2 0 0 1 4 0v5"/><path d="M4 13h16"/>',
   homebrew:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 14h9"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
 };
@@ -5221,6 +5224,7 @@ function renderNav(){
     if(pg.id==='settings'||pg.id==='features')return true;
     if(pg.id==='companions')return !!C.showCompanions;
     if(pg.id==='wildshape')return !!C.showWildshape;
+    if(pg.id==='base')return !!C.showBase;
     return !hiddenPages.includes(pg.id);
   }).forEach(pg=>{
     const b=mk('button',{cls:'nb'+(PG===pg.id?' on':'')});
@@ -5271,6 +5275,7 @@ function render(){
     case 'homebrew':pg=pgHomebrew();break;
     case 'companions':pg=pgCompanions();break;
     case 'wildshape':pg=pgWildshape();break;
+    case 'base':pg=typeof Base!=='undefined'?Base.pagina():pgMain();break;
     case 'settings':pg=pgSettings();break;
     default:pg=pgMain();
   }

@@ -26,6 +26,7 @@ const Menu = (() => {
       if (pg.id === 'settings' || pg.id === 'features') return true;
       if (pg.id === 'companions') return !!C.showCompanions;
       if (pg.id === 'wildshape') return !!C.showWildshape;
+      if (pg.id === 'base') return !!C.showBase;
       return !nascoste.includes(pg.id);
     });
   }
