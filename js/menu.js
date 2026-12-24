@@ -11,6 +11,9 @@
 const Menu = (() => {
   const PRINCIPALI = ['main', 'skills', 'combat', 'spells', 'inventory'];
   const IN_BASSO = ['main', 'combat', 'spells', 'inventory'];
+  // Chi non lancia incantesimi (guerriero, ladro, barbaro…) trova Incantesimi in Altro, non in prima fila
+  const haMagia = () => { try { return (C.cn || []).length > 0 || [1,2,3,4,5,6,7,8,9].some(l => (C.sl[l] || []).length || (C.ss[l] && C.ss[l].m > 0)) || (C.pactMagic && C.pactMagic.m > 0); } catch (e) { return true; } };
+  const inPrima = id => PRINCIPALI.includes(id) && (id !== 'spells' || haMagia());
   const NOMI = { main: 'Scheda', wildshape: 'Forma selvatica' };
   const nome = pg => NOMI[pg.id] || pg.tx;
   const CORTI = { combat: 'Battaglia' }; // solo nella barra in basso del telefono, dove lo spazio è poco
@@ -40,8 +43,8 @@ const Menu = (() => {
       nav.id = 'ba-nav'; nav.className = 'ba-nav'; nav.setAttribute('aria-label', 'Pagine della scheda');
       document.querySelector('#hdr .marchio').after(nav);
     }
-    const princ = pagine.filter(p => PRINCIPALI.includes(p.id) && p.id !== 'settings');
-    const altre = pagine.filter(p => !PRINCIPALI.includes(p.id) && p.id !== 'settings');
+    const princ = pagine.filter(p => inPrima(p.id) && p.id !== 'settings');
+    const altre = pagine.filter(p => !inPrima(p.id) && p.id !== 'settings');
     const dentroAltro = altre.some(p => p.id === PG);
     nav.innerHTML = princ.map(p => `<button type="button" class="ba-voce" data-pg="${p.id}"${PG === p.id ? ' aria-current="page"' : ''}>${nome(p)}</button>`).join('')
       + (altre.length ? `<div class="ba-gruppo"><button type="button" class="ba-voce" id="ba-altro" aria-haspopup="menu" aria-expanded="false"${dentroAltro ? ' data-dentro' : ''}>Altro ${freccia}</button>`
@@ -62,7 +65,7 @@ const Menu = (() => {
   function disegnaBasso(pagine) {
     const nav = document.getElementById('nav-inner');
     nav.innerHTML = '';
-    let basso = IN_BASSO.filter(id => pagine.some(p => p.id === id));
+    let basso = IN_BASSO.filter(id => (id !== 'spells' || haMagia()) && pagine.some(p => p.id === id));
     if (basso.length < 4) basso = [...basso, ...['skills', 'features'].filter(id => !basso.includes(id) && pagine.some(p => p.id === id))].slice(0, 4);
     const fuori = !basso.includes(PG);
     basso.forEach(id => {

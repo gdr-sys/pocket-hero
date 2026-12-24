@@ -15,7 +15,8 @@ const Guida = (() => {
   let radice = null;     // l'elemento della finestra
 
   const nuovo = () => ({
-    ed: (typeof C !== 'undefined' && C.baseEdition) || '2024', passo: 0, nome: '',
+    // L'edizione dell'ultimo personaggio fatto con la guida (la prima volta 2024)
+    ed: localStorage.getItem('ph-ultima-edizione') || '2024', passo: 0, nome: '',
     classe: '', sotto: '', stile: '', ordine: '', supplica: '', padr: [], nemico: '', terreno: '', drago: '',
     specie: '', sottoSp: '', gigante: '',
     bg: '', talento: '', talentoBg: '', listaIniz: 'Mago',
@@ -582,13 +583,15 @@ const Guida = (() => {
     if (m) { qta = Number(m[1]); nome = m[2]; }
     let chiave = nome.toLowerCase().replace(/\s*\(.*\)$/, '');
     if (PLURALI[chiave]) chiave = PLURALI[chiave];
-    if (/^(frecce|quadrelli)/.test(chiave)) { qta = 1; }
+    const munizioni = /^(frecce|quadrelli)/.test(chiave); // si contano una per una: il + e − dell'inventario segnano quelle tirate
     const db = G.ed === '2024' ? EQUIP_DB_24 : EQUIP_DB_14;
     const it = db[chiave] || EQUIP_DB_24[chiave] || EQUIP_DB_14[chiave] || null;
     let cat = it ? it.cat : 'gen';
     if (/^scudo/.test(chiave) || /armatura|cotta|giaco|corazza/.test(chiave)) cat = 'arm';
     const nomeBello = it ? it.name : nome.charAt(0).toUpperCase() + nome.slice(1);
-    return { testo, qta, nome: /^(frecce|quadrelli)/.test(chiave) ? nome : nomeBello, chiave, cat, it };
+    let peso = it ? it.weight || '' : '';
+    if (munizioni && peso) { const p = parseFloat(String(peso).replace(',', '.')); if (p) peso = String(Math.round(p / 20 * 1000) / 1000); }
+    return { testo, qta, nome: munizioni ? nome.charAt(0).toUpperCase() + nome.slice(1) : nomeBello, chiave, cat, it, peso };
   }
   const DOVE = { wea: 'Armi', arm: 'Armature', gen: 'Inventario' };
   function pAttrezzatura(el) {
@@ -683,6 +686,7 @@ const Guida = (() => {
   }
 
   async function crea() {
+    try { localStorage.setItem('ph-ultima-edizione', G.ed); } catch (e) {}
     // Il personaggio guidato va in una scheda nuova (account o dispositivo), non sopra quella aperta
     if (typeof Personaggi !== "undefined") await Personaggi.primaDellaGuida();
     const c = cls(), s = specie(), so = sottoSp(), b = bg(), i = inc();
@@ -708,10 +712,10 @@ const Guida = (() => {
     // Competenze
     // Nel 2024 le lingue non vengono dalla specie: Comune più due lingue standard a scelta
     N.lang = [G.ed === '2024' ? 'Comune e due lingue a scelta (Draconico, Elfico, Gigante, Gnomesco, Goblin, Halfling, Nanico, Orchesco, dei Segni)' : (s && s.lingue), c.lingue, so && so.linguaExtra ? 'una lingua a scelta' : ''].filter(Boolean).join(', ');
-    const armiRazza = []; [...((s && s.tratti) || []), ...((so && so.tratti) || [])].forEach(([t, d]) => { if (/Addestramento/.test(t) && /Competenza con/.test(d)) armiRazza.push(d.replace('Competenza con ', '').replace(/\.$/, '')); });
+    const armiRazza = []; [...((s && s.tratti) || []), ...((so && so.tratti) || [])].forEach(([t, d]) => { if (/Addestramento/.test(t) && /Competenza con/.test(d) && !/armatur/i.test(d)) armiRazza.push(d.replace('Competenza con ', '').replace(/\.$/, '')); });
     const ord = c.ordine && c.ordine[G.ed] ? c.ordine[G.ed].opz.find(o => o.n === G.ordine) : null;
     N.wprof = [perEd(c.armi), ...armiRazza, ord && /armi da guerra/.test(ord.d) ? 'Armi da guerra' : ''].filter(Boolean).join('; ');
-    N.aprof = [perEd(c.armature), so && so.armature, ord && /pesanti/.test(ord.d) ? 'Armature pesanti' : ''].filter(Boolean).join('; ');
+    N.aprof = [perEd(c.armature), so && so.armature && !/^Tutte/.test(perEd(c.armature) || '') ? so.armature : '', ord && /pesanti/.test(ord.d) ? 'Armature pesanti' : ''].filter(Boolean).join('; ');
     N.tprof = [c.strumenti, b && b.altro].filter(Boolean).join('; ');
     // Privilegi di classe e scelte
     const tag = G.classe;
@@ -770,7 +774,7 @@ const Guida = (() => {
     if (G.kit === 'A') {
       const armiFatte = new Set();
       k.oggetti.map(analizzaOggetto).forEach(o => {
-        const voce = { name: o.nome, qty: o.qta, weight: o.it ? o.it.weight || '' : '', desc: o.it ? o.it.desc || '' : '' };
+        const voce = { name: o.nome, qty: o.qta, weight: o.peso, desc: o.it ? o.it.desc || '' : '' };
         if (o.cat === 'wea') {
           N.wea.push(voce);
           if (!armiFatte.has(o.chiave)) { armiFatte.add(o.chiave); N.wa.push(attaccoDaArma(o, S)); }

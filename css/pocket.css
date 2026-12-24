@@ -611,3 +611,4 @@ html body .cm-codice { flex: 1 1 160px; min-height: 44px; text-align: center; fo
 .sl-conto { font-size: .88rem; color: var(--testo-quieto); white-space: nowrap; }
 .sl-conto.finiti { color: var(--pericolo); font-weight: 600; }
 .sl-aiuto { margin: 8px 0 0; font-size: .85rem; color: var(--testo-quieto); }
+.rs-num { min-width: 70px; text-align: center; font-weight: 600; align-self: center; }

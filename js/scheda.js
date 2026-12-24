@@ -1498,6 +1498,190 @@ function makePfPanel(){
     return CARD([pfRow,dcRow,lrBtn]);
   }
 
+// Risorse automatiche di classe (Recuperare energie, Furia, Ki…): create e aggiornate a ogni disegno,
+// qualunque pagina sia aperta, così anche Combattimento le vede subito
+function aggiornaRisorseAuto(){
+  // Nomi vecchi (inglesi) delle risorse automatiche → italiano
+  {const VECCHI={'Second Wind':'Recuperare energie','Action Surge':'Azione impetuosa','Channel Divinity (Chierico)':'Incanalare divinità','Channel Divinity (Paladino)':'Incanalare divinità (paladino)','Furia (Rage)':'Furia','Furia (Rage) 2024':'Furia','Punti Ki':'Punti ki','Punti Disciplina':'Punti disciplina','Punti Stregoneria':'Punti stregoneria','Lay on Hands (pool PF)':'Imposizione delle mani (PF)','Ispirazione Bardica':'Ispirazione bardica','Dadi Superiorità':'Dadi superiorità'};(C.res||[]).forEach(r=>{if(VECCHI[r.n])r.n=VECCHI[r.n];});}
+  // ── Auto-gestione risorse con dado scalabile (Ispirazione Bardica, Dadi Superiorità) ──
+  // classLv: livello SPECIFICO nella classe (non il totale del personaggio)
+  function ensureScalingResource(key, name, classLv, dieByLevel, maxByLevel){
+    if(!C.res)C.res=[];
+    const die=dieByLevel(classLv);
+    let r=C.res.find(rr=>rr._scalingKey===key);
+    if(!r){
+      const initialMax=maxByLevel?maxByLevel(classLv):1;
+      r={n:name,max:initialMax,cur:initialMax,recharge:'long',die:die,_scalingKey:key,auto:true};
+      C.res.push(r);
+    } else {
+      r.die=die; // aggiorna il dado in base al livello di classe corrente
+      r.max=maxByLevel?maxByLevel(classLv):r.max;
+      if(r.cur>r.max)r.cur=r.max;
+      if(!r.n)r.n=name;
+    }
+  }
+  const SM_cha=sm(C.cha);
+  // getClassLevel è ora globale
+  const bardLv=getClassLevel('Bardo');
+  const isBardo=bardLv>0;
+  // Cerca la classe Guerriero (in qualunque posizione nel multiclasse) e legge la SUA sottoclasse
+  function normalizeSubclass(s){return (s||'').toLowerCase().trim().replace(/\s+/g,' ');}
+  const fighterClassObj=(C.classes&&C.classes.length>0)?C.classes.find(cl=>cl.name==='Guerriero'):null;
+  const fighterSub=fighterClassObj?normalizeSubclass(fighterClassObj.sub):((C.cls||'').toLowerCase()==='guerriero'?normalizeSubclass(C.sub):'');
+  const fighterLv=getClassLevel('Guerriero');
+  const isBattleMaster=!!fighterSub && (
+    fighterSub.includes('battle master')||fighterSub.includes('battlemaster')||
+    fighterSub.includes('maestro di battaglia')||fighterSub.includes('maestro battaglia')
+  );
+  if(isBardo){
+    ensureScalingResource('bardic','Ispirazione bardica',bardLv,lv=>lv>=15?'1d12':lv>=10?'1d10':lv>=5?'1d8':'1d6',lv=>Math.max(1,SM_cha));
+  }
+  if(isBattleMaster){
+    ensureScalingResource('superiority','Dadi superiorità',fighterLv,lv=>lv>=18?'1d12':lv>=10?'1d10':'1d8',lv=>lv>=15?6:lv>=7?5:4);
+  }
+
+  // ── Edizione corrente ──
+  const ed=C.baseEdition||'2014';
+
+  // helper generico per aggiornare/creare una risorsa auto
+  function upsertRes(key,name,maxVal,recharge,die){
+    if(!C.res)C.res=[];
+    let r=C.res.find(rr=>rr._scalingKey===key);
+    if(!r){
+      r={n:name,max:maxVal,cur:maxVal,recharge:recharge,die:die||'',_scalingKey:key,auto:true};
+      C.res.push(r);
+    } else {
+      // aggiorna max/dado ma rispetta eventuali modifiche manuali al nome
+      const oldMax=r.max||0;
+      r.max=maxVal;
+      r.die=die||r.die||'';
+      // Se il max aumenta e cur era uguale al vecchio max (risorsa piena),
+      // aggiorna cur al nuovo max (risorsa ancora piena dopo level-up)
+      if(maxVal>oldMax && r.cur>=oldMax)r.cur=maxVal;
+      if(r.cur>r.max)r.cur=r.max;
+      if(!r.n)r.n=name;
+    }
+  }
+
+  // ── Stregone: Punti Stregoneria ──
+  // 2014: 0 al lv1, poi = livello dal lv2
+  // 2024: = livello dal lv1 (in pratica identico perché al lv1 non esistono opzioni da comprare)
+  // Entrambe le edizioni: max = livello classe
+  const sorcLv=getClassLevel('Stregone');
+  if(sorcLv>0){
+    const sorcMax=sorcLv; // uguale in entrambe le edizioni
+    upsertRes('sorcery','Punti stregoneria',sorcMax,'long','');
+  }
+
+  // ── Chierico: Channel Divinity ──
+  // [2014] 1 uso lv2-5 | 2 usi lv6-17 | 3 usi lv18+ — ricarica Riposo Breve O Lungo
+  // [2024] 2 usi lv2-5 | 3 usi lv6-17 | 4 usi lv18+ — ricarica 1 uso Riposo Breve, tutti Riposo Lungo
+  // Nota: CD si ottiene al lv2 in entrambe le edizioni
+  const chiericoLv=getClassLevel('Chierico');
+  if(chiericoLv>=2){
+    let cdcMax;
+    if(ed==='2024'){
+      cdcMax=chiericoLv>=18?4:chiericoLv>=6?3:2;
+    } else {
+      cdcMax=chiericoLv>=18?3:chiericoLv>=6?2:1;
+    }
+    upsertRes('channel_cleric','Incanalare divinità',cdcMax,'short','');
+  }
+
+  // ── Paladino: Channel Divinity ──
+  // [2014] 1 uso sempre (lv1-20) — ricarica Riposo Breve O Lungo
+  // [2024] 2 usi lv3+ | 3 usi lv11+ — ricarica 1 uso Riposo Breve, tutti Riposo Lungo
+  // Nota: CD si ottiene al lv3 in entrambe le edizioni
+  const paladinoLv=getClassLevel('Paladino');
+  if(paladinoLv>=3){
+    let cdpMax;
+    if(ed==='2024'){
+      cdpMax=paladinoLv>=11?3:2;
+    } else {
+      cdpMax=1; // 2014: sempre 1 uso
+    }
+    upsertRes('channel_paladin','Incanalare divinità (paladino)',cdpMax,'short','');
+  }
+
+  // ── Monaco: Punti Ki / Disciplina ──
+  // Identici in entrambe le edizioni: = livello Monaco, ricarica Riposo Breve
+  const monacoLv=getClassLevel('Monaco');
+  if(monacoLv>0){
+    const kiName=ed==='2024'?'Punti disciplina':'Punti ki';
+    upsertRes('ki',kiName,monacoLv,'short','');
+  }
+
+  // ── Guerriero: Second Wind ──
+  // 2014: cura 1d10 (dado fisso, nessun bonus livello)
+  // 2024: cura 1d10 + livello Guerriero
+  // Ricarica Riposo Breve in entrambe. 1 uso sempre.
+  if(fighterLv>0){
+    // Cura 1d10 + livello da guerriero in entrambe; 2014 un uso, 2024 2/3/4 usi (livelli 1, 4, 10)
+    const swDie='1d10+'+fighterLv;
+    upsertRes('second_wind','Recuperare energie',ed==='2024'?(fighterLv>=10?4:fighterLv>=4?3:2):1,'short',swDie);
+
+    // ── Guerriero: Action Surge ──
+    // Identica in entrambe: 1 uso (2 al lv20), ricarica Riposo Breve
+    // Arriva al 2° livello in entrambe le edizioni
+    if(fighterLv>=2)upsertRes('action_surge','Azione impetuosa',fighterLv>=17?2:1,'short','');
+    else if(C.res)C.res=C.res.filter(r=>r._scalingKey!=='action_surge');
+  }
+
+  // ── Barbaro: Furia (Rage) ──
+  // Usi: 2@lv1 | 3@lv3 | 4@lv6 | 5@lv12 | 6@lv17 | illimitati@lv20
+  // Bonus danno: +2 lv1-8 | +3 lv9-15 | +4 lv16+ (identico 2014 e 2024)
+  // 2024: Rage aggiunge anche resistenza ai danni da Freddo — meccanica narrativa, no tracker
+  const barbaroLv=getClassLevel('Barbaro');
+  if(barbaroLv>0){
+    const rageUses=barbaroLv>=20?999:barbaroLv>=17?6:barbaroLv>=12?5:barbaroLv>=6?4:barbaroLv>=3?3:2;
+    const rageDmg=barbaroLv>=16?4:barbaroLv>=9?3:2;
+    // Il "dado" lo usiamo per mostrare il bonus danno corrente
+    const rageDie='+'+rageDmg+' ai danni';
+    const rageName='Furia';
+    // Per lv20 (usi illimitati) impostiamo max alto ma modificabile
+    const rageMax=rageUses===999?99:rageUses;
+    upsertRes('rage',rageName,rageMax,'long',rageDie);
+  }
+
+  // ── Paladino: Lay on Hands ──
+  // Pool PF = 5 × livello Paladino, ricarica Riposo Lungo (identico 2014 e 2024)
+  // Gestito come risorsa con max scalabile; il dado mostra "PF pool"
+  if(paladinoLv>0){
+    const lohMax=paladinoLv*5;
+    // Usiamo una risorsa speciale: max = pool totale, cur = PF rimasti
+    if(!C.res)C.res=[];
+    let loh=C.res.find(rr=>rr._scalingKey==='lay_on_hands');
+    if(!loh){
+      loh={n:'Imposizione delle mani (PF)',max:lohMax,cur:lohMax,recharge:'long',die:'',_scalingKey:'lay_on_hands',auto:true};
+      C.res.push(loh);
+    } else {
+      // Aggiorna solo se il pool è cambiato (es. cambio livello)
+      if(loh.max!==lohMax){
+        const diff=lohMax-loh.max;
+        loh.max=lohMax;
+        loh.cur=Math.min(lohMax,Math.max(0,(loh.cur||0)+diff));
+      }
+      if(!loh.n)loh.n='Lay on Hands (pool PF)';
+    }
+  }
+
+  // ── Rimozione risorse auto quando la classe non è più presente ──
+  const autoKeyClassMap={
+    'sorcery':'Stregone','channel_cleric':'Chierico','channel_paladin':'Paladino',
+    'ki':'Monaco','second_wind':'Guerriero','action_surge':'Guerriero',
+    'bardic':'Bardo','superiority':'Guerriero',
+    'rage':'Barbaro','lay_on_hands':'Paladino'
+  };
+  if(C.res){
+    C.res=C.res.filter(r=>{
+      if(!r._scalingKey||!r.auto)return true;
+      const requiredClass=autoKeyClassMap[r._scalingKey];
+      if(!requiredClass)return true;
+      return getClassLevel(requiredClass)>0;
+    });
+  }
+
+}
 function pgMain(){
   const pb=C.prof||2;
   const S={str:sm(C.str),dex:sm(C.dex),con:sm(C.con),int:sm(C.int),wis:sm(C.wis),cha:sm(C.cha)};
@@ -1968,182 +2152,7 @@ function pgMain(){
   {const av=Edizione.avviso('exhaustion');if(av)exCard.appendChild(av);}
   p.appendChild(exCard);
 
-  // ── Auto-gestione risorse con dado scalabile (Ispirazione Bardica, Dadi Superiorità) ──
-  // classLv: livello SPECIFICO nella classe (non il totale del personaggio)
-  function ensureScalingResource(key, name, classLv, dieByLevel, maxByLevel){
-    if(!C.res)C.res=[];
-    const die=dieByLevel(classLv);
-    let r=C.res.find(rr=>rr._scalingKey===key);
-    if(!r){
-      const initialMax=maxByLevel?maxByLevel(classLv):1;
-      r={n:name,max:initialMax,cur:initialMax,recharge:'long',die:die,_scalingKey:key,auto:true};
-      C.res.push(r);
-    } else {
-      r.die=die; // aggiorna il dado in base al livello di classe corrente
-      r.max=maxByLevel?maxByLevel(classLv):r.max;
-      if(r.cur>r.max)r.cur=r.max;
-      if(!r.n)r.n=name;
-    }
-  }
-  const SM_cha=sm(C.cha);
-  // getClassLevel è ora globale
-  const bardLv=getClassLevel('Bardo');
-  const isBardo=bardLv>0;
-  // Cerca la classe Guerriero (in qualunque posizione nel multiclasse) e legge la SUA sottoclasse
-  function normalizeSubclass(s){return (s||'').toLowerCase().trim().replace(/\s+/g,' ');}
-  const fighterClassObj=(C.classes&&C.classes.length>0)?C.classes.find(cl=>cl.name==='Guerriero'):null;
-  const fighterSub=fighterClassObj?normalizeSubclass(fighterClassObj.sub):((C.cls||'').toLowerCase()==='guerriero'?normalizeSubclass(C.sub):'');
-  const fighterLv=getClassLevel('Guerriero');
-  const isBattleMaster=!!fighterSub && (
-    fighterSub.includes('battle master')||fighterSub.includes('battlemaster')||
-    fighterSub.includes('maestro di battaglia')||fighterSub.includes('maestro battaglia')
-  );
-  if(isBardo){
-    ensureScalingResource('bardic','Ispirazione Bardica',bardLv,lv=>lv>=15?'1d12':lv>=10?'1d10':lv>=5?'1d8':'1d6',lv=>Math.max(1,SM_cha));
-  }
-  if(isBattleMaster){
-    ensureScalingResource('superiority','Dadi Superiorità',fighterLv,lv=>lv>=18?'1d12':lv>=10?'1d10':'1d8',lv=>lv>=15?6:lv>=7?5:4);
-  }
-
-  // ── Edizione corrente ──
-  const ed=C.baseEdition||'2014';
-
-  // helper generico per aggiornare/creare una risorsa auto
-  function upsertRes(key,name,maxVal,recharge,die){
-    if(!C.res)C.res=[];
-    let r=C.res.find(rr=>rr._scalingKey===key);
-    if(!r){
-      r={n:name,max:maxVal,cur:maxVal,recharge:recharge,die:die||'',_scalingKey:key,auto:true};
-      C.res.push(r);
-    } else {
-      // aggiorna max/dado ma rispetta eventuali modifiche manuali al nome
-      const oldMax=r.max||0;
-      r.max=maxVal;
-      r.die=die||r.die||'';
-      // Se il max aumenta e cur era uguale al vecchio max (risorsa piena),
-      // aggiorna cur al nuovo max (risorsa ancora piena dopo level-up)
-      if(maxVal>oldMax && r.cur>=oldMax)r.cur=maxVal;
-      if(r.cur>r.max)r.cur=r.max;
-      if(!r.n)r.n=name;
-    }
-  }
-
-  // ── Stregone: Punti Stregoneria ──
-  // 2014: 0 al lv1, poi = livello dal lv2
-  // 2024: = livello dal lv1 (in pratica identico perché al lv1 non esistono opzioni da comprare)
-  // Entrambe le edizioni: max = livello classe
-  const sorcLv=getClassLevel('Stregone');
-  if(sorcLv>0){
-    const sorcMax=sorcLv; // uguale in entrambe le edizioni
-    upsertRes('sorcery','Punti Stregoneria',sorcMax,'long','');
-  }
-
-  // ── Chierico: Channel Divinity ──
-  // [2014] 1 uso lv2-5 | 2 usi lv6-17 | 3 usi lv18+ — ricarica Riposo Breve O Lungo
-  // [2024] 2 usi lv2-5 | 3 usi lv6-17 | 4 usi lv18+ — ricarica 1 uso Riposo Breve, tutti Riposo Lungo
-  // Nota: CD si ottiene al lv2 in entrambe le edizioni
-  const chiericoLv=getClassLevel('Chierico');
-  if(chiericoLv>=2){
-    let cdcMax;
-    if(ed==='2024'){
-      cdcMax=chiericoLv>=18?4:chiericoLv>=6?3:2;
-    } else {
-      cdcMax=chiericoLv>=18?3:chiericoLv>=6?2:1;
-    }
-    upsertRes('channel_cleric','Channel Divinity (Chierico)',cdcMax,'short','');
-  }
-
-  // ── Paladino: Channel Divinity ──
-  // [2014] 1 uso sempre (lv1-20) — ricarica Riposo Breve O Lungo
-  // [2024] 2 usi lv3+ | 3 usi lv11+ — ricarica 1 uso Riposo Breve, tutti Riposo Lungo
-  // Nota: CD si ottiene al lv3 in entrambe le edizioni
-  const paladinoLv=getClassLevel('Paladino');
-  if(paladinoLv>=3){
-    let cdpMax;
-    if(ed==='2024'){
-      cdpMax=paladinoLv>=11?3:2;
-    } else {
-      cdpMax=1; // 2014: sempre 1 uso
-    }
-    upsertRes('channel_paladin','Channel Divinity (Paladino)',cdpMax,'short','');
-  }
-
-  // ── Monaco: Punti Ki / Disciplina ──
-  // Identici in entrambe le edizioni: = livello Monaco, ricarica Riposo Breve
-  const monacoLv=getClassLevel('Monaco');
-  if(monacoLv>0){
-    const kiName=ed==='2024'?'Punti Disciplina':'Punti Ki';
-    upsertRes('ki',kiName,monacoLv,'short','');
-  }
-
-  // ── Guerriero: Second Wind ──
-  // 2014: cura 1d10 (dado fisso, nessun bonus livello)
-  // 2024: cura 1d10 + livello Guerriero
-  // Ricarica Riposo Breve in entrambe. 1 uso sempre.
-  if(fighterLv>0){
-    const swDie=ed==='2024'?'1d10+'+fighterLv:'1d10';
-    upsertRes('second_wind','Second Wind',1,'short',swDie);
-
-    // ── Guerriero: Action Surge ──
-    // Identica in entrambe: 1 uso (2 al lv20), ricarica Riposo Breve
-    const asMax=fighterLv>=20?2:1;
-    upsertRes('action_surge','Action Surge',asMax,'short','');
-  }
-
-  // ── Barbaro: Furia (Rage) ──
-  // Usi: 2@lv1 | 3@lv3 | 4@lv6 | 5@lv12 | 6@lv17 | illimitati@lv20
-  // Bonus danno: +2 lv1-8 | +3 lv9-15 | +4 lv16+ (identico 2014 e 2024)
-  // 2024: Rage aggiunge anche resistenza ai danni da Freddo — meccanica narrativa, no tracker
-  const barbaroLv=getClassLevel('Barbaro');
-  if(barbaroLv>0){
-    const rageUses=barbaroLv>=20?999:barbaroLv>=17?6:barbaroLv>=12?5:barbaroLv>=6?4:barbaroLv>=3?3:2;
-    const rageDmg=barbaroLv>=16?4:barbaroLv>=9?3:2;
-    // Il "dado" lo usiamo per mostrare il bonus danno corrente
-    const rageDie='+'+rageDmg+' danno (Furia)';
-    const rageName=ed==='2024'?'Furia (Rage) 2024':'Furia (Rage)';
-    // Per lv20 (usi illimitati) impostiamo max alto ma modificabile
-    const rageMax=rageUses===999?99:rageUses;
-    upsertRes('rage',rageName,rageMax,'long',rageDie);
-  }
-
-  // ── Paladino: Lay on Hands ──
-  // Pool PF = 5 × livello Paladino, ricarica Riposo Lungo (identico 2014 e 2024)
-  // Gestito come risorsa con max scalabile; il dado mostra "PF pool"
-  if(paladinoLv>0){
-    const lohMax=paladinoLv*5;
-    // Usiamo una risorsa speciale: max = pool totale, cur = PF rimasti
-    if(!C.res)C.res=[];
-    let loh=C.res.find(rr=>rr._scalingKey==='lay_on_hands');
-    if(!loh){
-      loh={n:'Lay on Hands (pool PF)',max:lohMax,cur:lohMax,recharge:'long',die:'',_scalingKey:'lay_on_hands',auto:true};
-      C.res.push(loh);
-    } else {
-      // Aggiorna solo se il pool è cambiato (es. cambio livello)
-      if(loh.max!==lohMax){
-        const diff=lohMax-loh.max;
-        loh.max=lohMax;
-        loh.cur=Math.min(lohMax,Math.max(0,(loh.cur||0)+diff));
-      }
-      if(!loh.n)loh.n='Lay on Hands (pool PF)';
-    }
-  }
-
-  // ── Rimozione risorse auto quando la classe non è più presente ──
-  const autoKeyClassMap={
-    'sorcery':'Stregone','channel_cleric':'Chierico','channel_paladin':'Paladino',
-    'ki':'Monaco','second_wind':'Guerriero','action_surge':'Guerriero',
-    'bardic':'Bardo','superiority':'Guerriero',
-    'rage':'Barbaro','lay_on_hands':'Paladino'
-  };
-  if(C.res){
-    C.res=C.res.filter(r=>{
-      if(!r._scalingKey||!r.auto)return true;
-      const requiredClass=autoKeyClassMap[r._scalingKey];
-      if(!requiredClass)return true;
-      return getClassLevel(requiredClass)>0;
-    });
-  }
-
+  aggiornaRisorseAuto();
   // Risorse
   const resCard=CARD([
     ROW([LBL('Risorse'),BTN('+ Risorsa',()=>{C.res.push({n:'',max:1,cur:1,recharge:'long',die:''});save();render();},'sm')],{justifyContent:'space-between',alignItems:'center'}),
@@ -2466,6 +2475,30 @@ function pgCombat(){
     livelli.forEach(l=>card.appendChild(riga(l+'° livello',C.ss[l])));
     if(patto)card.appendChild(riga('Magia del patto',C.pactMagic,'slot di '+C.pactMagic.lv+'° livello, tornano col riposo breve'));
     card.appendChild(mk('p',{cls:'sl-aiuto'},['Tocca un pallino pieno quando lanci, uno vuoto per recuperarlo.']));
+    p.appendChild(card);
+  })();
+  // ── Risorse di classe e di specie (Recuperare energie, Furia, Ki…): usarle qui senza aprire la Scheda ──
+  (()=>{
+    const res=(C.res||[]).filter(r=>(r.max||0)>0);
+    if(!res.length)return;
+    const card=CARD([LBL('Risorse')]);
+    const RIC={short:'riposo breve',long:'riposo lungo'};
+    res.forEach(r=>{
+      const max=r.max||1,cur=Math.max(0,Math.min(max,r.cur??max));
+      const conta=mk('div',{cls:'sl-pallini'});
+      if(max<=8){
+        for(let i=0;i<max;i++){
+          const libero=i<cur;
+          const b=mk('button',{cls:'sl-pallino'+(libero?' libero':''),'aria-label':(libero?'Usa ':'Recupera ')+(r.n||'risorsa'),title:libero?'Usa':'Recupera'});
+          b.addEventListener('click',()=>{r.cur=libero?cur-1:cur+1;save();render();});
+          conta.appendChild(b);
+        }
+      } else {
+        conta.append(BTN('−',()=>{r.cur=Math.max(0,cur-1);save();render();},'ghost sm'),mk('span',{cls:'rs-num'},[cur+' / '+max]),BTN('+',()=>{r.cur=Math.min(max,cur+1);save();render();},'ghost sm'));
+      }
+      const tira=r.die&&/\d*d\d+/.test(r.die)?BTN('Tira '+r.die,()=>showRoll(r.die,r.n||'Risorsa'),'gold sm'):(r.die?mk('span',{cls:'sl-sotto'},[r.die]):null);
+      card.appendChild(mk('div',{cls:'sl-riga'},[mk('div',{cls:'sl-et'},[mk('span',{},[r.n||'Risorsa']),RIC[r.recharge]?mk('span',{cls:'sl-sotto'},['torna col '+RIC[r.recharge]]):null]),conta,tira]));
+    });
     p.appendChild(card);
   })();
 
@@ -5094,6 +5127,7 @@ function renderNav(){
 let _isRendering=false;
 let _renderErrorCount=0;
 function render(){
+  if(typeof C!=='undefined'&&C&&typeof aggiornaRisorseAuto==='function')try{aggiornaRisorseAuto();}catch(e){console.warn(e);}
   if(C&&C.equip&&C.equip.armor&&typeof nomeArmatura==='function')C.equip.armor=nomeArmatura(C.equip.armor); // nomi vecchi delle armature → SRD
   if(_isRendering){
     // Se siamo bloccati in rendering da troppo tempo, forza il reset
