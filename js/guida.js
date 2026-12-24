@@ -32,6 +32,23 @@ const Guida = (() => {
   // ── Letture ──
   const perEd = x => (x && typeof x === 'object' && !Array.isArray(x) && ('2014' in x || '2024' in x)) ? x[G.ed] : x;
   const cls = () => G_CLASSI[G.classe] || null;
+  // Incantesimi innati per specie o lignaggio: [nome, livello dell'incantesimo, dal livello del personaggio]
+  const INC_SPECIE = {
+    2014: {
+      'Tiefling': [['Taumaturgia', 0, 1], ['Intimorire infernale', 1, 3], ['Oscurità', 2, 5]],
+    },
+    2024: {
+      'Aasimar': [['Luce', 0, 1]],
+      'Alto elfo': [['Prestidigitazione', 0, 1], ['Individuazione del magico', 1, 3], ['Passo velato', 2, 5]],
+      'Drow': [['Luci danzanti', 0, 1], ['Luminescenza', 1, 3], ['Oscurità', 2, 5]],
+      'Elfo silvano': [['Arte druidica', 0, 1], ['Passo veloce', 1, 3], ['Passare senza tracce', 2, 5]],
+      'Gnomo delle foreste': [['Illusione minore', 0, 1], ['Parlare con gli animali', 1, 1]],
+      'Gnomo delle rocce': [['Riparare', 0, 1], ['Prestidigitazione', 0, 1]],
+      'Abissale': [['Taumaturgia', 0, 1], ['Spruzzo velenoso', 0, 1], ['Raggio di infermità', 1, 3], ['Blocca persone', 2, 5]],
+      'Ctonio': [['Taumaturgia', 0, 1], ['Tocco gelido', 0, 1], ['Vita falsata', 1, 3], ['Raggio di indebolimento', 2, 5]],
+      'Infernale': [['Taumaturgia', 0, 1], ['Dardo di fuoco', 0, 1], ['Intimorire infernale', 1, 3], ['Oscurità', 2, 5]],
+    },
+  };
   const specie = () => (G_SPECIE[G.ed] || []).find(s => s.n === G.specie) || null;
   const sottoSp = () => { const s = specie(); return s && s.sotto ? s.sotto.find(x => x.n === G.sottoSp) || null : null; };
   const bg = () => (G_BACKGROUND[G.ed] || []).find(b => b.n === G.bg) || null;
@@ -713,13 +730,31 @@ const Guida = (() => {
     // Incantesimi
     const db = G.ed === '2024' ? SRD24 : SRD14;
     const nomeInc = k => (db[k] || {}).it || k;
-    N.cn = [...G.trucchetti, ...G.trSpecie, ...G.trIniz].map(k => ({ n: nomeInc(k) }));
-    N.sl[1] = [...G.inc1, ...G.incIniz].map(k => ({ n: nomeInc(k), pr: G.classe !== 'Mago' || G.inc1.indexOf(k) < 4 }));
+    const nomeSp = !s ? 'Specie' : !so ? s.n : so.n.toLowerCase().includes(s.n.toLowerCase().slice(0, 4)) ? so.n : s.n + ' ' + so.n.toLowerCase();
+    N.cn = [
+      ...G.trucchetti.map(k => ({ n: nomeInc(k) })),
+      ...G.trSpecie.map(k => ({ n: nomeInc(k), fonte: 'Specie', da: nomeSp })),
+      ...G.trIniz.map(k => ({ n: nomeInc(k), fonte: 'Talento', da: 'Iniziato alla magia' })),
+    ];
+    N.sl[1] = [
+      ...G.inc1.map(k => ({ n: nomeInc(k), pr: G.classe !== 'Mago' || G.inc1.indexOf(k) < 4 })),
+      ...G.incIniz.map(k => ({ n: nomeInc(k), pr: true, fonte: 'Talento', da: 'Iniziato alla magia', usi: { max: 1, u: 0, ric: 'lungo' } })),
+    ];
+    // Incantesimi innati della specie (lignaggi elfici e gnomeschi, retaggi tiefling, luce dell'aasimar):
+    // quelli dei livelli più alti si segnano già, con "dal 3° livello" finché non ci arrivi
+    const innati = (INC_SPECIE[G.ed] || {})[(so && so.n) || ''] || (INC_SPECIE[G.ed] || {})[(s && s.n) || ''] || [];
+    innati.forEach(([n, lv, dal]) => {
+      const v = { n, fonte: 'Specie', da: nomeSp };
+      if (dal > 1) v.dalLiv = dal;
+      if (lv === 0) { if (!N.cn.some(x => x.n.toLowerCase() === n.toLowerCase())) N.cn.push(v); }
+      else (N.sl[lv] = N.sl[lv] || []).push({ ...v, pr: true, usi: { max: 1, u: 0, ric: 'lungo' } });
+    });
     if (i) {
       N.sca = i.car;
       if (i.patto) { N.pactMagic = { lv: 1, m: i.patto, u: 0 }; N.showPactMagic = true; }
       else N.ss[1] = { m: i.slot || 0, u: 0 };
     } else if (serveTrSpecie()) N.sca = 'int';
+    else if (innati.length) N.sca = (s && /Tiefling|Aasimar/.test(s.n)) ? 'cha' : 'int';
     else if (haIniziato()) N.sca = listaIniziato() === 'Mago' ? 'int' : 'wis';
     if (G.classe === 'Druido') N.showWildshape = true;
     // Attrezzatura: ognuno al suo posto

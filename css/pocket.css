@@ -421,3 +421,28 @@ html body .pf-quanti { flex: 1; min-width: 0; min-height: 46px; font-size: 1.1re
 .ds-campo { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--testo-quieto); }
 html body .ds-campo input { width: 90px; min-height: 38px; text-align: center; }
 .ds-mods { margin-top: 12px; }
+
+/* Righe degli incantesimi (Incantesimi e Combattimento) */
+.inc { display: flex; align-items: flex-start; gap: 12px; padding: 12px 4px; border-top: 1px solid var(--filo); }
+.card > .lbl + .inc, .card > .row + .inc { border-top: 0; }
+.inc.non-pronto .inc-nome { color: var(--testo-quieto); }
+.inc-pr { flex: none; width: 22px; height: 22px; min-height: 22px; margin-top: 2px; padding: 0; border-radius: 50%; border: 2px solid var(--filo-forte); background: none; }
+.inc-pr.on { background: var(--ac); border-color: var(--ac); box-shadow: inset 0 0 0 3px var(--tessera); }
+.inc-pr.fisso { background: color-mix(in oklch, var(--ac) 45%, transparent); border-color: transparent; }
+.inc-centro { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.inc-nome { align-self: flex-start; padding: 0; min-height: 0; background: none; border: 0; color: var(--testo); font: 600 1.05rem/1.3 var(--font-testo); text-align: left; text-decoration: underline dotted color-mix(in oklch, var(--testo) 35%, transparent); text-underline-offset: 3px; }
+.inc-nome:hover { background: none; color: var(--ac-testo); }
+.inc-dati { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: .86rem; color: var(--testo-quieto); }
+.inc-conc { color: var(--testo-medio); font-weight: 600; }
+.inc-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 2px; }
+.inc-fonte { padding: 1px 10px; border-radius: 999px; background: color-mix(in oklch, var(--ac) 20%, transparent); color: var(--ac-testo); font-size: .8rem; font-weight: 600; }
+.inc-attesa { padding: 1px 10px; border-radius: 999px; background: color-mix(in oklch, var(--testo) 9%, transparent); color: var(--testo-quieto); font-size: .8rem; font-weight: 600; }
+.inc-usi { display: inline-flex; align-items: center; gap: 6px; font-size: .84rem; color: var(--testo-medio); }
+.inc-uso { width: 18px; height: 18px; min-height: 18px; padding: 0; border-radius: 50%; border: 2px solid var(--ac); background: var(--ac); }
+.inc-uso.usato { background: none; border-color: var(--filo-forte); }
+.inc-destra { flex: none; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.inc-tira { min-height: 34px; padding: 4px 14px; border-radius: 999px; border: 0; background: var(--ac); color: var(--sul-ac); font-weight: 700; }
+html body .inc-cat { width: auto !important; min-height: 34px; padding: 4px 10px !important; border-radius: 999px !important; font-size: .82rem !important; color: var(--testo-medio) !important; }
+.inc-via { min-height: 34px; padding: 4px 10px; font-size: .85rem; }
+.inc-det { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 8px; padding: 12px; border-radius: 12px; background: color-mix(in oklch, var(--testo) 5%, transparent); }
+.inc-det label { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; font-weight: 600; color: var(--testo-quieto); }

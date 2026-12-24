@@ -463,6 +463,7 @@ function getClassLevel(className){
 function fm(n){return n>=0?'+'+n:''+n;}
 // Recupera le risorse che si ricaricano con il tipo di riposo specificato ('short' o 'long')
 function rechargeResources(restType){
+  ricaricaUsiIncantesimi(restType);
   if(!C.res)return;
   C.res.forEach(r=>{
     const rt=r.recharge||'long';
@@ -2790,6 +2791,17 @@ function pgCombat(){
     }
     p.appendChild(sec);
   });
+  // Incantesimi con usi senza slot (specie, talenti, oggetti, doni del master): sempre qui, anche per chi non ha slot
+  const _lvPg=(C.classes||[]).reduce((t,c)=>t+(Number(c.lv)||0),0)||C.lv||1;
+  const _pronto=x=>x.usi&&x.usi.max>0&&!(x.dalLiv&&_lvPg<x.dalLiv);
+  const _senzaSlot=[];
+  (C.cn||[]).forEach((x,i)=>{if(_pronto(x))_senzaSlot.push([x,0,C.cn,i]);});
+  [1,2,3,4,5,6,7,8,9].forEach(l=>(C.sl[l]||[]).forEach((x,i)=>{if(_pronto(x))_senzaSlot.push([x,l,C.sl[l],i]);}));
+  if(_senzaSlot.length){
+    const c=CARD([LBL('Incantesimi senza slot')]);
+    _senzaSlot.forEach(([x,l,arr,i])=>c.appendChild(rigaIncantesimo(x,l,arr,i)));
+    p.appendChild(c);
+  }
   if(_haIncantesimi&&_catMostrate===0)p.appendChild(CARD([LBL('Incantesimi in combattimento'),mk('p',{style:{margin:'0',color:'var(--td)'}},['Nella pagina Incantesimi segna su ogni incantesimo se è di attacco, di cura o di supporto: qui compaiono divisi così, pronti da tirare.'])]));
 
   // ── Talenti (consultazione) ──
@@ -2942,6 +2954,91 @@ function promptNewSpellCategory(onCreated){
   return key;
 }
 
+// Usi gratuiti degli incantesimi che non vengono dalla classe (specie, talento, oggetto, dono del master):
+// s.usi={max,u,ric} con ric 'lungo' | 'breve' (torna anche col lungo) | 'alba' (col riposo lungo) | 'mai' (cariche finite)
+function ricaricaUsiIncantesimi(restType){
+  const tutti=[...(C.cn||[]),...[1,2,3,4,5,6,7,8,9].flatMap(l=>(C.sl&&C.sl[l])||[])];
+  tutti.forEach(x=>{
+    if(!x.usi||!x.usi.max)return;
+    const r=x.usi.ric||'lungo';
+    if(r==='mai')return;
+    if(restType==='long'||(restType==='short'&&r==='breve'))x.usi.u=0;
+  });
+}
+const FONTI_INC=['Classe','Specie','Talento','Oggetto magico','Dono del master','Altro'];
+const RIC_INC={lungo:'per riposo lungo',breve:'per riposo breve',alba:'all\'alba',mai:'cariche, non tornano'};
+// Una riga di incantesimo, come gli elenchi di Pocket GM Screen: a sinistra "preparato",
+// al centro nome e dati in chiaro (tempo, gittata, concentrazione, componenti),
+// a destra Tira e la categoria per la pagina Combattimento.
+const TEMPO_LANCIO={A:'1 azione',AB:'azione bonus',R:'reazione'};
+function rigaIncantesimo(s,l,arr,i){
+  const db=lkS(s.n);const cu=(C.csp||{})[(s.n||'').toLowerCase()]||null;let d=cu||db;
+  if(cu&&!d.da&&!d.sv&&d.de){const auto=autoDetectSpellDice(d.de);d={...d,da:d.da||auto.da,daHigher:d.daHigher||auto.daHigher,sv:d.sv||auto.sv};}
+  const nome=cu?.it||d?.it||s.n;
+  const row=mk('div',{cls:'inc'+(l>0&&!s.pr?' non-pronto':'')});
+  if(l>0){
+    const pr=mk('button',{cls:'inc-pr'+(s.pr?' on':''),title:s.pr?'Preparato: tocca per toglierlo':'Non preparato: tocca per prepararlo','aria-pressed':s.pr?'true':'false','aria-label':'Preparato'});
+    pr.addEventListener('click',()=>{arr[i].pr=!s.pr;save();render();});
+    row.appendChild(pr);
+  } else row.appendChild(mk('span',{cls:'inc-pr fisso',title:'I trucchetti sono sempre pronti','aria-hidden':'true'}));
+  const centro=mk('div',{cls:'inc-centro'});
+  const nm=mk('button',{cls:'inc-nome',title:'Apri la descrizione'},[nome]);
+  nm.addEventListener('click',()=>showSpellModal(s.n));
+  centro.appendChild(nm);
+  const dati=[];
+  if(d?.ca)dati.push(TEMPO_LANCIO[d.ca]||d.ca);
+  if(d?.ra)dati.push(d.ra);
+  if(d?.du&&d.du.includes('Conc'))dati.push(mk('span',{cls:'inc-conc'},['concentrazione']));
+  if(d?.rituale)dati.push(mk('span',{cls:'inc-conc'},['rituale']));
+  if(d?.co)dati.push(d.co.split(',').map(c=>c.trim().split(' ')[0]).filter(Boolean).join(', '));
+  if(!d)dati.push('fuori dall\'elenco SRD');
+  centro.appendChild(mk('div',{cls:'inc-dati'},dati.map(x=>x instanceof Node?x:mk('span',{},[x]))));
+  const lvPg=(C.classes||[]).reduce((a,c)=>a+(Number(c.lv)||0),0)||C.lv||1;
+  const extra=[];
+  if(s.fonte&&s.fonte!=='Classe')extra.push(mk('span',{cls:'inc-fonte'},[s.da?s.fonte+': '+s.da:s.fonte]));
+  if(s.dalLiv&&lvPg<s.dalLiv)extra.push(mk('span',{cls:'inc-attesa'},['dal '+s.dalLiv+'° livello']));
+  if(s.usi&&s.usi.max>0){
+    const usi=mk('span',{cls:'inc-usi',title:'Usi senza slot: tocca un cerchio quando lo lanci'});
+    for(let k=0;k<s.usi.max;k++){
+      const pieno=k>=(s.usi.u||0);
+      const c=mk('button',{cls:'inc-uso'+(pieno?'':' usato'),'aria-label':pieno?'Uso disponibile':'Uso speso'});
+      c.addEventListener('click',()=>{arr[i].usi.u=pieno?(s.usi.u||0)+1:Math.max(0,(s.usi.u||0)-1);save();render();});
+      usi.appendChild(c);
+    }
+    usi.appendChild(mk('span',{},[(s.usi.max===1?'1 volta ':s.usi.max+' volte ')+'senza slot '+(RIC_INC[s.usi.ric||'lungo']||'')]));
+    extra.push(usi);
+  }
+  if(extra.length)centro.appendChild(mk('div',{cls:'inc-extra'},extra));
+  if(s._apri){
+    const det=mk('div',{cls:'inc-det'});
+    const fSel=SEL(s.fonte||'Classe',FONTI_INC.map(f=>[f,f]),v=>{arr[i].fonte=v;save();render();},{});
+    det.appendChild(mk('label',{},[mk('span',{},['Da dove viene']),fSel]));
+    det.appendChild(mk('label',{},[mk('span',{},['Nome (oggetto, talento…)']),TI(s.da||'',v=>{arr[i].da=v;save();},'Anello di…',{})]));
+    det.appendChild(mk('label',{},[mk('span',{},['Usi senza slot']),NI(s.usi?.max||0,v=>{arr[i].usi={max:Math.max(0,v),u:Math.min(s.usi?.u||0,Math.max(0,v)),ric:s.usi?.ric||'lungo'};save();render();},0,20,{})]));
+    det.appendChild(mk('label',{},[mk('span',{},['Gli usi tornano']),SEL(s.usi?.ric||'lungo',Object.entries(RIC_INC).map(([k,v])=>[k,v]),v=>{arr[i].usi={...(s.usi||{max:1,u:0}),ric:v};save();render();},{})]));
+    det.appendChild(mk('label',{},[mk('span',{},['Dal livello']),NI(s.dalLiv||1,v=>{arr[i].dalLiv=v>1?v:undefined;save();},1,20,{})]));
+    centro.appendChild(det);
+  }
+  row.appendChild(centro);
+  const destra=mk('div',{cls:'inc-destra'});
+  if(d?.da||d?.sv){const t=mk('button',{cls:'inc-tira'},['Tira']);t.addEventListener('click',()=>showSpellRollPopup(nome,d?.da||null,d?.sv||null,l,d?.daHigher||null,l===0));destra.appendChild(t);}
+  const catSel=mk('select',{cls:'inc-cat','aria-label':'Dove compare in Combattimento',title:'Dove compare in Combattimento'});
+  buildSpellCatOptions(s.cat||'',catSel);
+  if(catSel.options[0])catSel.options[0].textContent='Categoria';
+  catSel.addEventListener('change',ev=>{
+    if(ev.target.value==='__new__'){const k=promptNewSpellCategory();if(k){arr[i].cat=k;render();}else{ev.target.value=s.cat||'';}return;}
+    arr[i].cat=ev.target.value;save();
+  });
+  destra.appendChild(catSel);
+  const ap=mk('button',{cls:'inc-via ghost',title:'Da dove viene e usi senza slot','aria-label':'Dettagli di '+nome,'aria-expanded':s._apri?'true':'false'},[s._apri?'Fatto':'Dettagli']);
+  ap.addEventListener('click',()=>{arr[i]._apri=!s._apri;save();render();});
+  destra.appendChild(ap);
+  const x=mk('button',{cls:'inc-via ghost',title:'Togli dalla scheda','aria-label':'Togli '+nome},['×']);
+  x.addEventListener('click',()=>{arr.splice(i,1);save();render();});
+  destra.appendChild(x);
+  row.appendChild(destra);
+  return row;
+}
 function pgSpells(){
   const spMod=sm(C[C.sca]||10);
   const p=mk('div',{cls:'page'});
@@ -2951,7 +3048,7 @@ function pgSpells(){
   if(!C._spellSearch)C._spellSearch='';
   const spSearchInp=mk('input',{type:'text',id:'spell-search-inp',placeholder:'Cerca incantesimo...',value:C._spellSearch||'',style:{width:'100%',fontSize:'13px',padding:'5px 8px',background:'var(--card)',border:'1px solid var(--border)',borderRadius:'6px',color:'var(--text)',marginBottom:'8px'}});
   const spHint=mk('div',{style:{color:'var(--tk)',fontSize:'10px',marginBottom:'8px',lineHeight:'1.5',padding:'4px 6px',background:'rgba(201,168,76,0.06)',borderRadius:'4px',border:'1px solid rgba(201,168,76,0.15)'}},
-    ['Per vedere un incantesimo in Combat servono ENTRAMBE le cose: ✓ Preparato (1° spunta) e una Categoria selezionata (Attacco/Buff/Cura/altro). I trucchetti non servono "preparati", basta la categoria.']
+    ['Il cerchio a sinistra dice se è preparato. Per vederlo anche in Combattimento scegli una categoria (Attacco, Buff e Debuff, Cura). Con Dettagli dici da dove viene (specie, talento, oggetto, dono del master) e quante volte si lancia senza slot.']
   );
   spSearchInp.addEventListener('input',ev=>{
     C._spellSearch=ev.target.value;
@@ -3055,17 +3152,25 @@ function pgSpells(){
   for(let l=1;l<=9;l++){
     const rowEl=mk('div',{cls:'row',style:{marginBottom:'5px'}});
     buildSlotRow(l,rowEl);
+    // Si vedono solo i livelli che hai; gli altri compaiono con Modifica (per multiclasse, oggetti, livelli nuovi)
+    if(!C._slotMod&&!(C.ss[l]&&C.ss[l].m>0))rowEl.style.display='none';
     slotDiv.appendChild(rowEl);
   }
+  const _nessunoSlot=![1,2,3,4,5,6,7,8,9].some(l=>C.ss[l]&&C.ss[l].m>0);
+  const slotModBtn=mk('button',{cls:'ghost sm'},[C._slotMod?'Fatto':'Modifica']);
+  slotModBtn.addEventListener('click',()=>{C._slotMod=!C._slotMod;save();render();});
 
   const resetBtn=mk('button',{cls:'sm',style:{width:'100%',marginTop:'8px',color:'var(--greenl)',borderColor:'var(--green)',background:'rgba(42,107,58,0.15)'}},['↺ Riposo lungo — Recupera tutti gli slot']);
   resetBtn.addEventListener('click',()=>{
     for(let l=1;l<=9;l++){if(C.ss[l])C.ss[l].u=0;}
-    save();
+    ricaricaUsiIncantesimi('long');
+    save();render();
     Array.from(slotDiv.children).forEach((rowEl,idx)=>buildSlotRow(idx+1,rowEl));
   });
 
-  p.appendChild(CARD([LBL('Slot Incantesimi'),slotDiv,resetBtn]));
+  p.appendChild(CARD([ROW([LBL('Slot incantesimo'),slotModBtn],{justifyContent:'space-between',alignItems:'center'}),
+    _nessunoSlot&&!C._slotMod?mk('p',{style:{margin:'0',color:'var(--td)'}},['Non hai slot: gli incantesimi di specie, talenti o oggetti si lanciano con i loro usi senza slot. Se ne ottieni (multiclasse, livelli), aggiungili con Modifica.']):slotDiv,
+    _nessunoSlot&&!C._slotMod?null:resetBtn]));
 
   // ── Slot Patto Warlock (Pact Magic) — visibile solo se il personaggio ha livelli Warlock ──
   (()=>{
@@ -3156,16 +3261,22 @@ function pgSpells(){
   for(let l=1;l<=9;l++)lvSel.appendChild(mk('option',{value:String(l)},['Lv '+l]));
   lvSel.addEventListener('change',ev=>newLv=Number(ev.target.value));
 
-  const inputWrap=mk('div',{style:{flex:'1',position:'relative'}});
+  const fonteSel=mk('select',{'aria-label':'Da dove viene',title:'Da dove viene: classe, specie, talento, oggetto magico, dono del master',style:{width:'auto'}});
+  FONTI_INC.forEach(f=>fonteSel.appendChild(mk('option',{value:f},[f==='Classe'?'Dalla classe':f])));
+  const inputWrap=mk('div',{style:{flex:'1',position:'relative',minWidth:'180px'}});
   inputWrap.appendChild(nInp);
   inputWrap.appendChild(suggestDiv);
 
   p.appendChild(CARD([
     ROW([LBL('Aggiungi Incantesimo'),ROW([mk('span',{style:{color:'var(--td)',fontSize:'11px'}},['Edizione:']),edSel],{gap:'4px'})],{justifyContent:'space-between',alignItems:'center'}),
-    ROW([lvSel,inputWrap,BTN('+',()=>{
+    ROW([lvSel,inputWrap,fonteSel,BTN('+',()=>{
       const n=nInp.value.trim();if(!n)return;
       const lv=Number(lvSel.value)||newLv;
-      if(lv===0)C.cn.push({n});else C.sl[lv].push({n,pr:false});
+      const f=fonteSel.value;
+      // Classe: come prima. Altre origini (specie, talento, oggetto, dono del master): sempre pronto,
+      // un uso senza slot al riposo lungo, e i dettagli aperti per dire quale oggetto o talento.
+      const extra=f==='Classe'?{}:{fonte:f,_apri:true,...(lv>0?{pr:true,usi:{max:1,u:0,ric:'lungo'}}:{})};
+      if(lv===0)C.cn.push({n,...extra});else C.sl[lv].push({n,pr:false,...extra});
       nInp.value='';suggestDiv.style.display='none';save();render();
     },'gold')],{marginTop:'6px',gap:'6px'})
   ]));
@@ -3180,35 +3291,7 @@ function pgSpells(){
     const tCard=CARD([LBL('Trucchetti')]);
     filteredCn.forEach((s)=>{
       const i=(C.cn||[]).indexOf(s);
-      const db=lkS(s.n);const cu=(C.csp||{})[(s.n||'').toLowerCase()]||null;let d=cu||db;if(cu&&!d.da&&!d.sv&&d.de){const auto=autoDetectSpellDice(d.de);d={...d,da:d.da||auto.da,daHigher:d.daHigher||auto.daHigher,sv:d.sv||auto.sv};}
-      const row=mk('div',{cls:'srow'});
-      // Riga superiore: nome + badge + dado
-      const top=mk('div',{cls:'srow-top'});
-      const nm=mk('span',{style:{flex:'1',color:d?'var(--gl)':'var(--text)',fontFamily:'var(--fb)',fontSize:'15px',cursor:'pointer',textDecoration:d?'underline':'none',textDecorationStyle:'dotted',minWidth:'0',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}});
-      nm.textContent=cu?.it||d?.it||s.n;
-      nm.addEventListener('click',()=>showSpellModal(s.n));
-      top.appendChild(nm);
-      if(d?.ca)top.appendChild(mk('span',{cls:caCls[d.ca]||'cbA'},[d.ca]));
-      if(d?.du&&d.du.includes('Conc')){const cb=mk('span',{style:{background:'rgba(26,58,107,0.3)',border:'1px solid var(--blue)',color:'var(--bluel)',borderRadius:'3px',padding:'0 4px',fontSize:'10px',fontFamily:'monospace',cursor:'pointer'},title:'Clicca per attivare concentrazione'},['C']);cb.addEventListener('click',()=>{C.concentration={name:cu?.it||d?.it||s.n,dur:d?.du||''};save();render();});top.appendChild(cb);}
-      if(d?.da||d?.sv){const diceBtn=BTN('⚄',()=>showSpellRollPopup(cu?.it||d?.it||s.n,d?.da||null,d?.sv||null,0,d?.daHigher||null,true),'gold sm',{style:{padding:'2px 7px',fontSize:'12px',flexShrink:'0'}});top.appendChild(diceBtn);}
-      row.appendChild(top);
-      // Riga inferiore: categoria + componenti + ✕
-      const bot=mk('div',{cls:'srow-bot'});
-      const catSel=mk('select',{style:{background:'var(--card)',border:'1px solid var(--border)',color:'var(--td)',borderRadius:'3px',padding:'2px 4px',fontSize:'11px',flex:'1',minWidth:'0'}});
-      buildSpellCatOptions(s.cat||'',catSel);
-      catSel.addEventListener('change',ev=>{
-        if(ev.target.value==='__new__'){
-          const newKey=promptNewSpellCategory();
-          if(newKey){C.cn[i].cat=newKey;render();}else{ev.target.value=s.cat||'';}
-          return;
-        }
-        C.cn[i].cat=ev.target.value;save();
-      });
-      bot.appendChild(catSel);
-      if(d?.co){d.co.split(',').map(c=>c.trim()).filter(Boolean).forEach(c=>{bot.appendChild(mk('span',{style:{background:'rgba(90,62,27,0.2)',border:'1px solid var(--border)',color:'var(--td)',borderRadius:'3px',padding:'0 3px',fontSize:'9px',fontFamily:'monospace'}},[c]));});}
-      bot.appendChild(BTN('✕',()=>{C.cn.splice(i,1);save();render();},'ghost sm',{style:{marginLeft:'auto'}}));
-      row.appendChild(bot);
-      tCard.appendChild(row);
+      tCard.appendChild(rigaIncantesimo(s,0,C.cn,i));
     });
     p.appendChild(tCard);
   }
@@ -3220,37 +3303,7 @@ function pgSpells(){
     const lCard=CARD([LBL('Livello '+l)]);
     list.forEach((s)=>{
       const i=(C.sl[l]||[]).indexOf(s);
-      const db=lkS(s.n);const cu=(C.csp||{})[(s.n||'').toLowerCase()]||null;let d=cu||db;if(cu&&!d.da&&!d.sv&&d.de){const auto=autoDetectSpellDice(d.de);d={...d,da:d.da||auto.da,daHigher:d.daHigher||auto.daHigher,sv:d.sv||auto.sv};}
-      const row=mk('div',{cls:'srow'});
-      // Riga superiore: nome incantesimo + badge + dado
-      const top=mk('div',{cls:'srow-top'});
-      const nm=mk('span',{style:{flex:'1',color:d?'var(--gl)':'var(--text)',fontFamily:'var(--fb)',fontSize:'15px',cursor:'pointer',textDecoration:d?'underline':'none',textDecorationStyle:'dotted',minWidth:'0',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}});
-      nm.textContent=cu?.it||d?.it||s.n;
-      nm.addEventListener('click',()=>showSpellModal(s.n));
-      top.appendChild(nm);
-      if(d?.ca)top.appendChild(mk('span',{cls:caCls[d.ca]||'cbA'},[d.ca]));
-      if(d?.du&&d.du.includes('Conc')){const cb=mk('span',{style:{background:'rgba(26,58,107,0.3)',border:'1px solid var(--blue)',color:'var(--bluel)',borderRadius:'3px',padding:'0 4px',fontSize:'10px',fontFamily:'monospace',cursor:'pointer'},title:'Clicca per attivare concentrazione'},['C']);cb.addEventListener('click',()=>{C.concentration={name:cu?.it||d?.it||s.n,dur:d?.du||''};save();render();});top.appendChild(cb);}
-      if(d?.da||d?.sv){const diceBtn=BTN('⚄',()=>showSpellRollPopup(cu?.it||d?.it||s.n,d?.da||null,d?.sv||null,l,d?.daHigher||null,false),'gold sm',{style:{padding:'2px 7px',fontSize:'12px',flexShrink:'0'}});top.appendChild(diceBtn);}
-      row.appendChild(top);
-      // Riga inferiore: check + categoria + componenti + ✕
-      const bot=mk('div',{cls:'srow-bot'});
-      const chkEl=CHK(!!s.pr,v=>{C.sl[l][i].pr=v;save();render();});
-      bot.appendChild(chkEl);
-      const catSel=mk('select',{style:{background:'var(--card)',border:'1px solid var(--border)',color:'var(--td)',borderRadius:'3px',padding:'2px 4px',fontSize:'11px',flex:'1',minWidth:'0'}});
-      buildSpellCatOptions(s.cat||'',catSel);
-      catSel.addEventListener('change',ev=>{
-        if(ev.target.value==='__new__'){
-          const newKey=promptNewSpellCategory();
-          if(newKey){C.sl[l][i].cat=newKey;render();}else{ev.target.value=s.cat||'';}
-          return;
-        }
-        C.sl[l][i].cat=ev.target.value;save();
-      });
-      bot.appendChild(catSel);
-      if(d?.co){d.co.split(',').map(c=>c.trim()).filter(Boolean).forEach(c=>{bot.appendChild(mk('span',{style:{background:'rgba(90,62,27,0.2)',border:'1px solid var(--border)',color:'var(--td)',borderRadius:'3px',padding:'0 3px',fontSize:'9px',fontFamily:'monospace'}},[c]));});}
-      bot.appendChild(BTN('✕',()=>{C.sl[l].splice(i,1);save();render();},'ghost sm',{style:{marginLeft:'auto'}}));
-      row.appendChild(bot);
-      lCard.appendChild(row);
+      lCard.appendChild(rigaIncantesimo(s,l,C.sl[l],i));
     });
     p.appendChild(lCard);
   }
