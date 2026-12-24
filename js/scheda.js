@@ -527,7 +527,8 @@ function showAttackRoll(atk, isSpell){
   // Colonna: Colpire
   const hitCol=mk('div',{style:{textAlign:'center',flex:'1'}});
   hitCol.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'10px',marginBottom:'2px'}},['COLPIRE']));
-  hitCol.appendChild(mk('div',{style:{color:isCrit?'var(--gl)':isFumble?'var(--rl)':'var(--text)',fontFamily:'var(--ft)',fontSize:'24px',lineHeight:'1'}},[String(hitTotal)]));
+  const hitTotEl=mk('div',{style:{color:isCrit?'var(--gl)':isFumble?'var(--rl)':'var(--text)',fontFamily:'var(--ft)',fontSize:'24px',lineHeight:'1'}},[String(hitTotal)]);
+  hitCol.appendChild(hitTotEl);
   // Breakdown
   let hitBreak='d20('+hitD20+')';
   if(_hasIns && _ed==='2014')hitBreak=' Vantaggio d20('+hitD20+')';
@@ -548,13 +549,25 @@ function showAttackRoll(atk, isSpell){
     dmgCol.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'9px',marginTop:'2px'}},[atk.cd+' → ['+critResult.r.join(',')+']']));
   } else {
     dmgCol.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'10px',marginBottom:'2px'}},['DANNI']));
-    dmgCol.appendChild(mk('div',{style:{color:'var(--rl)',fontFamily:'var(--ft)',fontSize:'24px',lineHeight:'1'}},[String(dmgResult.t)]));
+    var dmgTotEl=mk('div',{style:{color:'var(--rl)',fontFamily:'var(--ft)',fontSize:'24px',lineHeight:'1'}},[String(dmgResult.t)]);
+    dmgCol.appendChild(dmgTotEl);
     const dmgBreak=dmgFormula+' \u2192 ['+dmgResult.r.join(',')+']';
     dmgCol.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'9px',marginTop:'2px'}},[dmgBreak]));
     if(_isRaging)dmgCol.appendChild(mk('div',{style:{color:'var(--rl)',fontSize:'9px',marginTop:'1px'}},['+'+_rageDmg+' Furia incluso']));
   }
   row.appendChild(dmgCol);
   p.appendChild(row);
+  // Dadi veri: scrivi il d20 e i dadi dei danni, aggiungo io i bonus
+  {
+    const costDanni=(dmgMod||0)+(dmgExtra||0)+(_isRaging?_rageDmg:0);
+    const campo=(ph,et)=>{const i=mk('input',{type:'number',inputmode:'numeric',placeholder:ph,'aria-label':et,style:{width:'92px'}});i.addEventListener('focus',()=>clearTimeout(rpt));return i;};
+    const iD20=campo('Il mio d20','Il d20 che hai tirato');
+    const iDan=campo('I miei danni','I dadi dei danni che hai tirato');
+    iD20.addEventListener('input',()=>{const v=Math.round(Number(iD20.value));if(v>=1&&v<=20){hitTotEl.textContent=String(v+hitBonus);hitTotEl.style.color=v===20?'var(--gl)':v===1?'var(--rl)':'var(--text)';}});
+    iDan.addEventListener('input',()=>{const v=Math.round(Number(iDan.value));if(v>=0&&iDan.value!==''&&typeof dmgTotEl!=='undefined')dmgTotEl.textContent=String(v+costDanni);});
+    p.appendChild(mk('div',{style:{display:'flex',gap:'6px',justifyContent:'center',marginTop:'8px',flexWrap:'wrap'}},[iD20,dmgResult?iDan:null]));
+    p.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'10px',textAlign:'center',marginTop:'2px'}},['Hai tirato dadi veri? Scrivi solo i dadi: i bonus li aggiungo io.']));
+  }
 
   // ── Ispirazione 2024: offri ritiro dopo aver visto il d20 ──
   if(!isFumble && !isCrit && (C.ins||0)>0 && (C.baseEdition||'2014')==='2024'){
@@ -1075,7 +1088,7 @@ function showRoll(formula,label,opz){
   const totEl=mk('div',{style:{color:'var(--gl)',fontFamily:'var(--ft)',fontSize:'26px',textAlign:'center'}},[String(r.t)]);
   p.appendChild(totEl);
   p.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'10px',textAlign:'center'}},[r.f+' → ['+r.r.join(',')+']']));
-  if(opz&&opz.cura){const fx=(String(formula).match(/[+-]\s*\d+\s*$/)||['0'])[0].replace(/\s/g,'');tiroAMano(p,totEl,true,Number(fx)||0);}
+  {const fx=(String(formula).match(/[+-]\s*\d+\s*$/)||['0'])[0].replace(/\s/g,'');tiroAMano(p,totEl,!!(opz&&opz.cura),Number(fx)||0);}
 
   // 2024: offri Ispirazione Eroica dopo aver visto il risultato (solo su 1d20)
   if(is1d20 && hasIns && ed==='2024' && !usedAdv){
@@ -1093,7 +1106,7 @@ function showRoll(formula,label,opz){
   addRpopCloseBtn(p);
   p.style.display='block';
   // Timer più lungo se c'è il pulsante ispirazione, altrimenti breve
-  const timeout=(is1d20 && hasIns && ed==='2024')?10000:3000;
+  const timeout=(is1d20 && hasIns && ed==='2024')?10000:8000;
   clearTimeout(rpt);if(!(opz&&opz.cura))rpt=setTimeout(()=>p.style.display='none',timeout);
 }
 
