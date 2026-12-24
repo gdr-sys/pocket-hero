@@ -5188,24 +5188,18 @@ function updateHdr(){
     const hdrEl2=document.getElementById('hdr');
     if(hdrEl2)actBar.style.top=hdrEl2.offsetHeight+'px';
     actBar.innerHTML='';
-    const ACTS=[['a','A'],['ab','AB'],['r','R'],['m','M']];
-    const LABELS={a:'Azione',ab:'Azione Bonus',r:'Reazione',m:'Movimento'};
+    // Le azioni del turno, a pillola come le linguette di Pocket GM Screen: piena = ancora da usare, barrata = usata
+    const ACTS=[['a','Azione'],['ab','Bonus'],['r','Reazione'],['m','Movimento']];
+    const LABELS={a:'Azione',ab:'Azione bonus',r:'Reazione',m:'Movimento'};
+    actBar.appendChild(mk('span',{cls:'at-et'},['Turno']));
     ACTS.forEach(([key,short])=>{
       const used=!!C.turnActions[key];
-      const btn=mk('button',{title:LABELS[key],style:{
-        background:used?'rgba(139,32,32,0.25)':'var(--card)',
-        border:'1px solid '+(used?'var(--rl)':'var(--border)'),
-        color:used?'var(--rl)':'var(--td)',
-        borderRadius:'5px',padding:'3px 10px',fontSize:'11px',fontFamily:'var(--ft)',
-        cursor:'pointer',minWidth:'30px',textAlign:'center',flexShrink:0,
-      }},[short+(used?' ✕':'')]);
+      const btn=mk('button',{cls:'at-pill'+(used?' usata':''),title:LABELS[key]+(used?': usata, tocca per riaverla':': tocca quando la usi')},[short]);
+      btn.setAttribute('aria-pressed',used?'true':'false');
       btn.addEventListener('click',()=>{C.turnActions[key]=!used;save();updateHdr();});
       actBar.appendChild(btn);
     });
-    const resetBtn=mk('button',{title:'Reset turno',style:{
-      background:'transparent',border:'1px solid var(--border)',color:'var(--gold)',
-      borderRadius:'5px',padding:'3px 8px',fontSize:'12px',cursor:'pointer',flexShrink:0,marginLeft:'4px',
-    }},['↺']);
+    const resetBtn=mk('button',{cls:'at-nuovo',title:'Nuovo turno: tutte le azioni di nuovo disponibili','aria-label':'Nuovo turno'},['Nuovo turno']);
     resetBtn.addEventListener('click',()=>{C.turnActions={a:false,ab:false,r:false,m:false};save();updateHdr();});
     actBar.appendChild(resetBtn);
   } else {

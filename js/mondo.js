@@ -141,3 +141,6 @@ const Mondo = (() => {
 
 // La scheda chiama pgWorld() per la pagina Mondo
 pgWorld = function () { return Mondo.pagina(); };
+
+// Primo disegno con tutte le parti caricate (menu, guida, Mondo)
+try { render(); } catch (e) { console.error(e); }

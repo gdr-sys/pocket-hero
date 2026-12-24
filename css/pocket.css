@@ -275,3 +275,75 @@ html body.light .nb .ic { filter: none; }
 .mf-azioni { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
 .mf-azione { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: 16px; background: transparent; color: var(--testo-medio); font-weight: 600; text-align: left; }
 .mf-azione:hover { background: var(--tessera); color: var(--testo); }
+
+/* ══ Come Pocket GM Screen (2026-12-24): barra, scena con la foto, pagina larga ══ */
+#hdr.barra { min-height: 60px; padding-top: env(safe-area-inset-top, 0px); padding-bottom: 0; }
+.ba-spazio { flex: 1; }
+.ba-titolo { display: none; font-family: var(--font-titoli); font-size: 1.25rem; color: var(--testo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ba-accedi { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; border-radius: 999px; background: none; border: 1px solid var(--filo-forte); color: var(--testo-quieto); font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.ba-accedi:hover { color: var(--testo); background: color-mix(in oklch, var(--testo) 8%, transparent); }
+.ba-accedi svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
+.ba-utente { align-items: center; gap: 8px; }
+#user-name { font-size: .85rem; color: var(--testo-quieto); }
+.tondo { background: none; color: var(--testo-quieto); }
+.tondo:hover { background: color-mix(in oklch, var(--testo) 10%, transparent); color: var(--testo); }
+@media (max-width: 899px) {
+  .marchio { display: none; }
+  .ba-titolo { display: block; }
+  #user-name { display: none; }
+}
+
+/* Scena: foto in bianco e nero colorata dalla tavolozza, titolo in basso a sinistra */
+.scena { position: relative; isolation: isolate; max-width: none; margin: 0 0 22px; border-radius: 0; min-height: 210px; padding: 56px clamp(16px, 4vw, 56px) 26px; display: flex; align-items: flex-end; overflow: hidden; }
+.scena::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, color-mix(in oklch, var(--fondo) 45%, transparent) 0%, transparent 26%, color-mix(in oklch, var(--fondo) 82%, transparent) 72%, var(--fondo) 100%), linear-gradient(90deg, color-mix(in oklch, var(--fondo) 55%, transparent), transparent 65%); }
+.sc-foto { position: absolute; inset: 0; z-index: -2; overflow: hidden; background: linear-gradient(180deg, var(--sc-c1), oklch(36% calc(var(--ca) * .75) var(--ha))); pointer-events: none; }
+:root:not([data-theme="dark"]) .sc-foto { background: linear-gradient(180deg, var(--sc-c1), oklch(84% calc(var(--ca) * .6) var(--ha))); }
+.sc-foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 70% center; mix-blend-mode: luminosity; filter: grayscale(1) brightness(.62) contrast(1.12); }
+:root:not([data-theme="dark"]) .sc-foto img { filter: grayscale(1) brightness(1.18) contrast(.85); opacity: .55; }
+.scena-testo { padding: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sc-chi { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+#hn { font-family: var(--font-testo); font-size: .95rem; font-weight: 700; color: var(--ac-testo); white-space: normal; }
+#hs { font-size: .9rem; color: var(--testo-medio); white-space: normal; }
+#hp { font-size: clamp(2.3rem, 4.4vw, 3.4rem); line-height: .98; }
+.sc-sotto { margin: 4px 0 0; font-size: 1.05rem; color: var(--testo); max-width: 62ch; }
+.sc-sotto:empty { display: none; }
+@media (max-width: 760px) {
+  .scena { min-height: 190px; padding: 48px 16px 18px; margin-bottom: 14px; }
+  .scena::after { background: linear-gradient(180deg, color-mix(in oklch, var(--fondo) 55%, transparent) 0%, color-mix(in oklch, var(--fondo) 35%, transparent) 22%, color-mix(in oklch, var(--fondo) 88%, transparent) 55%, var(--fondo) 100%); }
+  #hp { font-size: 2.4rem; }
+  .sc-sotto { font-size: 1rem; }
+}
+
+/* Pagina larga come in GM Screen: margini uguali alla scena, su schermo grande le tessere vanno su due colonne */
+#content { max-width: none; }
+.page { padding: 0 clamp(16px, 4vw, 56px) 12px; }
+.page.mw { max-width: none; }
+@media (min-width: 1100px) {
+  .page:not(.mw):not(.g-pagina) { display: block; columns: 2; column-gap: 16px; }
+  .page:not(.mw):not(.g-pagina) > * { break-inside: avoid; margin-bottom: 14px; }
+}
+.app-firma { margin: 40px auto 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 0 16px; }
+.app-firma p { margin: 0; color: var(--testo-quieto); font-size: .85rem; }
+.app-firma .srd { max-width: 60ch; font-size: .78rem; }
+.app-social { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 6px; }
+.app-social-logo { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--testo-medio); border: 1px solid var(--filo-forte); background: var(--fondo-alto); transition: color .15s, border-color .15s; }
+.app-social-logo:hover, .app-social-logo:focus-visible { color: var(--ac-testo); border-color: var(--ac); outline: none; }
+.app-famiglia a, .app-firma a:not(.app-social-logo) { color: var(--ac-testo); font-weight: 600; text-decoration: none; }
+
+/* Barra in basso come GM Screen: voce attiva nel colore d'accento, niente lineetta, filo sottile in cima */
+#nav { border-top: 1px solid var(--filo); background: var(--fondo); box-shadow: none; }
+.nb.on::after, html body.light .nb.on::after { display: none; }
+.nb { gap: 2px; }
+.nb .ic, html body .nb .tx, html body.light .nb .tx { color: var(--testo-quieto); }
+.nb.on .ic, html body .nb.on .tx, html body.light .nb.on .tx { color: var(--ac-testo); }
+.ba-titolo { font-size: 1.1rem; }
+.ba-accedi { min-height: 30px; padding: 4px 10px; font-size: .78rem; border-color: var(--filo); }
+
+/* Azioni del turno (Combattimento) */
+html body #action-tracker { position: static !important; background: none !important; border: 0 !important; padding: 0 clamp(16px, 4vw, 56px) 14px !important; gap: 8px !important; flex-wrap: wrap !important; justify-content: flex-start !important; }
+.at-et { font-size: .85rem; font-weight: 700; color: var(--testo-quieto); margin-right: 2px; }
+.at-pill, .at-nuovo { min-height: 38px; padding: 6px 14px; border-radius: 999px; font-size: .88rem; font-weight: 600; border: 0; }
+.at-pill { background: var(--testo); color: var(--fondo); }
+.at-pill.usata { background: color-mix(in oklch, var(--testo) 9%, transparent); color: var(--testo-quieto); text-decoration: line-through; }
+.at-nuovo { background: none; color: var(--ac-testo); }
+.ba-accedi svg { margin-right: 2px; }
