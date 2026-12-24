@@ -7,6 +7,10 @@
 <meta name="description" content="La scheda del tuo personaggio di D&D 5e, 2014 e 2024: creazione guidata passo passo o a mano, calcoli automatici, incantesimi, inventario e tiri. Gratis, in italiano, funziona anche senza internet."/>
 <meta name="theme-color" content="#1a1612"/>
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Pocket Hero"/>
 <script>
   // Tema e tavolozza prima del primo disegno, per non lampeggiare
   try {
@@ -116,5 +120,11 @@
 <script src="js/riposo.js"></script>
 <script src="js/diario.js"></script>
 <script src="js/mondo.js"></script>
+<script>
+  // Senza internet: la scheda resta disponibile anche offline (sw.js)
+  if ('serviceWorker' in navigator && window.self === window.top) {
+    addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+</script>
 </body>
 </html>
