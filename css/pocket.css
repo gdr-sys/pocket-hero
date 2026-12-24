@@ -209,3 +209,23 @@ html body.light .nb .ic { filter: none; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media print { .app-firma, #nav, .scena { display: none !important; } }
+
+/* Pulsante tondo della barra (nuovo personaggio guidato) */
+.tondo { width: 42px; height: 42px; min-height: 42px; padding: 0; border-radius: 50%; display: grid; place-items: center; flex: none; background: color-mix(in oklch, var(--testo) 9%, transparent); }
+.tondo svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+/* ── Telefono: la scheda si usa soprattutto da qui ── */
+@media (max-width: 560px) {
+  .scena { min-height: 84px; border-radius: 0; }
+  .scena-testo { padding: 10px var(--margine) 6px; }
+  #hp { font-size: 1.9rem; }
+  .page { padding: 10px 10px; gap: 10px; }
+  .card { padding: 14px; border-radius: 18px; }
+  .cls-riga { flex-wrap: wrap; row-gap: 8px; }
+  html body .cls-sel { flex: 1 1 100% !important; min-height: 44px; font-size: 16px !important; }
+  html body .cls-sub { flex: 1 1 0 !important; width: auto !important; min-height: 40px; }
+  html body .cls-riga select:not(.cls-sel) { width: 84px !important; min-height: 40px; }
+  html body input, html body select, html body textarea { font-size: 16px !important; } /* sotto i 16 px iOS ingrandisce la pagina al tocco */
+  html body input[type=number] { min-height: 40px; }
+  .nb { min-width: 62px; padding: 8px 6px 6px; }
+}

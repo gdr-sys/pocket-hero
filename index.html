@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="css/caratteri.css"/>
 <link rel="stylesheet" href="css/scheda.css"/>
 <link rel="stylesheet" href="css/pocket.css"/>
+<link rel="stylesheet" href="css/guida.css"/>
 </head>
 <body>
 <header id="hdr" class="barra">
@@ -35,6 +36,7 @@
     <div id="hn">Nuovo personaggio</div>
     <div id="hs"></div>
   </div>
+  <button class="tondo" type="button" onclick="Guida.apri(false)" aria-label="Crea un personaggio passo passo" title="Crea un personaggio passo passo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   <span id="sync-status" style="font-size:12px;display:none"></span>
   <button class="sm gold" id="save-btn" onclick="sbForceSave()" title="Salva ora" style="display:none">Salva</button>
   <!-- Elementi nascosti, mantenuti per compatibilità funzioni esistenti -->
@@ -100,5 +102,8 @@
 <script src="data/oggetti.js"></script>
 <script src="js/scheda.js"></script>
 <script src="js/cloud.js"></script>
+<script src="data/incantesimi-classi.js"></script>
+<script src="js/guida-dati.js"></script>
+<script src="js/guida.js"></script>
 </body>
 </html>

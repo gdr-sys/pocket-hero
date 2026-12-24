@@ -1507,9 +1507,9 @@ function pgMain(){
   } else {
     // Modalità multiclasse
     C.classes.forEach((cl,ci)=>{
-      const row=mk('div',{style:{display:'flex',alignItems:'center',gap:'6px',padding:'6px 0',borderBottom:'1px solid rgba(90,62,27,0.2)'}});
+      const row=mk('div',{cls:'cls-riga',style:{display:'flex',alignItems:'center',gap:'6px',padding:'6px 0',borderBottom:'1px solid rgba(90,62,27,0.2)'}});
       // Tendina classe
-      const clsSel=mk('select',{style:{flex:'1',fontSize:'12px',fontFamily:'var(--ft)',color:'var(--gl)',background:'var(--card)',border:'none',borderBottom:'1px solid var(--border)',outline:'none',minWidth:0}});
+      const clsSel=mk('select',{cls:'cls-sel',style:{flex:'1',fontSize:'12px',fontFamily:'var(--ft)',color:'var(--gl)',background:'var(--card)',border:'none',borderBottom:'1px solid var(--border)',outline:'none',minWidth:0}});
       CLASS_LIST.forEach(cn=>{const o=mk('option',{value:cn},[cn]);if(cl.name===cn)o.selected=true;clsSel.appendChild(o);});
       clsSel.addEventListener('change',ev=>{
         const oldName=(C.classes[ci].customName||C.classes[ci].name||'').toLowerCase().trim();
@@ -1540,7 +1540,7 @@ function pgMain(){
         row.appendChild(custInp);
       }
       // Sottoclasse
-      const subInp=mk('input',{type:'text',value:cl.sub||'',placeholder:'Sottoclasse',style:{width:'80px',fontSize:'11px',color:'var(--td)',background:'transparent',border:'none',borderBottom:'1px solid rgba(90,62,27,0.3)',outline:'none'}});
+      const subInp=mk('input',{cls:'cls-sub',type:'text',value:cl.sub||'',placeholder:'Sottoclasse',style:{width:'80px',fontSize:'11px',color:'var(--td)',background:'transparent',border:'none',borderBottom:'1px solid rgba(90,62,27,0.3)',outline:'none'}});
       subInp.addEventListener('change',ev=>{C.classes[ci].sub=ev.target.value;if(ci===0)C.sub=ev.target.value;save();});
       row.appendChild(subInp);
       // Livello
