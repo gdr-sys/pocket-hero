@@ -262,6 +262,17 @@ const DmToolkitSync=(()=>{
 
   const _computeAC=()=>(C.bac||10)+(C.acm||[]).filter(m=>m.on).reduce((a,m)=>a+(Number(m.v)||0),0);
 
+  // Nomi delle condizioni: Pocket GM Screen usa nomi un po' diversi
+  const COND_A_GM={Inabile:'Incapacitato',Esaurimento:'Esausto'};
+  const COND_DA_GM={Incapacitato:'Inabile',Esausto:'Esaurimento',Restrained:'Intralciato'};
+  // Slot rimasti, in breve: "1° 2/4 · 2° 1/2 · patto 1/2"
+  const _slot=()=>{
+    const out=[];
+    for(let l=1;l<=9;l++){const s=(C.ss||{})[l];if(s&&s.m>0)out.push(l+'° '+Math.max(0,s.m-(s.u||0))+'/'+s.m);}
+    const p=C.pactMagic;if(p&&p.m>0)out.push('patto '+Math.max(0,p.m-(p.u||0))+'/'+p.m);
+    return out.join(' · ');
+  };
+
   // Il riassunto che il master vede in Pocket GM Screen per aggiungere o aggiornare il PG nel gruppo
   const _scheda=()=>{
     const pb=C.prof||profByLevel(C.lv||1);
@@ -308,7 +319,8 @@ const DmToolkitSync=(()=>{
       try{
         await ref.update({
           hp:C.hp,hpMax:C.maxHp,thp:C.thp||0,ca:_computeAC(),
-          condizioni:C.conditions||[],concentrazione:!!C.concentration,
+          condizioni:(C.conditions||[]).map(n=>COND_A_GM[n]||n),concentrazione:!!C.concentration,
+          concNome:(C.concentration&&C.concentration.name)||'',slot:_slot(),ispirazione:(C.ins||0)>0,
           mortePF:{successi:C.ds||0,fallimenti:C.df||0},
           scheda:_scheda(),
           aggiornatoAt:at,source:'scheda-pg',
@@ -325,7 +337,8 @@ const DmToolkitSync=(()=>{
     let changed=false;
     if(typeof data.hp==='number'&&data.hp!==C.hp){C.hp=data.hp;changed=true;}
     if(typeof data.hpMax==='number'&&data.hpMax>0&&data.hpMax!==C.maxHp){C.maxHp=data.hpMax;changed=true;}
-    if(Array.isArray(data.condizioni)){C.conditions=data.condizioni;changed=true;}
+    if(Array.isArray(data.condizioni)){C.conditions=data.condizioni.map(n=>COND_DA_GM[n]||n);changed=true;}
+    if(typeof data.thp==='number'&&data.thp!==(C.thp||0)){C.thp=data.thp;changed=true;}
     if(typeof data.concentrazione==='boolean'&&!data.concentrazione&&C.concentration){C.concentration=null;changed=true;}
     _lastPushAt=data.aggiornatoAt||_lastPushAt;
     if(changed){try{saveNow();}catch(e){}try{if(typeof render==='function')render();}catch(e){}}
