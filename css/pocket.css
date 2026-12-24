@@ -587,3 +587,15 @@ html body .ab-bonus input { width: 60px; min-height: 34px; text-align: center; }
 /* Titolo di sezione fuori dalle tessere (Companion, Forma selvatica, Sezioni personalizzate) come titolo vero */
 html body #content .page > div:not(.card) > span[style*="var(--ft)"]:first-child,
 html body #content .page > div:not(.card) > .lbl:first-child { font-family: var(--font-titoli) !important; font-size: 1.45rem !important; color: var(--testo) !important; letter-spacing: 0 !important; text-transform: none !important; }
+
+/* Collegamento con il master (Impostazioni) */
+.cm-spiega { margin: 4px 0 12px; color: var(--testo-quieto); line-height: 1.55; max-width: 68ch; }
+.cm-riga { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+html body .cm-codice { flex: 1 1 160px; min-height: 44px; text-align: center; font: 700 1.1rem var(--font-testo) !important; letter-spacing: .18em; text-transform: uppercase; }
+.cm-riga button { min-height: 44px; padding: 8px 18px; }
+.cm-stato { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 6px 14px; border-radius: 999px; font-size: .9rem; font-weight: 600; background: color-mix(in oklch, var(--testo) 8%, transparent); }
+.cm-stato.vivo { background: color-mix(in oklch, var(--ac) 20%, transparent); color: var(--ac-testo); }
+.cm-punto { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .5; }
+.cm-stato.vivo .cm-punto { opacity: 1; }
+.cm-nome { margin: 12px 0 0; font-size: .9rem; color: var(--testo-quieto); }
+.cm-nome.manca { color: var(--ac-testo); font-weight: 600; }

@@ -183,7 +183,7 @@ const DmToolkitSync=(()=>{
       projectId:"dm-tollkit",storageBucket:"dm-tollkit.firebasestorage.app",
       messagingSenderId:"872264957916",appId:["1:872264957916","web","37d3a98932a98c7fc4d919"].join(':')};
   };
-  let _ready=false,_authPromise=null,_listenerRef=null,_listenerHandler=null,_lastPushAt=0,_pushTimer=null;
+  let _vivo=false,_ready=false,_authPromise=null,_listenerRef=null,_listenerHandler=null,_lastPushAt=0,_pushTimer=null;
 
   // Stessa normalizzazione usata da dm-toolkit (Sessione._slugNome): niente
   // decomposizione accenti, i caratteri non alfanumerici collassano in un trattino.
@@ -258,14 +258,17 @@ const DmToolkitSync=(()=>{
     if(!ok)return;
     const ref=_ref();
     if(!ref)return;
-    _listenerHandler=(snap)=>_applyIncoming(snap.val());
+    _vivo=false;
+    _listenerHandler=(snap)=>{const primo=!_vivo;_vivo=true;_applyIncoming(snap.val());if(primo&&PG==='settings'){try{render();}catch(e){}}};
     ref.on('value',_listenerHandler);
     _listenerRef=ref;
   };
 
   const isLinked=()=>!!_ref();
 
-  return{push,refreshLink,isLinked};
+  // spento: nessun codice · attesa: codice messo, Firebase non ha ancora risposto · vivo: collegato davvero
+  const stato=()=>!(C.dmCampaignCode||'').trim()?'spento':(_ref()&&_vivo)?'vivo':'attesa';
+  return{push,refreshLink,isLinked,stato};
 })();
 
 // ── HELPERS ──
@@ -4849,7 +4852,7 @@ function pgSettings(){
   const p=mk('div',{cls:'page'});
   if(!C.hiddenPages)C.hiddenPages=[];
   const optionalPages=['spells','world','personality','homebrew'];
-  const labels={spells:'Incantesimi',combo:'Combo',diario:'Diario',world:'Mondo',personality:'Personalità',homebrew:'Homebrew'};
+  const labels={spells:'Incantesimi',combo:'Combo',diario:'Diario',world:'Diario',personality:'Personalità',homebrew:'Homebrew'};
 
   // ── Account ──
   const isLogged=typeof sbUser!=='undefined'&&sbUser;
@@ -4886,31 +4889,30 @@ function pgSettings(){
     ],{gap:'6px',marginBottom:'6px'}));
     accountCard.appendChild(BTN('Esci dall\'Account',()=>{if(typeof sbSignOut==='function')sbSignOut();},'ghost sm',{style:{width:'100%',color:'var(--rl)',borderColor:'var(--red)'}}));
   } else {
-    accountCard.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'12px',marginBottom:'8px'}},['Non sei collegato a un account cloud.']));
+    accountCard.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'12px',marginBottom:'8px'}},['Non hai fatto l\'accesso: i personaggi restano su questo dispositivo.']));
     accountCard.appendChild(BTN('Accedi con Google',()=>{if(typeof sbSignIn==='function')sbSignIn();},'gold sm',{style:{width:'100%'}}));
   }
   p.appendChild(accountCard);
 
-  // ── dm-toolkit (sync combattimento col Master) ──
-  const dmCard=CARD([LBL('Collega al master (Pocket GM Screen)')]);
-  dmCard.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'11px',marginBottom:'8px',lineHeight:'1.5'}},
-    ['Inserisci il codice campagna del tuo Master: da questo momento il Master vede in tempo reale i tuoi PF, le condizioni attive e la concentrazione — durante i combattimenti e anche fuori, per prepararsi. Il collegamento usa il nome del personaggio qui sopra. Lascia vuoto per non condividere nulla.']));
-  const dmCodeInput=TI(C.dmCampaignCode||'',()=>{},'es. LB8GSH',{flex:'1',fontFamily:'var(--ft)',textAlign:'center',letterSpacing:'2px',textTransform:'uppercase'});
-  dmCard.appendChild(ROW([
-    dmCodeInput,
-    BTN('Collega',()=>{
-      C.dmCampaignCode=(dmCodeInput.value||'').trim().toUpperCase();
-      save();
-      if(typeof DmToolkitSync!=='undefined')DmToolkitSync.refreshLink();
-      render();
-    },'gold sm'),
-  ],{gap:'6px'}));
-  if(typeof DmToolkitSync!=='undefined'&&DmToolkitSync.isLinked()){
-    dmCard.appendChild(mk('div',{style:{fontSize:'11px',color:'var(--greenl)',marginTop:'6px'}},['● Collegato — stato di combattimento condiviso in tempo reale']));
-  } else if(C.dmCampaignCode){
-    dmCard.appendChild(mk('div',{style:{fontSize:'11px',color:'var(--tk)',marginTop:'6px'}},['In attesa di connessione…']));
-  }
-  p.appendChild(dmCard);
+  // ── Collegamento col master (Pocket GM Screen, canale pg_live) ──
+  (()=>{
+    const st=typeof DmToolkitSync!=='undefined'?DmToolkitSync.stato():'spento';
+    const nome=(C.name||'').trim();
+    const card=CARD([LBL('Collegamento con il master')]);
+    card.appendChild(mk('p',{cls:'cm-spiega'},['Se il tuo master usa Pocket GM Screen, scrivi qui il codice della sua campagna. Da quel momento punti ferita, classe armatura, condizioni e concentrazione passano da una parte all\'altra in tempo reale: se il master ti toglie PF nel combattimento, li vedi qui, e viceversa.']));
+    const inp=mk('input',{type:'text',value:C.dmCampaignCode||'',placeholder:'Codice, es. LB8GSH',maxlength:'12',cls:'cm-codice','aria-label':'Codice della campagna'});
+    const collega=()=>{C.dmCampaignCode=(inp.value||'').trim().toUpperCase();save();if(typeof DmToolkitSync!=='undefined')DmToolkitSync.refreshLink();render();};
+    inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')collega();});
+    const riga=mk('div',{cls:'cm-riga'},[inp,BTN(st==='spento'?'Collega':'Aggiorna',collega,'gold')]);
+    if(st!=='spento')riga.appendChild(BTN('Scollega',()=>{C.dmCampaignCode='';save();if(typeof DmToolkitSync!=='undefined')DmToolkitSync.refreshLink();render();},'ghost'));
+    card.appendChild(riga);
+    const STATI={spento:['Non collegato',''],attesa:['In attesa della campagna…','attesa'],vivo:['Collegato alla campagna '+(C.dmCampaignCode||''),'vivo']};
+    if(st!=='spento')card.appendChild(mk('div',{cls:'cm-stato '+STATI[st][1]},[mk('span',{cls:'cm-punto'}),STATI[st][0]]));
+    card.appendChild(mk('p',{cls:'cm-nome'+(nome?'':' manca')},[nome
+      ?'Il master ti riconosce dal nome: nel suo gruppo il personaggio deve chiamarsi esattamente "'+nome+'".'
+      :'Prima dai un nome al personaggio nella Scheda: il master ti riconosce dal nome.']));
+    p.appendChild(card);
+  })();
 
   // ── Aspetto ──
   const isLight=document.body.classList.contains('light');
@@ -4937,13 +4939,13 @@ function pgSettings(){
   const dataCard=CARD([
     LBL('Dati'),
     ROW([
-      BTN('Esporta Scheda (.json)',()=>{if(typeof doExport==='function')doExport();},'sm',{style:{flex:'1'}}),
+      BTN('Salva la scheda in un file',()=>{if(typeof doExport==='function')doExport();},'sm',{style:{flex:'1'}}),
     ],{marginTop:'6px',marginBottom:'6px'}),
     ROW([
-      BTN('Importa Scheda (.json)',()=>{document.getElementById('ifile').click();},'sm',{style:{flex:'1'}}),
+      BTN('Apri una scheda da un file',()=>{document.getElementById('ifile').click();},'sm',{style:{flex:'1'}}),
     ],{marginBottom:'6px'}),
     ROW([
-      BTN('↺ Annulla Ultima Modifica',()=>{
+      BTN('Annulla l\'ultima modifica',()=>{
         if(confirm('Annullare l\'ultima modifica fatta alla scheda?')){
           if(typeof undoLastChange==='function')undoLastChange();
         }
@@ -4963,9 +4965,9 @@ function pgSettings(){
 
   // ── Tracker XP ──
   const xpCard=CARD([
-    ROW([LBL('Tracker XP',{marginBottom:'0'}),CHK(!!C.showXpTracker,v=>{C.showXpTracker=v;save();render();},'Attiva tracker livellamento')],{justifyContent:'space-between',alignItems:'center'}),
+    ROW([LBL('Punti esperienza',{marginBottom:'0'}),CHK(!!C.showXpTracker,v=>{C.showXpTracker=v;save();render();},'Mostra la barra dei PE')],{justifyContent:'space-between',alignItems:'center'}),
   ]);
-  const card=CARD([LBL('Pagine Visibili')]);
+  const card=CARD([LBL('Pagine visibili')]);
   const desc=mk('div',{style:{color:'var(--td)',fontSize:'12px',marginBottom:'10px',lineHeight:'1.6'}});
   desc.textContent='Attiva o disattiva le pagine opzionali. Le pagine disattivate non appariranno nella barra di navigazione.';
   card.appendChild(desc);
@@ -4992,10 +4994,10 @@ function pgSettings(){
 
   // ── Companion / Forma Selvatica ──
   const compCard=CARD([
-    LBL('Companion & Forma Selvatica'),
+    LBL('Companion e forma selvatica'),
     mk('div',{style:{color:'var(--tk)',fontSize:'11px',marginBottom:'8px',lineHeight:'1.5'}},['Attiva queste pagine se il tuo personaggio ha un companion (es. Steel Defender, familiare) o può trasformarsi (es. Forma Selvatica del Druido).']),
     ROW([LBL('Companion',{marginBottom:'0'}),CHK(!!C.showCompanions,v=>{C.showCompanions=v;save();render();},'Mostra pagina')],{justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}),
-    ROW([LBL('Forma Selvatica',{marginBottom:'0'}),CHK(!!C.showWildshape,v=>{C.showWildshape=v;save();render();},'Mostra pagina')],{justifyContent:'space-between',alignItems:'center'}),
+    ROW([LBL('Forma selvatica',{marginBottom:'0'}),CHK(!!C.showWildshape,v=>{C.showWildshape=v;save();render();},'Mostra pagina')],{justifyContent:'space-between',alignItems:'center'}),
   ]);
   p.appendChild(compCard);
 
