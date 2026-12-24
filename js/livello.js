@@ -209,8 +209,8 @@ const Livello = (() => {
         scheda(L.pfModo === 'tiro', L.pfTiro ? 'Tirato: ' + L.pfTiro : 'Tira 1d' + dv, L.pfTiro ? 'Tocca di nuovo per ritirare.' : 'Lasci fare ai dadi.', () => { L.pfModo = 'tiro'; L.pfTiro = 1 + Math.floor(Math.random() * dv); disegna(); }),
         scheda(L.pfModo === 'mano', 'Ho tirato io', 'Scrivi il risultato del tuo dado.', () => { L.pfModo = 'mano'; disegna(); setTimeout(() => radice && radice.querySelector('.lv-dado')?.focus(), 0); }),
       ]),
-      L.pfModo === 'mano' ? h('input', { class: 'g-campo lv-dado', type: 'number', min: '1', max: String(dv), inputmode: 'numeric', value: L.pfMano || '', placeholder: 'Risultato del d' + dv, 'aria-label': 'Risultato del d' + dv, onchange: ev => { const t = Math.round(Number(ev.target.value)); L.pfMano = t >= 1 && t <= dv ? t : 0; disegna(); } }) : null,
-      nota('Guadagni ' + pf + ' punti ferita: ' + base + ' ' + (cm < 0 ? '− ' + (-cm) : '+ ' + cm) + ' di Costituzione' + (extra ? ' + ' + extra + ' da tratti e talenti' : '') + '. Massimo da ' + (C.maxHp || 0) + ' a ' + ((C.maxHp || 0) + pf) + '.'),
+      L.pfModo === 'mano' ? h('input', { class: 'g-campo lv-dado', type: 'number', min: '1', max: String(dv), inputmode: 'numeric', value: L.pfMano || '', placeholder: 'Il tuo d' + dv, 'aria-label': 'Risultato del d' + dv, onchange: ev => { const t = Math.round(Number(ev.target.value)); L.pfMano = t >= 1 && t <= dv ? t : 0; disegna(); } }) : null,
+      L.pfModo === 'mano' && !L.pfMano ? nota('Scrivi quanto hai fatto col tuo d' + dv + ': poi aggiungo la Costituzione (' + (cm < 0 ? '−' + (-cm) : '+' + cm) + ').') : nota('Guadagni ' + pf + ' punti ferita: ' + base + ' ' + (cm < 0 ? '− ' + (-cm) : '+ ' + cm) + ' di Costituzione' + (extra ? ' + ' + extra + ' da tratti e talenti' : '') + '. Massimo da ' + (C.maxHp || 0) + ' a ' + ((C.maxHp || 0) + pf) + '.'),
     ]));
 
     // Sottoclasse
