@@ -1585,11 +1585,11 @@ function pgMain(){
   }
 
   const hCard=CARD([
-    TI(C.name||'',v=>{C.name=v;save();document.getElementById('hn').textContent=v||'Nuovo Personaggio';},'Nome Personaggio',{fontSize:'16px',fontFamily:'var(--ft)',color:'var(--gl)',background:'transparent',border:'none',borderBottom:'1px solid var(--border)',borderRadius:'0',marginBottom:'12px',width:'100%'}),
+    TI(C.name||'',v=>{C.name=v;save();document.getElementById('hn').textContent=v||'Nuovo Personaggio';},'Nome del personaggio',{fontSize:'16px',fontFamily:'var(--ft)',color:'var(--gl)',background:'transparent',border:'none',borderBottom:'1px solid var(--border)',borderRadius:'0',marginBottom:'12px',width:'100%'}),
     classCard,
     mk('div',{style:{height:'10px'}}),
     GRID([
-      DIV([LBL('Razza'),TI(C.race||'',v=>{C.race=v;save();},'',{fontSize:'12px'})]),
+      DIV([LBL('Specie'),TI(C.race||'',v=>{C.race=v;save();},'',{fontSize:'12px'})]),
       DIV([LBL('Background'),TI(C.bg||'',v=>{C.bg=v;save();},'',{fontSize:'12px'})]),
       DIV([LBL('Allineamento'),TI(C.align||'',v=>{C.align=v;save();},'',{fontSize:'12px'})]),
     ],'1fr 1fr 1fr',4),
@@ -1736,80 +1736,48 @@ function pgMain(){
     p.appendChild(equipCard);
   })();
 
-  // CA
-  const caCard=CARD([ROW([
-    DIV([LBL('CA'),mk('div',{id:'ac-total',style:{fontSize:'26px',color:'var(--gl)',fontFamily:'var(--ft)',textAlign:'center'}},[String(acT)]),LBL('Base',{marginTop:'2px'}),(()=>{const i=mk('input',{type:'text',value:String(C.bac||10),style:{width:'100%',textAlign:'center'}});i.addEventListener('change',ev=>{C.bac=Number(ev.target.value)||10;const t=(C.bac||10)+(C.acm||[]).filter(m=>m.on).reduce((a,m)=>a+(Number(m.v)||0),0);const el=document.getElementById('ac-total');if(el)el.textContent=String(t);save();});return i;})()],{style:{textAlign:'center',minWidth:'65px'}}),
-    DIV([
-      ROW([LBL('Mod CA'),BTN('+',()=>{C.acm.push({n:'Scudo',v:2,on:false});save();render();},'sm')],{justifyContent:'space-between',alignItems:'center'}),
-      ...(C.acm||[]).map((m,i)=>{
-        const calcAc=()=>{const t=(C.bac||10)+(C.acm||[]).filter(m=>m.on).reduce((a,m)=>a+(Number(m.v)||0),0);const el=document.getElementById('ac-total');if(el)el.textContent=String(t);};
-        const acvInp=mk('input',{type:'number',value:String(m.v||0),style:{width:'56px',textAlign:'center',padding:'6px 4px',border:'1px solid var(--border)',borderRadius:'var(--r)',background:'var(--card)',color:'var(--text)',fontSize:'15px',boxSizing:'border-box',flexShrink:'0'}});
-        acvInp.addEventListener('input',ev=>{C.acm[i].v=Number(ev.target.value)||0;save();calcAc();});
-        const wrap=mk('div',{style:{marginTop:'6px'}});
-        wrap.appendChild(TI(m.n||'',v=>{C.acm[i].n=v;save();},'Nome modificatore',{width:'100%',fontSize:'14px',marginBottom:'4px',display:'block'}));
-        wrap.appendChild(ROW([
-          CHK(!!m.on,v=>{C.acm[i].on=v;save();calcAc();}),
-          mk('span',{style:{color:'var(--td)',fontSize:'12px',flex:'1'}},['Valore:']),
-          acvInp,
-          BTN('✕',()=>{C.acm.splice(i,1);save();render();},'ghost sm')
-        ],{gap:'6px',alignItems:'center'}));
-        return wrap;
-      })
-    ],{style:{flex:'1',marginLeft:'10px'}})
-  ],{alignItems:'flex-start'})]);
-  p.appendChild(caCard);
-
-  // Init / Passive / Darkvision
-  const initGrid=GRID([
-    CARD([LBL('Iniziativa'),DIV([fm(S.dex+(C.featInitBonus||0))],{style:{fontSize:'20px',color:'var(--gold)',fontFamily:'var(--ft)',cursor:'pointer',textAlign:'center'}})],{textAlign:'center',padding:'8px'}),
-    CARD([LBL('Scurovisione'),(()=>{const i=mk('input',{type:'text',value:String(C.dkv||0),style:{width:'100%',textAlign:'center'}});i.addEventListener('change',ev=>{C.dkv=Number(ev.target.value)||0;save();});return i;})()],{textAlign:'center',padding:'8px'}),
-  ],'1fr 1fr',6);
-  initGrid.children[0].querySelector('div div').addEventListener('click',()=>showRoll('1d20'+fm(S.dex+(C.featInitBonus||0)),'Iniziativa'));
-  p.appendChild(initGrid);
-
-  // Abilità Passive
-  const passiveGrid=GRID([
-    CARD([(()=>{
-      if(!C.passBonus)C.passBonus={perc:0,intu:0,indag:0};
-      const bonus=C.passBonus['perc']||0;
-      const featB=(C.featPassBonus||{}).perc||0;
-      const total=10+skB('percezione')+bonus+featB;
-      const wrap=mk('div',{style:{textAlign:'center',padding:'6px'}});
-      wrap.appendChild(LBL('Perc. Passiva'));
-      wrap.appendChild(mk('div',{style:{fontSize:'20px',color:'var(--gold)',fontFamily:'var(--ft)',lineHeight:'1.1',marginBottom:'2px'}},[String(total)]));
-      const bonInp=mk('input',{type:'number',value:String(bonus),style:{width:'48px',textAlign:'center',fontSize:'11px',padding:'2px',border:'1px solid var(--bluel)',borderRadius:'var(--r)',background:'var(--card)',color:'var(--bluel)',boxSizing:'border-box'},placeholder:'+0',title:'Bonus extra (es. Observant +5)'});
-      bonInp.addEventListener('change',ev=>{if(!C.passBonus)C.passBonus={perc:0,intu:0,indag:0};C.passBonus['perc']=Number(ev.target.value)||0;save();render();});
-      wrap.appendChild(bonInp);
-      return wrap;
-    })()],{textAlign:'center',padding:'6px'}),
-    CARD([(()=>{
-      if(!C.passBonus)C.passBonus={perc:0,intu:0,indag:0};
-      const bonus=C.passBonus['intu']||0;
-      const featB=(C.featPassBonus||{}).intu||0;
-      const total=10+skB('intuizione')+bonus+featB;
-      const wrap=mk('div',{style:{textAlign:'center',padding:'6px'}});
-      wrap.appendChild(LBL('Intuiz. Passiva'));
-      wrap.appendChild(mk('div',{style:{fontSize:'20px',color:'var(--gold)',fontFamily:'var(--ft)',lineHeight:'1.1',marginBottom:'2px'}},[String(total)]));
-      const bonInp=mk('input',{type:'number',value:String(bonus),style:{width:'48px',textAlign:'center',fontSize:'11px',padding:'2px',border:'1px solid var(--bluel)',borderRadius:'var(--r)',background:'var(--card)',color:'var(--bluel)',boxSizing:'border-box'},placeholder:'+0',title:'Bonus extra (es. Observant +5)'});
-      bonInp.addEventListener('change',ev=>{if(!C.passBonus)C.passBonus={perc:0,intu:0,indag:0};C.passBonus['intu']=Number(ev.target.value)||0;save();render();});
-      wrap.appendChild(bonInp);
-      return wrap;
-    })()],{textAlign:'center',padding:'6px'}),
-    CARD([(()=>{
-      if(!C.passBonus)C.passBonus={perc:0,intu:0,indag:0};
-      const bonus=C.passBonus['indag']||0;
-      const featB=(C.featPassBonus||{}).indag||0;
-      const total=10+skB('indagare')+bonus+featB;
-      const wrap=mk('div',{style:{textAlign:'center',padding:'6px'}});
-      wrap.appendChild(LBL('Indag. Passivo'));
-      wrap.appendChild(mk('div',{style:{fontSize:'20px',color:'var(--gold)',fontFamily:'var(--ft)',lineHeight:'1.1',marginBottom:'2px'}},[String(total)]));
-      const bonInp=mk('input',{type:'number',value:String(bonus),style:{width:'48px',textAlign:'center',fontSize:'11px',padding:'2px',border:'1px solid var(--bluel)',borderRadius:'var(--r)',background:'var(--card)',color:'var(--bluel)',boxSizing:'border-box'},placeholder:'+0',title:'Bonus extra (es. Observant +5)'});
-      bonInp.addEventListener('change',ev=>{if(!C.passBonus)C.passBonus={perc:0,intu:0,indag:0};C.passBonus['indag']=Number(ev.target.value)||0;save();render();});
-      wrap.appendChild(bonInp);
-      return wrap;
-    })()],{textAlign:'center',padding:'6px'}),
-  ],'1fr 1fr 1fr',6,{marginTop:'8px'});
-  p.appendChild(passiveGrid);
+  // Difesa e sensi: la stessa tessera di Combattimento, a numeri grandi; tutto si cambia con Modifica
+  (()=>{
+    if(!C.passBonus)C.passBonus={perc:0,intu:0,indag:0};
+    if(!C.acm)C.acm=[];
+    const caTot=(C.bac||10)+C.acm.filter(m=>m.on).reduce((a,m)=>a+(Number(m.v)||0),0);
+    const iniz=S.dex+(C.featInitBonus||0);
+    const pass=k=>10+skB({perc:'percezione',intu:'intuizione',indag:'indagare'}[k])+(C.passBonus[k]||0)+((C.featPassBonus||{})[k]||0);
+    const val=(et,v)=>mk('div',{cls:'ds-val'},[mk('span',{cls:'ds-et'},[et]),mk('span',{cls:'ds-num'},[v])]);
+    const inizB=mk('button',{cls:'ds-val ds-tira',title:'Tira l\'iniziativa'},[mk('span',{cls:'ds-et'},['Iniziativa']),mk('span',{cls:'ds-num'},[fm(iniz)])]);
+    inizB.addEventListener('click',()=>showRoll('1d20'+fm(iniz),'Iniziativa'));
+    const aperta=!!C._dsMod;
+    const mod=mk('button',{cls:'ghost sm'},[aperta?'Fatto':'Modifica']);
+    mod.addEventListener('click',()=>{C._dsMod=!aperta;save();render();});
+    const card=CARD([ROW([LBL('Difesa e sensi'),mod],{justifyContent:'space-between',alignItems:'center'}),mk('div',{cls:'ds-griglia'},[
+      val('Classe armatura',String(caTot)),inizB,
+      val('Velocità',String((C.spd||C.speed||30)+(C.featSpeedBonus||0))+' m'),
+      val('Scurovisione',(Number(C.dkv)||0)?C.dkv+' m':'no'),
+      val('Percezione passiva',String(pass('perc'))),
+      val('Intuizione passiva',String(pass('intu'))),
+      val('Indagare passivo',String(pass('indag'))),
+    ])]);
+    if(aperta){
+      const num=(et,get,set)=>{const i=mk('input',{type:'number',value:String(get())});i.addEventListener('change',ev=>{set(Number(ev.target.value)||0);save();render();});return mk('label',{cls:'ds-campo'},[mk('span',{},[et]),i]);};
+      card.appendChild(mk('div',{cls:'ds-modifica'},[
+        num('CA base',()=>C.bac||10,v=>{C.bac=v;}),
+        num('Scurovisione (m)',()=>C.dkv||0,v=>{C.dkv=v;}),
+        num('Bonus percezione passiva',()=>C.passBonus.perc||0,v=>{C.passBonus.perc=v;}),
+        num('Bonus intuizione passiva',()=>C.passBonus.intu||0,v=>{C.passBonus.intu=v;}),
+        num('Bonus indagare passivo',()=>C.passBonus.indag||0,v=>{C.passBonus.indag=v;}),
+      ]));
+      const mods=mk('div',{cls:'ds-mods'},[ROW([LBL('Modificatori della CA'),BTN('+ Modificatore',()=>{C.acm.push({n:'',v:1,on:true});save();render();},'sm')],{justifyContent:'space-between',alignItems:'center'})]);
+      C.acm.forEach((m,i)=>{
+        const v=mk('input',{type:'number',value:String(m.v||0),'aria-label':'Valore'});v.addEventListener('change',ev=>{C.acm[i].v=Number(ev.target.value)||0;save();render();});
+        mods.appendChild(mk('div',{cls:'ds-acm'},[CHK(!!m.on,x=>{C.acm[i].on=x;save();render();}),TI(m.n||'',x=>{C.acm[i].n=x;save();},'Nome (scudo, anello…)',{flex:'1'}),v,BTN('×',()=>{C.acm.splice(i,1);save();render();},'ghost sm')]));
+      });
+      card.appendChild(mods);
+    } else {
+      const attivi=C.acm.filter(m=>m.on);
+      if(attivi.length)card.appendChild(mk('div',{cls:'ds-note'},['CA: base '+(C.bac||10)+attivi.map(m=>' + '+(m.n||'bonus')+' '+(Number(m.v)||0)).join('')]));
+    }
+    p.appendChild(card);
+  })();
 
   // Ispirazione — solo input, niente spinner
   const insRow=ROW([LBL('Ispirazione',{marginBottom:'0'}),
@@ -3787,7 +3755,7 @@ function pgPersonality(){
   imgCard.appendChild(fileInp);
   p.appendChild(imgCard);
 
-  const fields=[['Aspetto Fisico','app','Descrizione fisica...'],['Tratti della Personalità','pt',''],['Ideali','id',''],['Legami','bo',''],['Difetti','fl',''],['Storia & Background','bs','La storia del tuo personaggio...'],['Note Libere','nt','']];
+  const fields=[['Aspetto','app','Come appare: altezza, viso, segni particolari…'],['Tratti della personalità','pt',''],['Ideali','id',''],['Legami','bo',''],['Difetti','fl',''],['Storia','bs','La storia del tuo personaggio...'],['Note libere','nt','']];
   fields.forEach(([label,key,ph])=>{
     p.appendChild(CARD([LBL(label),TA(C[key]||'',v=>{C[key]=v;save();},ph,{width:'100%',minHeight:key==='bs'?'120px':'60px'})]));
   });

@@ -510,3 +510,7 @@ html body .og-area { width: 100%; min-height: 90px; margin-top: 10px; font-size:
 [data-theme="light"] .om-non-comune { color: oklch(45% .14 150); } [data-theme="light"] .om-raro { color: oklch(45% .12 250); } [data-theme="light"] .om-molto-raro { color: oklch(45% .14 310); } [data-theme="light"] .om-leggendario { color: oklch(50% .14 70); }
 .om-quante { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: .85rem; color: var(--testo-quieto); font-weight: 600; }
 html body .og-cerca { width: 100%; min-height: 42px; border-radius: 999px !important; padding: 8px 16px !important; margin: 4px 0 10px; }
+.ds-acm { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+html body .ds-acm input[type="number"] { width: 70px; min-height: 38px; text-align: center; }
+/* Nome del personaggio grande, come un titolo */
+html body #content input[placeholder="Nome del personaggio"] { font-family: var(--font-titoli) !important; font-size: 1.7rem !important; min-height: 54px; background: transparent !important; border-color: transparent !important; border-bottom: 1px solid var(--filo) !important; border-radius: 0 !important; padding-left: 2px !important; color: var(--testo) !important; }
