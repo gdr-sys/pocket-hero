@@ -262,6 +262,38 @@ const DmToolkitSync=(()=>{
 
   const _computeAC=()=>(C.bac||10)+(C.acm||[]).filter(m=>m.on).reduce((a,m)=>a+(Number(m.v)||0),0);
 
+  // Il riassunto che il master vede in Pocket GM Screen per aggiungere o aggiornare il PG nel gruppo
+  const _scheda=()=>{
+    const pb=C.prof||profByLevel(C.lv||1);
+    const S={str:sm(C.str),dex:sm(C.dex),con:sm(C.con),int:sm(C.int),wis:sm(C.wis),cha:sm(C.cha)};
+    const sk=C.sk||{};
+    const skB=k=>{const x=sk[k];if(!x)return 0;return(S[x.s]||0)+(x.e?pb*2:x.p?pb:0)+(Number((C.skBonus||{})[k])||0);};
+    const pass=(k,b)=>10+skB(k)+((C.passBonus||{})[b]||0)+((C.featPassBonus||{})[b]||0);
+    const fm=n=>(n>=0?'+':'')+n;
+    const classi=(C.classes&&C.classes.length?C.classes:[{name:C.cls,lv:C.lv,sub:C.sub}]).filter(c=>c&&c.name);
+    const NOMI={str:'For',dex:'Des',con:'Cos',int:'Int',wis:'Sag',cha:'Car'};
+    return{
+      nome:C.name||'',
+      classe:classi.map(c=>(c.customName||c.name)+(classi.length>1?' '+c.lv:'')+(c.sub?' ('+c.sub+')':'')).join(' / '),
+      livello:Number(C.lv)||1,
+      razza:[C.race,C.subrace].filter(Boolean).join(' '),
+      background:C.bg||'',
+      hpMax:Number(C.maxHp)||0,
+      ca:_computeAC(),
+      iniziativa:S.dex+(C.featInitBonus||0),
+      percezione:pass('percezione','perc'),
+      intuizione:pass('intuizione','intu'),
+      investigazione:pass('indagare','indag'),
+      velocita:metri((C.spd||C.speed||30)+(C.featSpeedBonus||0)),
+      prof:'+'+pb,
+      car:{str:C.str||10,dex:C.dex||10,con:C.con||10,int:C.int||10,wis:C.wis||10,cha:C.cha||10},
+      ts:Object.keys(NOMI).filter(k=>(C.sp||{})[k]).map(k=>NOMI[k]+' '+fm(S[k]+pb+((C.spBonus||{})[k]||0))).join(', '),
+      abilita:Object.keys(sk).filter(k=>sk[k].p||sk[k].e).sort().map(k=>k.charAt(0).toUpperCase()+k.slice(1)+' '+fm(skB(k))).join(', '),
+      edizione:C.baseEdition||'2014',
+      app:'Pocket Hero',
+    };
+  };
+
   // Scrive lo stato di combattimento con source:'scheda-pg' — chiamata solo dal
   // save() centrale, mai dall'handler del listener in arrivo (altrimenti le due
   // app si rimbalzerebbero gli aggiornamenti all'infinito).
@@ -278,6 +310,7 @@ const DmToolkitSync=(()=>{
           hp:C.hp,hpMax:C.maxHp,thp:C.thp||0,ca:_computeAC(),
           condizioni:C.conditions||[],concentrazione:!!C.concentration,
           mortePF:{successi:C.ds||0,fallimenti:C.df||0},
+          scheda:_scheda(),
           aggiornatoAt:at,source:'scheda-pg',
         });
         _lastPushAt=at;
@@ -4949,7 +4982,7 @@ function pgSettings(){
     const st=typeof DmToolkitSync!=='undefined'?DmToolkitSync.stato():'spento';
     const nome=(C.name||'').trim();
     const card=CARD([LBL('Collegamento con il master')]);
-    card.appendChild(mk('p',{cls:'cm-spiega'},['Se il tuo master usa Pocket GM Screen, scrivi qui il codice della sua campagna. Da quel momento punti ferita, classe armatura, condizioni e concentrazione passano da una parte all\'altra in tempo reale: se il master ti toglie PF nel combattimento, li vedi qui, e viceversa.']));
+    card.appendChild(mk('p',{cls:'cm-spiega'},['Se il tuo master usa Pocket GM Screen, scrivi qui il codice della sua campagna. Il master trova la tua scheda nel suo gruppo e la aggiunge con un tocco: classe, livello, CA, PF, passive e caratteristiche. Da quel momento punti ferita, condizioni e concentrazione passano da una parte all\'altra in tempo reale, e quando sali di livello il master può aggiornare la scheda.']));
     const inp=mk('input',{type:'text',value:C.dmCampaignCode||'',placeholder:'Codice, es. LB8GSH',maxlength:'12',cls:'cm-codice','aria-label':'Codice della campagna'});
     const collega=()=>{C.dmCampaignCode=(inp.value||'').trim().toUpperCase();save();if(typeof DmToolkitSync!=='undefined')DmToolkitSync.refreshLink();render();};
     inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')collega();});
@@ -4959,7 +4992,7 @@ function pgSettings(){
     const STATI={spento:['Non collegato',''],attesa:['In attesa della campagna…','attesa'],vivo:['Collegato alla campagna '+(C.dmCampaignCode||''),'vivo']};
     if(st!=='spento')card.appendChild(mk('div',{cls:'cm-stato '+STATI[st][1]},[mk('span',{cls:'cm-punto'}),STATI[st][0]]));
     card.appendChild(mk('p',{cls:'cm-nome'+(nome?'':' manca')},[nome
-      ?'Il master ti riconosce dal nome: nel suo gruppo il personaggio deve chiamarsi esattamente "'+nome+'".'
+      ?'Il master ti riconosce dal nome: se ti aggiunge a mano, nel suo gruppo il personaggio deve chiamarsi esattamente "'+nome+'".'
       :'Prima dai un nome al personaggio nella Scheda: il master ti riconosce dal nome.']));
     p.appendChild(card);
   })();
