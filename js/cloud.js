@@ -1,7 +1,7 @@
 /* Pocket Hero — © 2026 Noemi Marcolini. */
 // ╔══════════════════════════════════════════════════════════════╗
 // ║              SUPABASE — CONFIGURAZIONE                       ║
-// ║  ⚠️  SOSTITUISCI I VALORI QUI SOTTO CON I TUOI!             ║
+// ║  SOSTITUISCI I VALORI QUI SOTTO CON I TUOI!             ║
 // ╚══════════════════════════════════════════════════════════════╝
 const SUPABASE_URL = 'https://cxxxiobqgfjpiitqelzf.supabase.co';   // es: https://abc123xyz.supabase.co
 const SUPABASE_KEY = 'sb_publishable_pTbauTK629bSw9FG2qZJuw_dD_OUxt-';      // la chiave lunga che inizia con eyJ...
@@ -10,7 +10,7 @@ const SUPABASE_KEY = 'sb_publishable_pTbauTK629bSw9FG2qZJuw_dD_OUxt-';      // l
 if (typeof supabase === 'undefined') {
   document.getElementById('content').innerHTML = `
     <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center">
-      <div style="color:var(--rl);font-family:var(--ft);font-size:16px">⚠ Libreria Cloud non caricata</div>
+      <div style="color:var(--rl);font-family:var(--ft);font-size:16px">Libreria Cloud non caricata</div>
       <div style="color:var(--td);font-size:13px;max-width:300px;line-height:1.6">
         Il salvataggio cloud non è disponibile in questo momento (problema di rete o connessione bloccata).
         I tuoi dati sono comunque al sicuro in locale su questo dispositivo.
@@ -34,7 +34,7 @@ window._sbInitTimeout = setTimeout(() => {
   if (ct && ct.innerHTML.includes('Caricamento') && !sbUser) {
     ct.innerHTML = `
       <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center">
-        <div style="color:var(--rl);font-family:var(--ft);font-size:16px">⚠ Connessione al cloud non riuscita</div>
+        <div style="color:var(--rl);font-family:var(--ft);font-size:16px">Connessione al cloud non riuscita</div>
         <div style="color:var(--td);font-size:13px;max-width:300px;line-height:1.6">
           Non riesco a contattare il server dopo diversi secondi. Controlla la connessione internet.
         </div>
@@ -53,7 +53,7 @@ function sbUpdateSync(status) {
     saving:  { text: '⟳ Salvataggio...', color: 'var(--td)'    },
     saved:   { text: '✓ Salvato',         color: 'var(--greenl)' },
     error:   { text: '✗ Errore sync',     color: 'var(--rl)'    },
-    offline: { text: '⚡ Offline',         color: 'var(--gold)'  },
+    offline: { text: 'Offline',         color: 'var(--gold)'  },
   };
   const s = map[status];
   if (!s) { el.textContent = ''; return; }
@@ -92,9 +92,9 @@ async function sbForceSave() {
   if (!sbUser || !sbSchedaId) return;
   clearTimeout(sbSaveTimer);
   const btn = document.getElementById('save-btn');
-  if(btn){btn.textContent='💾...';btn.disabled=true;}
+  if(btn){btn.textContent='Salvo…';btn.disabled=true;}
   await sbSaveToCloud();
-  if(btn){btn.textContent='💾';btn.disabled=false;}
+  if(btn){btn.textContent='Salva';btn.disabled=false;}
 }
 
 // Chiamata da render() ad ogni aggiornamento dati
@@ -125,7 +125,7 @@ function sbShowCharSelect(schede) {
 
   wrap.innerHTML = `
     <div style="text-align:center;margin-bottom:28px">
-      <div style="font-family:var(--ft);font-size:20px;color:var(--gl);letter-spacing:2px">⚔ I Tuoi Personaggi</div>
+      <div style="font-family:var(--ft);font-size:20px;color:var(--gl);letter-spacing:2px">I Tuoi Personaggi</div>
       <div style="color:var(--td);font-size:11px;margin-top:6px">${sbUser.email}</div>
     </div>
 
@@ -351,7 +351,7 @@ async function sbLoadSchedeList() {
     document.getElementById('content').innerHTML = '';
     const isTimeout = error.name==='AbortError'||/abort/i.test(error.message||'');
     const errDiv=mk('div',{style:{minHeight:'80vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'16px',padding:'24px',textAlign:'center'}});
-    errDiv.appendChild(mk('div',{style:{color:'var(--rl)',fontFamily:'var(--ft)',fontSize:'13px'}},[isTimeout?'⚠ Connessione lenta o assente':'⚠ Errore nel caricare le schede']));
+    errDiv.appendChild(mk('div',{style:{color:'var(--rl)',fontFamily:'var(--ft)',fontSize:'13px'}},[isTimeout?'Connessione lenta o assente':'Errore nel caricare le schede']));
     errDiv.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'12px',maxWidth:'260px'}},[isTimeout?'Il server non ha risposto in tempo. Controlla la tua connessione internet e riprova.':(error.message||'Errore sconosciuto')]));
     const retryBtn=BTN('↻ Riprova',()=>sbLoadSchedeList(),'gold');
     errDiv.appendChild(retryBtn);
@@ -377,12 +377,12 @@ function sbShowLogin() {
   document.getElementById('nav').style.display = 'none';
   document.getElementById('content').innerHTML = `
     <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:32px 24px;text-align:center">
-      <div style="font-family:var(--ft);font-size:26px;color:var(--gl);letter-spacing:3px;line-height:1.4">⚔<br>D&amp;D Scheda</div>
+      <div style="font-family:var(--ft);font-size:26px;color:var(--gl);letter-spacing:3px;line-height:1.4">Pocket Hero</div>
       <div style="color:var(--td);font-size:13px;max-width:280px;line-height:1.7">
         Accedi per salvare i tuoi personaggi nel cloud e accedervi da qualsiasi dispositivo.
       </div>
       <button class="gold" style="padding:13px 36px;font-family:var(--ft);font-size:13px;letter-spacing:1.5px;margin-top:8px"
-        onclick="sbSignIn()">☁ Accedi con Google</button>
+        onclick="sbSignIn()">Accedi con Google</button>
       <div style="color:var(--tk);font-size:11px">I tuoi dati sono privati e accessibili solo da te.</div>
     </div>`;
 }

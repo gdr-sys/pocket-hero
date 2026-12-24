@@ -596,7 +596,7 @@ function showAttackRoll(atk, isSpell){
   // Titolo
   const titleColor=isCrit?'var(--gl)':isFumble?'var(--rl)':'var(--td)';
   p.appendChild(mk('div',{style:{color:titleColor,fontFamily:'var(--ft)',fontSize:'11px',marginBottom:'6px',letterSpacing:'1px'}},
-    [atk.n||(isSpell?'Incantesimo':'Attacco'),(isCrit?' ⭐ CRITICO!':(isFumble?' 💀 MANCATO!':''))]
+    [atk.n||(isSpell?'Incantesimo':'Attacco'),(isCrit?' CRITICO!':(isFumble?' MANCATO!':''))]
   ));
 
   const row=mk('div',{style:{display:'flex',gap:'10px',alignItems:'flex-start'}});
@@ -607,7 +607,7 @@ function showAttackRoll(atk, isSpell){
   hitCol.appendChild(mk('div',{style:{color:isCrit?'var(--gl)':isFumble?'var(--rl)':'var(--text)',fontFamily:'var(--ft)',fontSize:'24px',lineHeight:'1'}},[String(hitTotal)]));
   // Breakdown
   let hitBreak='d20('+hitD20+')';
-  if(_hasIns && _ed==='2014')hitBreak=' Vantaggio ♦ d20('+hitD20+')';
+  if(_hasIns && _ed==='2014')hitBreak=' Vantaggio d20('+hitD20+')';
   if(statMod!==0)hitBreak+=(statMod>0?'+':'')+statMod+'('+statKey.toUpperCase()+')';
   if(hasPr)hitBreak+=(pb>0?'+':'')+pb+'(comp)';
   if(extra!==0)hitBreak+=(extra>0?'+':'')+extra;
@@ -628,7 +628,7 @@ function showAttackRoll(atk, isSpell){
     dmgCol.appendChild(mk('div',{style:{color:'var(--rl)',fontFamily:'var(--ft)',fontSize:'24px',lineHeight:'1'}},[String(dmgResult.t)]));
     const dmgBreak=dmgFormula+' \u2192 ['+dmgResult.r.join(',')+']';
     dmgCol.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'9px',marginTop:'2px'}},[dmgBreak]));
-    if(_isRaging)dmgCol.appendChild(mk('div',{style:{color:'var(--rl)',fontSize:'9px',marginTop:'1px'}},['⚔ +'+_rageDmg+' Furia incluso']));
+    if(_isRaging)dmgCol.appendChild(mk('div',{style:{color:'var(--rl)',fontSize:'9px',marginTop:'1px'}},['+'+_rageDmg+' Furia incluso']));
   }
   row.appendChild(dmgCol);
   p.appendChild(row);
@@ -709,7 +709,7 @@ function showAttackRoll(atk, isSpell){
           const isPact2=!!sl.isPact;
           const realLv=isPact2?pactLvSmite:sl.l;
           const smDice=1+realLv;
-          const label=isPact2?'🔮 Slot Patto '+realLv+'° — '+smDice+'d8 ('+sl.av+' disp.)':'Slot '+realLv+'° — '+smDice+'d8 radiosi ('+sl.av+' disp.)';
+          const label=isPact2?'Slot Patto '+realLv+'° — '+smDice+'d8 ('+sl.av+' disp.)':'Slot '+realLv+'° — '+smDice+'d8 radiosi ('+sl.av+' disp.)';
           smSel.appendChild(mk('option',{value:isPact2?'pact':String(sl.l)},[label]));
         });
         p.appendChild(smSel);
@@ -734,7 +734,7 @@ function showAttackRoll(atk, isSpell){
           else{if(C.ss[chosenLv]&&C.ss[chosenLv].u<C.ss[chosenLv].m){C.ss[chosenLv].u++;save();}}
           const smRow2=mk('div',{style:{display:'flex',gap:'6px',alignItems:'center',marginTop:'4px'}});
           smRow2.appendChild(mk('div',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'20px',flex:'0'}},[String(smFinal.t)]));
-          smRow2.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'9px',flex:'1'}},[(isCrit?(totalDice*2)+'d8':smFormula)+' radiosi → ['+smFinal.r.join(',')+']'+(isCrit?' (CRITICO)':'')+(isPact3?' 🔮 patto consumato':' slot '+chosenLv+'° consumato')]));
+          smRow2.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'9px',flex:'1'}},[(isCrit?(totalDice*2)+'d8':smFormula)+' radiosi → ['+smFinal.r.join(',')+']'+(isCrit?' (CRITICO)':'')+(isPact3?' patto consumato':' slot '+chosenLv+'° consumato')]));
           smSel.remove();undeadRow.remove();smBtn.replaceWith(smRow2);
           clearTimeout(rpt); // Non auto-chiudere dopo il tiro — l'utente chiude con X
         },'gold sm',{style:{width:'100%',fontSize:'11px'}});
@@ -796,7 +796,7 @@ function showSpellRollPopup(spellName, dmgDice, saveAttr, baseLv, daHigher, isCa
       const p=document.getElementById('rpop');
       p.innerHTML='';
       p.appendChild(mk('div',{style:{color:'var(--td)',fontFamily:'var(--ft)',fontSize:'11px',marginBottom:'6px',letterSpacing:'1px'}},[spellName]));
-      p.appendChild(mk('div',{style:{color:'var(--rl)',fontSize:'12px',marginBottom:'8px'}},['⚠ Nessuno slot disponibile di livello '+(baseLv||1)+'° o superiore.']));
+      p.appendChild(mk('div',{style:{color:'var(--rl)',fontSize:'12px',marginBottom:'8px'}},['Nessuno slot disponibile di livello '+(baseLv||1)+'° o superiore.']));
       p.appendChild(BTN('Chiudi',()=>{p.style.display='none';},'ghost',{style:{width:'100%'}}));
       addRpopCloseBtn(p);
       p.style.display='block';
@@ -835,7 +835,7 @@ function showSpellRollPopup(spellName, dmgDice, saveAttr, baseLv, daHigher, isCa
 
     // Slot patto (se disponibile e compatibile) — prima opzione viola
     if(pactUsable){
-      const o=mk('option',{value:'pact'},['🔮 Slot Patto '+pactLvPopup+'° (Warlock) — '+pactAvailPopup+' disp.']);
+      const o=mk('option',{value:'pact'},['Slot Patto '+pactLvPopup+'° (Warlock) — '+pactAvailPopup+' disp.']);
       o.style.color='var(--purl)';
       lvSel.appendChild(o);
     }
@@ -945,10 +945,10 @@ function renderSpellRollResult(spellName, dmgDice, saveAttr, spCD, pb, scaMod, c
 
   p.appendChild(row);
   if(consumedSlot){
-    p.appendChild(mk('div',{style:{color:'var(--bluel)',fontSize:'9px',marginTop:'6px',textAlign:'center'}},['🔹 Slot '+consumedSlot+'° livello consumato']));
+    p.appendChild(mk('div',{style:{color:'var(--bluel)',fontSize:'9px',marginTop:'6px',textAlign:'center'}},['Slot '+consumedSlot+'° livello consumato']));
   }
   if(consumedPact==='pact'){
-    p.appendChild(mk('div',{style:{color:'var(--purl)',fontSize:'9px',marginTop:'6px',textAlign:'center'}},['🔮 Slot Patto '+pactLv+'° consumato (si ricarica col Riposo Breve)']));
+    p.appendChild(mk('div',{style:{color:'var(--purl)',fontSize:'9px',marginTop:'6px',textAlign:'center'}},['Slot Patto '+pactLv+'° consumato (si ricarica col Riposo Breve)']));
   }
   addRpopCloseBtn(p);
   p.style.display='block';
@@ -1123,7 +1123,7 @@ function showRoll(formula,label){
 
   const p=document.getElementById('rpop');
   p.innerHTML='';
-  p.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'10px',marginBottom:'2px'}},[label+(usedAdv?' ♦ Vantaggio':'')]));
+  p.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'10px',marginBottom:'2px'}},[label+(usedAdv?' Vantaggio':'')]));
   const totEl=mk('div',{style:{color:'var(--gl)',fontFamily:'var(--ft)',fontSize:'26px',textAlign:'center'}},[String(r.t)]);
   p.appendChild(totEl);
   p.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'10px',textAlign:'center'}},[r.f+' → ['+r.r.join(',')+']']));
@@ -1272,7 +1272,7 @@ function showSpellModal(name,viewOnly){
         ],{gap:'16px'}),matFieldWrap]),
         DIV([LBL('Descrizione'),TA(dr.de||'',v=>{dr.de=v;})]),
         mk('div',{style:{height:'1px',background:'linear-gradient(90deg,transparent,var(--border),transparent)',margin:'4px 0'}}),
-        mk('div',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'10px',letterSpacing:'1px'}},['🎲 PER IL TIRO DEI DADI (opzionale)']),
+        mk('div',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'10px',letterSpacing:'1px'}},['PER IL TIRO DEI DADI (opzionale)']),
         GRID([
           DIV([LBL('Dado Danno/Cura'),TI(dr.da||'',v=>{dr.da=v;},'Es. 2d6, 1d8+1...')]),
           DIV([LBL('Tiro Salvezza'),SEL(dr.sv||'',[['','— Nessuno —'],['str','Forza'],['dex','Destrezza'],['con','Costituzione'],['int','Intelligenza'],['wis','Saggezza'],['cha','Carisma']],v=>{dr.sv=v;},{width:'100%'})]),
@@ -1329,11 +1329,11 @@ function showSpellModal(name,viewOnly){
         show2.cm&&DIV([LBL('Componente Materiale'),mk('div',{style:{color:'var(--td)',fontSize:'12px',fontStyle:'italic'}},[show2.cm])]),
         mk('div',{style:{color:'var(--text)',fontFamily:'var(--fb)',fontSize:'13px',lineHeight:'1.7',whiteSpace:'pre-wrap'}},[show2.de||'Nessuna descrizione.']),
         (show2.da||show2.sv)&&mk('div',{style:{marginTop:'8px',padding:'6px 8px',background:'rgba(201,168,76,0.06)',border:'1px solid rgba(201,168,76,0.2)',borderRadius:'5px',fontSize:'11px',color:'var(--td)'}},[
-          show2.da?'🎲 Dado: '+show2.da+(show2.daHigher?' (+'+show2.daHigher+'/livello)':''):'',
+          show2.da?'Dado: '+show2.da+(show2.daHigher?' (+'+show2.daHigher+'/livello)':''):'',
           show2.da&&show2.sv?' · ':'',
           show2.sv?'TS: '+({str:'Forza',dex:'Destrezza',con:'Costituzione',int:'Intelligenza',wis:'Saggezza',cha:'Carisma'}[show2.sv]||show2.sv):''
         ].join('')),
-        !viewOnly&&BTN('✏ Modifica manuale',()=>{dr={...show2};editing=true;renderSpellModal();},'sm ghost',{marginTop:'10px'})
+        !viewOnly&&BTN('Modifica manuale',()=>{dr={...show2};editing=true;renderSpellModal();},'sm ghost',{marginTop:'10px'})
       ].filter(Boolean),{display:'flex',flexDirection:'column',gap:'6px'});
     }
     const box=CARD([
@@ -1408,14 +1408,14 @@ function showMagicModal(idx){
         DIV([LBL('Sintonizzazione'),attRow]),
         show.desc&&DIV([LBL('Descrizione'),mk('div',{style:{color:'var(--text)',fontFamily:'var(--fb)',fontSize:'13px',lineHeight:'1.6'}},[show.desc])]),
         ROW([
-          BTN('✏ Modifica',()=>{dr={...show};editing=true;renderMagicModal();},'sm'),
+          BTN('Modifica',()=>{dr={...show};editing=true;renderMagicModal();},'sm'),
           CHK(!!show.bagOfHolding,v=>{C.mi[idx].bagOfHolding=v;save();closeModal();render();}),
           mk('span',{style:{color:'var(--td)',fontSize:'12px'}},['Borsa Conservante'])
         ],{gap:'8px',marginTop:'10px',flexWrap:'wrap'})
       ].filter(Boolean),{display:'flex',flexDirection:'column',gap:'8px'});
     }
     const box=CARD([
-      ROW([mk('span',{style:{color:'var(--purl)',fontFamily:'var(--ft)',fontSize:'12px'}},['✨ '+(show.name||'Oggetto Magico')]),BTN('✕',closeModal,'ghost sm')],{justifyContent:'space-between',marginBottom:'10px'}),
+      ROW([mk('span',{style:{color:'var(--purl)',fontFamily:'var(--ft)',fontSize:'12px'}},[(show.name||'Oggetto Magico')]),BTN('✕',closeModal,'ghost sm')],{justifyContent:'space-between',marginBottom:'10px'}),
       content
     ]);
     box.classList.add('mpur');
@@ -1616,7 +1616,7 @@ function pgMain(){
     const barColor=pct>=1?'var(--gl)':'var(--gold)';
     const xpCard=CARD([
       ROW([
-        mk('span',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'11px',letterSpacing:'1px'}},['⭐ PROGRESSIONE XP']),
+        mk('span',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'11px',letterSpacing:'1px'}},['PROGRESSIONE XP']),
         currentLv<20?mk('span',{style:{color:'var(--td)',fontSize:'11px'}},[xpInLevel+' / '+xpNeeded+' XP (prossimo: '+xpForNextLv+')']):mk('span',{style:{color:'var(--gl)',fontFamily:'var(--ft)',fontSize:'11px'}},['LIVELLO MASSIMO'])
       ],{justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}),
       mk('div',{style:{height:'8px',background:'var(--border)',borderRadius:'4px',overflow:'hidden'}},[
@@ -1669,7 +1669,7 @@ function pgMain(){
   if(!C.equip)C.equip={armor:'',shield:false};
   (()=>{
     const equipCard=CARD([]);
-    equipCard.appendChild(LBL('⚔ Equipaggiato'));
+    equipCard.appendChild(LBL('Equipaggiato'));
 
     // Selettore armatura
     const armRow=ROW([
@@ -1726,7 +1726,7 @@ function pgMain(){
           arm.type==='medium'?'Media · CA '+arm.ca+'+DES (max +2)':
           arm.type==='heavy'?'Pesante · CA '+arm.ca+' fisso':
           arm.type==='mage'?'Magia · CA '+arm.ca+'+DES':'CA '+arm.ca;
-        const stealth=arm.stealth?'  ·  ⚠ Svantaggio Furtività':'';
+        const stealth=arm.stealth?'  ·  Svantaggio Furtività':'';
         equipCard.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'11px',marginTop:'4px',fontFamily:'var(--fb)'}},[info+stealth]));
       }
     }
@@ -2139,7 +2139,7 @@ function pgMain(){
       ROW([
         mk('span',{style:{color:'var(--tk)',fontSize:'10px',flexShrink:0}},['Ricarica:']),
         SEL(r.recharge||'long',[['long','Riposo Lungo'],['short','Riposo Breve'],['none','Manuale']],v=>{C.res[i].recharge=v;save();},{fontSize:'10px',width:'105px'}),
-        r.auto?mk('span',{style:{color:'var(--bluel)',fontSize:'9px',marginLeft:'2px'}},['🤖 Auto']):mk('span',{},['']),
+        r.auto?mk('span',{style:{color:'var(--bluel)',fontSize:'9px',marginLeft:'2px'}},['Auto']):mk('span',{},['']),
       ]),
       ROW([
         mk('span',{style:{color:'var(--tk)',fontSize:'10px',flexShrink:0}},['Dado:']),
@@ -2312,7 +2312,7 @@ function pgCombat(){
     : (C.cls||'').toLowerCase()==='druido';
   if(hasDruido && !C.showWildshape){C.showWildshape=true;save();}
   if(hasDruido){
-    const wsBtn=BTN('🐺 Vai a Forma Selvatica',()=>{PG='wildshape';C._lastPage='wildshape';save();render();},'gold sm',{style:{width:'100%',marginBottom:'8px'}});
+    const wsBtn=BTN('Vai a Forma Selvatica',()=>{PG='wildshape';C._lastPage='wildshape';save();render();},'gold sm',{style:{width:'100%',marginBottom:'8px'}});
     p.appendChild(wsBtn);
   }
 
@@ -2324,7 +2324,7 @@ function pgCombat(){
     background:C.concentration?'rgba(26,58,107,0.2)':'var(--card)',
     display:'flex',alignItems:'center',gap:'8px',
   }});
-  concCard.appendChild(mk('span',{style:{color:'var(--bluel)',fontSize:'14px',flexShrink:0}},['🔵']));
+  concCard.appendChild(mk('span',{style:{color:'var(--bluel)',fontSize:'14px',flexShrink:0}},['●']));
   if(C.concentration){
     const concInfo=mk('div',{style:{flex:'1',minWidth:0}});
     concInfo.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'10px',letterSpacing:'1px',fontFamily:'var(--ft)'}},[' CONCENTRAZIONE']));
@@ -2398,7 +2398,7 @@ function pgCombat(){
         const rpop=document.getElementById('rpop');
         if(rpop){
           rpop.innerHTML='';
-          rpop.appendChild(mk('div',{style:{color:'var(--bluel)',fontFamily:'var(--ft)',fontSize:'10px',letterSpacing:'1px',marginBottom:'4px'}},['⚠ CONCENTRAZIONE']));
+          rpop.appendChild(mk('div',{style:{color:'var(--bluel)',fontFamily:'var(--ft)',fontSize:'10px',letterSpacing:'1px',marginBottom:'4px'}},['CONCENTRAZIONE']));
           rpop.appendChild(mk('div',{style:{color:'var(--gl)',fontFamily:'var(--ft)',fontSize:'13px',marginBottom:'4px',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},[C.concentration.name]));
           rpop.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'11px',marginBottom:'6px'}},['Danno subito: '+dmgTaken+' → TS Costituzione CD '+conSave]));
           const modStr=(conMod>=0?'+':'')+conMod+'(COS)+('+pb+' se comp.)';
@@ -2435,7 +2435,7 @@ function pgCombat(){
             clearTimeout(window._rpt);window._rpt=setTimeout(()=>{rpop.style.display='none';},10000);
           }
 
-          const rollBtn=BTN('🎲 Tira TS (1d20'+(conMod>=0?'+':'')+conMod+')',()=>{
+          const rollBtn=BTN('Tira TS (1d20'+(conMod>=0?'+':'')+conMod+')',()=>{
             const ed=C.baseEdition||'2014';
             const hasIns=(C.ins||0)>0;
             if(hasIns && ed==='2014'){
@@ -2445,7 +2445,7 @@ function pgCombat(){
               const best=Math.max(r1,r2);
               C.ins=Math.max(0,(C.ins||0)-1);save();
               rpop.innerHTML='';
-              rpop.appendChild(mk('div',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'10px',letterSpacing:'1px',marginBottom:'4px'}},['TS CONCENTRAZIONE ♦ VANTAGGIO (Ispirazione 2014)']));
+              rpop.appendChild(mk('div',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'10px',letterSpacing:'1px',marginBottom:'4px'}},['TS CONCENTRAZIONE VANTAGGIO (Ispirazione 2014)']));
               rpop.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'11px',marginBottom:'6px',textAlign:'center'}},['['+r1+', '+r2+'] → migliore: '+best]));
               showConcResult(best,true);
             } else {
@@ -2469,14 +2469,14 @@ function pgCombat(){
     }
 
     const dcRow=ROW([
-      BTN('💢 Danno',applyDamage,'sm',{style:{flex:'1',padding:'10px 4px',background:'rgba(139,32,32,0.2)',borderColor:'var(--rl)',color:'var(--rl)',fontSize:'13px'}}),
+      BTN('Danno',applyDamage,'sm',{style:{flex:'1',padding:'10px 4px',background:'rgba(139,32,32,0.2)',borderColor:'var(--rl)',color:'var(--rl)',fontSize:'13px'}}),
       dInp,
-      BTN('💚 Cura',applyHeal,'sm',{style:{flex:'1',padding:'10px 4px',background:'rgba(42,107,58,0.2)',borderColor:'var(--greenl)',color:'var(--greenl)',fontSize:'13px'}}),
+      BTN('Cura',applyHeal,'sm',{style:{flex:'1',padding:'10px 4px',background:'rgba(42,107,58,0.2)',borderColor:'var(--greenl)',color:'var(--greenl)',fontSize:'13px'}}),
     ],{gap:'8px',marginTop:'10px',alignItems:'center'});
     dInp.addEventListener('keydown',ev=>{if(ev.key==='Enter')applyHeal();});
 
     // Long Rest rapido
-    const lrBtn=BTN('🌙 Riposo Lungo',()=>{
+    const lrBtn=BTN('Riposo Lungo',()=>{
       C.hp=C.maxHp||0;C.thp=0;C.ds=0;C.df=0;
       if(C.classes&&C.classes.length>0){
         C.classes.forEach((_,ci)=>{const toR=Math.max(1,Math.floor((Number(C.classes[ci].lv)||1)/2));C.classes[ci].hdUsed=Math.max(0,(Number(C.classes[ci].hdUsed)||0)-toR);});
@@ -2636,7 +2636,7 @@ function pgCombat(){
       const pAvail=Math.max(0,C.pactMagic.m-C.pactMagic.u);
 
       const pHdr=mk('div',{style:{display:'flex',gap:'4px',minWidth:'max-content',marginTop:'8px',borderTop:'1px solid rgba(138,80,192,0.3)',paddingTop:'6px'}});
-      pHdr.appendChild(mk('div',{style:{width:'28px',fontSize:'9px',color:'var(--purl)',display:'flex',alignItems:'center'}},['🔮']));
+      pHdr.appendChild(mk('div',{style:{width:'28px',fontSize:'9px',color:'var(--purl)',display:'flex',alignItems:'center'}},['◆']));
       pHdr.appendChild(mk('div',{style:{flex:'1',textAlign:'left',color:'var(--purl)',fontFamily:'var(--ft)',fontSize:'10px',display:'flex',alignItems:'center'}},['Patto Lv '+C.pactMagic.lv]));
       slotGrid.appendChild(pHdr);
 
@@ -2714,7 +2714,7 @@ function pgCombat(){
     const rageCard=CARD([
       ROW([
         mk('span',{style:{color:isRaging?'var(--rl)':'var(--td)',fontFamily:'var(--ft)',fontSize:'12px',letterSpacing:'1px',flex:'1'}},
-          [isRaging?'⚡ IN FURIA':'⚡ FURIA']),
+          [isRaging?'IN FURIA':'FURIA']),
         mk('span',{style:{color:'var(--tk)',fontSize:'10px',marginRight:'8px'}},[rageUsesLeft+'/'+rageMax+' usi']),
         BTN(isRaging?'Termina':'Entra in Furia',()=>{
           if(!isRaging){
@@ -2737,15 +2737,15 @@ function pgCombat(){
     p.appendChild(rageCard);
   }
 
-  p.appendChild(atkSection(C.wa,'wa','⚔ Attacchi con Armi'));
+  p.appendChild(atkSection(C.wa,'wa','Attacchi con Armi'));
 
   // ── Sezioni Incantesimi (fisse + categorie custom) — solo se hanno incantesimi dentro ──
   if(!C.spellCategories)C.spellCategories=[];
   const ALL_SPELL_CATS=[
-    {key:'attack',label:'Incantesimi di Attacco',icon:'⚡',color:'var(--gold)',borderColor:'var(--gd)',empty:'Nessun incantesimo di attacco preparato. Segna la categoria su un incantesimo nella pagina ✨.'},
-    {key:'buff',label:'Incantesimi di Buff e Debuff',icon:'🔮',color:'var(--purl)',borderColor:'var(--purl)',empty:'Nessun incantesimo Buff/Debuff preparato. Segna la categoria su un incantesimo nella pagina ✨.'},
-    {key:'heal',label:'Incantesimi di Cura',icon:'💚',color:'var(--greenl)',borderColor:'var(--green)',empty:'Nessun incantesimo di cura preparato. Segna la categoria su un incantesimo nella pagina ✨.'},
-    ...C.spellCategories.map(cat=>({key:cat.key,label:'Incantesimi: '+cat.label,icon:'🌀',color:cat.color||'var(--bluel)',borderColor:cat.color||'var(--blue)',empty:null})),
+    {key:'attack',label:'Incantesimi di Attacco',icon:'',color:'var(--gold)',borderColor:'var(--gd)',empty:'Nessun incantesimo di attacco preparato. Segna la categoria su un incantesimo nella pagina ✨.'},
+    {key:'buff',label:'Incantesimi di Buff e Debuff',icon:'',color:'var(--purl)',borderColor:'var(--purl)',empty:'Nessun incantesimo Buff/Debuff preparato. Segna la categoria su un incantesimo nella pagina ✨.'},
+    {key:'heal',label:'Incantesimi di Cura',icon:'',color:'var(--greenl)',borderColor:'var(--green)',empty:'Nessun incantesimo di cura preparato. Segna la categoria su un incantesimo nella pagina ✨.'},
+    ...C.spellCategories.map(cat=>({key:cat.key,label:'Incantesimi: '+cat.label,icon:'',color:cat.color||'var(--bluel)',borderColor:cat.color||'var(--blue)',empty:null})),
   ];
 
   ALL_SPELL_CATS.forEach(catDef=>{
@@ -2787,7 +2787,7 @@ function pgCombat(){
   const selFeats=(C.selectedFeats||[]);
   if(selFeats.length>0){
     p.appendChild(mk('div',{style:{height:'1px',background:'linear-gradient(90deg,transparent,var(--border),transparent)',margin:'8px 0'}}));
-    const featSec=CARD([LBL('🏆 Talenti Attivi')]);
+    const featSec=CARD([LBL('Talenti Attivi')]);
     const chipsDiv=mk('div',{style:{display:'flex',flexWrap:'wrap',gap:'5px',marginBottom:'4px'}});
     selFeats.forEach(ft=>{
       const chip=mk('div',{style:{display:'inline-flex',alignItems:'center',gap:'4px',border:'1px solid rgba(201,168,76,0.4)',borderRadius:'5px',padding:'3px 8px',cursor:'pointer',background:'rgba(201,168,76,0.06)',fontSize:'12px',fontFamily:'var(--fb)',color:'var(--gl)',userSelect:'none'}});
@@ -2821,13 +2821,13 @@ function pgCombat(){
   function buildConditionsCard(){
     const condCard=CARD([]);condCard.innerHTML='';
     const ed=C.conditionEdition||'2014';
-    const hdrRow=ROW([LBL('⚠ Condizioni Attive',{marginBottom:'0',color:'var(--rl)'}),ROW([mk('span',{style:{color:'var(--td)',fontSize:'11px'}},['Edizione:']),(()=>{const b14=mk('button',{cls:'sm'+(ed==='2014'?' gold':''),style:{padding:'2px 8px',fontSize:'11px'}},[' 2014 ']);const b24=mk('button',{cls:'sm'+(ed==='2024'?' gold':''),style:{padding:'2px 8px',fontSize:'11px'}},[' 2024 ']);b14.addEventListener('click',()=>{C.conditionEdition='2014';save();const nc=buildConditionsCard();condCard.parentNode.replaceChild(nc,condCard);});b24.addEventListener('click',()=>{C.conditionEdition='2024';save();const nc=buildConditionsCard();condCard.parentNode.replaceChild(nc,condCard);});return ROW([b14,b24],{gap:'4px'});})()],{gap:'6px'})],{justifyContent:'space-between',alignItems:'center',marginBottom:'8px'});
+    const hdrRow=ROW([LBL('Condizioni Attive',{marginBottom:'0',color:'var(--rl)'}),ROW([mk('span',{style:{color:'var(--td)',fontSize:'11px'}},['Edizione:']),(()=>{const b14=mk('button',{cls:'sm'+(ed==='2014'?' gold':''),style:{padding:'2px 8px',fontSize:'11px'}},[' 2014 ']);const b24=mk('button',{cls:'sm'+(ed==='2024'?' gold':''),style:{padding:'2px 8px',fontSize:'11px'}},[' 2024 ']);b14.addEventListener('click',()=>{C.conditionEdition='2014';save();const nc=buildConditionsCard();condCard.parentNode.replaceChild(nc,condCard);});b24.addEventListener('click',()=>{C.conditionEdition='2024';save();const nc=buildConditionsCard();condCard.parentNode.replaceChild(nc,condCard);});return ROW([b14,b24],{gap:'4px'});})()],{gap:'6px'})],{justifyContent:'space-between',alignItems:'center',marginBottom:'8px'});
     condCard.appendChild(hdrRow);
     const allConds=Object.keys(CONDITIONS);const active=C.conditions||[];
     const grid=mk('div',{style:{display:'flex',flexWrap:'wrap',gap:'5px',marginBottom:'8px'}});
     allConds.forEach(name=>{const isActive=active.includes(name);const chip=mk('div',{style:{display:'inline-flex',alignItems:'center',gap:'4px',border:'1px solid '+(isActive?'var(--rl)':'var(--border)'),borderRadius:'5px',padding:'3px 8px',cursor:'pointer',background:isActive?'rgba(139,32,32,0.25)':'rgba(0,0,0,0.2)',fontSize:'12px',fontFamily:'var(--fb)',color:isActive?'var(--rl)':'var(--td)',transition:'all 0.15s',userSelect:'none'}});if(isActive)chip.appendChild(mk('span',{style:{fontSize:'10px'}},['✦']));chip.appendChild(mk('span',null,[name]));chip.addEventListener('click',()=>{const idx=(C.conditions||[]).indexOf(name);if(idx>=0)C.conditions.splice(idx,1);else{if(!C.conditions)C.conditions=[];C.conditions.push(name);}save();const nc=buildConditionsCard();condCard.parentNode.replaceChild(nc,condCard);});grid.appendChild(chip);});
     condCard.appendChild(grid);
-    if(active.length>0){condCard.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'10px',fontFamily:'var(--ft)',letterSpacing:'1.5px',textTransform:'uppercase',marginBottom:'5px'}},['Attive — clicca per effetti']));const activeList=mk('div',{style:{display:'flex',flexDirection:'column',gap:'4px'}});active.forEach(name=>{const row=mk('div',{style:{display:'flex',alignItems:'center',gap:'6px',background:'rgba(139,32,32,0.15)',border:'1px solid var(--rl)',borderRadius:'5px',padding:'5px 8px',cursor:'pointer'}});row.appendChild(mk('span',{style:{color:'var(--rl)',fontSize:'14px'}},['⚠']));row.appendChild(mk('span',{style:{color:'var(--text)',fontFamily:'var(--fb)',fontSize:'13px',flex:'1'}},[name]));row.appendChild(mk('span',{style:{color:'var(--td)',fontSize:'11px'}},['ℹ']));row.addEventListener('click',()=>showConditionModal(name));activeList.appendChild(row);});condCard.appendChild(activeList);}
+    if(active.length>0){condCard.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'10px',fontFamily:'var(--ft)',letterSpacing:'1.5px',textTransform:'uppercase',marginBottom:'5px'}},['Attive — clicca per effetti']));const activeList=mk('div',{style:{display:'flex',flexDirection:'column',gap:'4px'}});active.forEach(name=>{const row=mk('div',{style:{display:'flex',alignItems:'center',gap:'6px',background:'rgba(139,32,32,0.15)',border:'1px solid var(--rl)',borderRadius:'5px',padding:'5px 8px',cursor:'pointer'}});row.appendChild(mk('span',{style:{color:'var(--rl)',fontSize:'14px'}},['!']));row.appendChild(mk('span',{style:{color:'var(--text)',fontFamily:'var(--fb)',fontSize:'13px',flex:'1'}},[name]));row.appendChild(mk('span',{style:{color:'var(--td)',fontSize:'11px'}},['ℹ']));row.addEventListener('click',()=>showConditionModal(name));activeList.appendChild(row);});condCard.appendChild(activeList);}
     else{condCard.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'12px',fontFamily:'var(--fb)',textAlign:'center',padding:'4px 0'}},['Nessuna condizione attiva']));}
     return condCard;
   }
@@ -2838,7 +2838,7 @@ function pgCombat(){
   const CONDITION_TYPES=['Accecato','Affascinato','Afferrato','Ammaliato','Assordato','Avvelenato','Esaurito','Incapacitato','Incaprettato','Invisibile','Paralizzato','Paura','Pietrificato','Privo di Sensi','Prono','Rallentato','Spaventato','Stupefatto','Trattenuto'];
   function buildResCard(){
     const card=CARD([]);
-    card.appendChild(LBL('🛡 Resistenze & Immunità'));
+    card.appendChild(LBL('Resistenze & Immunità'));
     [
       {key:'resistances',label:'Resistenze',color:'var(--greenl)',bg:'rgba(42,107,58,0.15)'},
       {key:'immunities',label:'Immunità',color:'var(--gold)',bg:'rgba(201,168,76,0.1)'},
@@ -2940,9 +2940,9 @@ function pgSpells(){
   const caCls={A:'cbA',AB:'cbAB',R:'cbR'};
   // Stato ricerca incantesimi
   if(!C._spellSearch)C._spellSearch='';
-  const spSearchInp=mk('input',{type:'text',id:'spell-search-inp',placeholder:'🔍 Cerca incantesimo...',value:C._spellSearch||'',style:{width:'100%',fontSize:'13px',padding:'5px 8px',background:'var(--card)',border:'1px solid var(--border)',borderRadius:'6px',color:'var(--text)',marginBottom:'8px'}});
+  const spSearchInp=mk('input',{type:'text',id:'spell-search-inp',placeholder:'Cerca incantesimo...',value:C._spellSearch||'',style:{width:'100%',fontSize:'13px',padding:'5px 8px',background:'var(--card)',border:'1px solid var(--border)',borderRadius:'6px',color:'var(--text)',marginBottom:'8px'}});
   const spHint=mk('div',{style:{color:'var(--tk)',fontSize:'10px',marginBottom:'8px',lineHeight:'1.5',padding:'4px 6px',background:'rgba(201,168,76,0.06)',borderRadius:'4px',border:'1px solid rgba(201,168,76,0.15)'}},
-    ['💡 Per vedere un incantesimo in Combat servono ENTRAMBE le cose: ✓ Preparato (1° spunta) e una Categoria selezionata (Attacco/Buff/Cura/altro). I trucchetti non servono "preparati", basta la categoria.']
+    ['Per vedere un incantesimo in Combat servono ENTRAMBE le cose: ✓ Preparato (1° spunta) e una Categoria selezionata (Attacco/Buff/Cura/altro). I trucchetti non servono "preparati", basta la categoria.']
   );
   spSearchInp.addEventListener('input',ev=>{
     C._spellSearch=ev.target.value;
@@ -3092,17 +3092,17 @@ function pgSpells(){
     recPact.addEventListener('click',()=>{if(C.pactMagic.u>0){C.pactMagic.u--;save();refreshPactRow();}});
 
     const pactRow=mk('div',{cls:'row',style:{marginBottom:'5px',borderTop:'1px solid rgba(138,80,192,0.3)',paddingTop:'6px',marginTop:'4px'}});
-    pactRow.appendChild(mk('span',{style:{color:'var(--purl)',fontFamily:'var(--ft)',fontSize:'10px',width:'30px',flexShrink:0}},['🔮 P']));
+    pactRow.appendChild(mk('span',{style:{color:'var(--purl)',fontFamily:'var(--ft)',fontSize:'10px',width:'30px',flexShrink:0}},['P']));
     pactRow.appendChild(pactDotsDiv);
     pactRow.appendChild(pactCntEl);
     pactRow.appendChild(usaPact);
     pactRow.appendChild(recPact);
     pactRow.appendChild(mk('span',{style:{color:'var(--tk)',fontSize:'10px',flexShrink:0}},['Lv '+C.pactMagic.lv]));
 
-    const pactNote=mk('div',{style:{color:'var(--tk)',fontSize:'10px',marginTop:'4px'}},['🔮 Slot Patto Warlock (Lv '+C.pactMagic.lv+') — si ricaricano col Riposo Breve']);
+    const pactNote=mk('div',{style:{color:'var(--tk)',fontSize:'10px',marginTop:'4px'}},['Slot Patto Warlock (Lv '+C.pactMagic.lv+') — si ricaricano col Riposo Breve']);
     const resetPactBtn=mk('button',{cls:'sm',style:{width:'100%',marginTop:'6px',color:'var(--purl)',borderColor:'var(--pur)',background:'rgba(74,32,128,0.1)'}},['↺ Riposo Breve — Recupera slot patto']);
     resetPactBtn.addEventListener('click',()=>{C.pactMagic.u=0;save();refreshPactRow();});
-    p.appendChild(CARD([LBL('🔮 Slot Patto Warlock'),pactRow,pactNote,resetPactBtn],{border:'1px solid rgba(138,80,192,0.4)'}));
+    p.appendChild(CARD([LBL('Slot Patto Warlock'),pactRow,pactNote,resetPactBtn],{border:'1px solid rgba(138,80,192,0.4)'}));
   })();
 
   // Aggiungi con ricerca autocomplete
@@ -3254,7 +3254,7 @@ function pgInventory(){
   const p=mk('div',{cls:'page'});
   if(!C._invSearch)C._invSearch='';
   const invQ=(C._invSearch||'').toLowerCase().trim();
-  const invSearchInp=mk('input',{type:'text',id:'inv-search-inp',placeholder:'🔍 Cerca oggetto...',value:C._invSearch||'',style:{width:'100%',fontSize:'13px',padding:'5px 8px',background:'var(--card)',border:'1px solid var(--border)',borderRadius:'6px',color:'var(--text)',marginBottom:'8px'}});
+  const invSearchInp=mk('input',{type:'text',id:'inv-search-inp',placeholder:'Cerca oggetto...',value:C._invSearch||'',style:{width:'100%',fontSize:'13px',padding:'5px 8px',background:'var(--card)',border:'1px solid var(--border)',borderRadius:'6px',color:'var(--text)',marginBottom:'8px'}});
   invSearchInp.addEventListener('input',ev=>{
     C._invSearch=ev.target.value;
     clearTimeout(window._invSearchTimer);
@@ -3290,7 +3290,7 @@ function pgInventory(){
     LBL('Monete',{marginBottom:'0'}),
     mk('div',{style:{display:'flex',gap:'4px',alignItems:'center'}},[ 
       mk('span',{style:{fontSize:'10px',color:'var(--td)',width:'80px',textAlign:'center'}},['  ']),
-      mk('span',{style:{fontSize:'10px',color:'var(--bluel)',width:'80px',textAlign:'center'}},['🎒 Borsa Conservante']),
+      mk('span',{style:{fontSize:'10px',color:'var(--bluel)',width:'80px',textAlign:'center'}},['Borsa Conservante']),
     ])
   ],{justifyContent:'space-between',alignItems:'center',marginBottom:'8px'}));
 
@@ -3324,7 +3324,7 @@ function pgInventory(){
   (()=>{
     const dbCard=CARD([]);
     dbCard.appendChild(ROW([
-      LBL('🔍 Aggiungi dal Database',{marginBottom:'0'}),
+      LBL('Aggiungi dal Database',{marginBottom:'0'}),
       ROW([
         BTN('2014',()=>{C.itemEdition='2014';save();render();},C.itemEdition==='2014'?'gold sm':'sm ghost'),
         BTN('2024',()=>{C.itemEdition='2024';save();render();},C.itemEdition==='2024'?'gold sm':'sm ghost'),
@@ -3335,7 +3335,7 @@ function pgInventory(){
     const resultsDiv=mk('div',{style:{maxHeight:'260px',overflowY:'auto',marginTop:'6px',display:'flex',flexDirection:'column',gap:'3px'}});
     dbCard.appendChild(resultsDiv);
 
-    const CAT_LABEL={wea:'⚔ Armi',arm:'🛡 Armature',gen:'🎒 Inventario'};
+    const CAT_LABEL={wea:'Armi',arm:'Armature',gen:'Inventario'};
 
     function renderResults(){
       resultsDiv.innerHTML='';
@@ -3351,7 +3351,7 @@ function pgInventory(){
       }
       mgMatches.forEach(it=>{
         const row=mk('div',{style:{display:'flex',alignItems:'center',gap:'8px',padding:'5px 8px',border:'1px solid var(--border)',borderRadius:'6px'}});
-        row.appendChild(mk('span',{style:{flex:'1',fontSize:'12px',color:'var(--purl)',minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},['✨ '+it.name]));
+        row.appendChild(mk('span',{style:{flex:'1',fontSize:'12px',color:'var(--purl)',minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},[it.name]));
         row.appendChild(BTN('+',()=>{
           C.mi.push({name:it.name,desc:it.desc,rarity:it.rarity,type:it.type,requiresAttunement:it.requiresAttunement,attuned:false,bagOfHolding:false});
           C._itemSearch='';srchInp.value='';save();render();
@@ -3543,7 +3543,7 @@ function pgInventory(){
   const weightLabel=totalWeight>carryMax?'Sovraccaricat*!':totalWeight>carryNormal?'Carico pesante':'OK';
   const weightCard=CARD([
     ROW([
-      LBL('⚖ Peso Trasportato',{marginBottom:'0'}),
+      LBL('Peso Trasportato',{marginBottom:'0'}),
       mk('span',{style:{color:weightColor,fontFamily:'var(--ft)',fontSize:'13px'}},[totalWeight.toFixed(1)+' / '+carryMax+' kg ('+weightLabel+')'])
     ],{justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}),
     mk('div',{style:{height:'6px',background:'var(--border)',borderRadius:'3px',overflow:'hidden'}},[
@@ -3563,7 +3563,7 @@ function pgInventory(){
   // Oggetti magici
   const mgCard=mk('div',{cls:'card',style:{border:'1px solid var(--purl)'}});
   mgCard.appendChild(mk('div',{style:{position:'absolute',top:'0',left:'0',right:'0',height:'2px',background:'linear-gradient(90deg,transparent,var(--purl),transparent)',borderRadius:'8px 8px 0 0'}}));
-  mgCard.appendChild(ROW([LBL('✨ Oggetti Magici',{color:'var(--purl)'}),BTN('+ Aggiungi',()=>{C.mi.push({name:'',desc:'',rarity:'',type:'',requiresAttunement:false,attuned:false,bagOfHolding:false});save();render();showMagicModal(C.mi.length-1);},'sm')],{justifyContent:'space-between',alignItems:'center'}));
+  mgCard.appendChild(ROW([LBL('Oggetti Magici',{color:'var(--purl)'}),BTN('+ Aggiungi',()=>{C.mi.push({name:'',desc:'',rarity:'',type:'',requiresAttunement:false,attuned:false,bagOfHolding:false});save();render();showMagicModal(C.mi.length-1);},'sm')],{justifyContent:'space-between',alignItems:'center'}));
   (C.mi||[]).filter(item=>!invQ||( (item.name||'').toLowerCase().includes(invQ)||(item.desc||'').toLowerCase().includes(invQ) )).forEach((item,_,arr)=>{
     const i=(C.mi||[]).indexOf(item);
     const rarC={comune:'var(--td)',non_comune:'var(--greenl)',raro:'var(--bluel)','molto raro':'var(--purl)',leggendario:'var(--gl)'};
@@ -3580,12 +3580,12 @@ function pgInventory(){
     if(item.rarity)row.appendChild(mk('span',{style:{color:rarC[item.rarity]||'var(--td)',fontSize:'11px'}},['●']));
     if(item.attuned)row.appendChild(mk('span',{style:{color:'var(--gold)',fontSize:'10px'}},['✦']));
     if(item.bagOfHolding){
-      const bagBtn=mk('span',{style:{color:'var(--bluel)',fontSize:'11px',cursor:'pointer',border:'1px solid var(--bluel)',borderRadius:'8px',padding:'1px 6px',whiteSpace:'nowrap',fontFamily:'var(--fb)',background:'rgba(74,122,203,0.15)'}},['🎒 Borsa']);
+      const bagBtn=mk('span',{style:{color:'var(--bluel)',fontSize:'11px',cursor:'pointer',border:'1px solid var(--bluel)',borderRadius:'8px',padding:'1px 6px',whiteSpace:'nowrap',fontFamily:'var(--fb)',background:'rgba(74,122,203,0.15)'}},['Borsa']);
       bagBtn.title='Rimuovi dalla Borsa Conservante';
       bagBtn.addEventListener('click',()=>{C.mi[i].bagOfHolding=false;save();render();});
       row.appendChild(bagBtn);
     } else {
-      const bagBtn=mk('span',{style:{color:'var(--tk)',fontSize:'11px',cursor:'pointer',border:'1px solid var(--border)',borderRadius:'8px',padding:'1px 6px',whiteSpace:'nowrap',fontFamily:'var(--fb)'}},['🎒']);
+      const bagBtn=mk('span',{style:{color:'var(--tk)',fontSize:'11px',cursor:'pointer',border:'1px solid var(--border)',borderRadius:'8px',padding:'1px 6px',whiteSpace:'nowrap',fontFamily:'var(--fb)'}},['Zaino']);
       bagBtn.title='Metti nella Borsa Conservante';
       bagBtn.addEventListener('click',()=>{C.mi[i].bagOfHolding=true;save();render();});
       row.appendChild(bagBtn);
@@ -3607,7 +3607,7 @@ function pgInventory(){
     if(items.length===0&&invQ){card.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'12px',padding:'6px 0',fontFamily:'var(--fb)'}},[`Nessun risultato per "${invQ}"`]));}
     items.forEach(({it:item,i})=>{
       const irow=mk('div',{cls:'irow'});
-      const bcTog=mk('span',{style:{fontSize:'11px',cursor:'pointer',flexShrink:0,color:item.borsa?'var(--bluel)':'var(--tk)',border:'1px solid '+(item.borsa?'var(--bluel)':'var(--border)'),borderRadius:'10px',padding:'1px 6px',whiteSpace:'nowrap',fontFamily:'var(--fb)'}},['🎒 Borsa']);
+      const bcTog=mk('span',{style:{fontSize:'11px',cursor:'pointer',flexShrink:0,color:item.borsa?'var(--bluel)':'var(--tk)',border:'1px solid '+(item.borsa?'var(--bluel)':'var(--border)'),borderRadius:'10px',padding:'1px 6px',whiteSpace:'nowrap',fontFamily:'var(--fb)'}},['Borsa']);
       bcTog.addEventListener('click',()=>{C[key][i].borsa=!item.borsa;save();render();});
       const hrow=ROW([
         TI(item.name||'',v=>{C[key][i].name=v;save();},'Nome',{flex:'1',fontSize:'12px'}),        fields.includes('qty')&&NI(item.qty||1,v=>{C[key][i].qty=v;save();},undefined,undefined,{width:'42px'}),
@@ -3634,11 +3634,11 @@ function pgInventory(){
     });
     return card;
   }
-  p.appendChild(genSec('⚔ Armi','wea',['qty','weight'],{name:'',qty:1,weight:'',desc:''}));
-  p.appendChild(genSec('🛡 Armature','arm',['weight'],{name:'',weight:'',desc:''}));
-  p.appendChild(genSec('🧪 Consumabili','con_',['qty'],{name:'',qty:1,desc:''}));
-  p.appendChild(genSec('💎 Oggetti di Valore','val',['qty'],{name:'',qty:1,desc:''}));
-  p.appendChild(genSec('🎒 Inventario','gen',['qty','weight'],{name:'',qty:1,weight:'',desc:''}));
+  p.appendChild(genSec('Armi','wea',['qty','weight'],{name:'',qty:1,weight:'',desc:''}));
+  p.appendChild(genSec('Armature','arm',['weight'],{name:'',weight:'',desc:''}));
+  p.appendChild(genSec('Consumabili','con_',['qty'],{name:'',qty:1,desc:''}));
+  p.appendChild(genSec('Oggetti di Valore','val',['qty'],{name:'',qty:1,desc:''}));
+  p.appendChild(genSec('Inventario','gen',['qty','weight'],{name:'',qty:1,weight:'',desc:''}));
 
   // ── Borsa Conservante — raccoglie tutti gli oggetti flaggati ──
   const bagItems=[];
@@ -3646,12 +3646,12 @@ function pgInventory(){
   ['pp','gp','ep','sp','cp'].forEach(k=>{
     const amt=C.coins?.[k+'BagAmt']||0;
     const label={pp:'MP',gp:'MO',ep:'ME',sp:'MA',cp:'MR'}[k];
-    if(amt>0)bagItems.push({name:amt+' '+label,src:'💰 Monete',color:'var(--gold)'});
+    if(amt>0)bagItems.push({name:amt+' '+label,src:'Monete',color:'var(--gold)'});
   });
   // Da oggetti magici
-  (C.mi||[]).forEach(item=>{if(item.bagOfHolding)bagItems.push({name:item.name||'(senza nome)',src:'✨ Oggetti Magici',color:'var(--purl)'});});
+  (C.mi||[]).forEach(item=>{if(item.bagOfHolding)bagItems.push({name:item.name||'(senza nome)',src:'Oggetti Magici',color:'var(--purl)'});});
   // Da sezioni generali
-  const genSections=[['wea','⚔ Armi'],['arm','🛡 Armature'],['con_','🧪 Consumabili'],['val','💎 Oggetti di Valore'],['gen','🎒 Inventario']];
+  const genSections=[['wea','Armi'],['arm','Armature'],['con_','Consumabili'],['val','Oggetti di Valore'],['gen','Inventario']];
   genSections.forEach(([key,label])=>{
     (C[key]||[]).forEach(item=>{
       if(item.borsa)bagItems.push({name:item.name||'(senza nome)',qty:item.qty,src:label,color:'var(--td)'});
@@ -3660,18 +3660,18 @@ function pgInventory(){
 
   const bagCard=CARD([]);
   const bagHeader=ROW([
-    mk('span',{style:{color:'var(--bluel)',fontFamily:'var(--ft)',fontSize:'13px',letterSpacing:'1px'}},['🎒 Borsa Conservante']),
+    mk('span',{style:{color:'var(--bluel)',fontFamily:'var(--ft)',fontSize:'13px',letterSpacing:'1px'}},['Borsa Conservante']),
     mk('span',{style:{color:'var(--td)',fontSize:'11px'}},[bagItems.length+' oggett'+(bagItems.length===1?'o':'i')])
   ],{justifyContent:'space-between',alignItems:'center',marginBottom:'8px'});
   bagCard.appendChild(bagHeader);
   if(bagItems.length===0){
     bagCard.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'12px',textAlign:'center',padding:'8px',fontFamily:'var(--fb)'}},[
-      'Nessun oggetto nella borsa. Usa il pulsante 🎒 accanto a ogni oggetto per aggiungerlo.'
+      'Nessun oggetto nella borsa. Usa il pulsante accanto a ogni oggetto per aggiungerlo.'
     ]));
   } else {
     bagItems.forEach(item=>{
       const row=mk('div',{style:{display:'flex',alignItems:'center',gap:'8px',padding:'4px 0',borderBottom:'1px solid rgba(90,62,27,0.15)'}});
-      row.appendChild(mk('span',{style:{color:'var(--bluel)',fontSize:'12px'}},['🎒']));
+      row.appendChild(mk('span',{style:{color:'var(--bluel)',fontSize:'12px'}},['Zaino']));
       row.appendChild(mk('span',{style:{flex:'1',color:'var(--text)',fontFamily:'var(--fb)',fontSize:'13px'}},[item.name+(item.qty&&item.qty>1?' ×'+item.qty:'')]));
       row.appendChild(mk('span',{style:{color:'var(--tk)',fontSize:'10px',fontFamily:'monospace',border:'1px solid var(--border)',borderRadius:'3px',padding:'0 4px'}},[item.src]));
       bagCard.appendChild(row);
@@ -3692,9 +3692,9 @@ function pgPersonality(){
     const imgEl=mk('img',{src:C.img,style:{maxWidth:'100%',maxHeight:'200px',borderRadius:'8px',border:'2px solid var(--border)',objectFit:'cover'}});
     imgContainer.appendChild(imgEl);
     imgContainer.appendChild(mk('br'));
-    imgContainer.appendChild(BTN('🗑 Rimuovi',()=>{C.img='';save();render();},'ghost sm',{marginTop:'6px'}));
+    imgContainer.appendChild(BTN('Rimuovi',()=>{C.img='';save();render();},'ghost sm',{marginTop:'6px'}));
   } else {
-    imgContainer.appendChild(mk('div',{style:{width:'100%',height:'120px',border:'2px dashed var(--border)',borderRadius:'8px',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--tk)',fontFamily:'var(--fb)',fontSize:'13px',cursor:'pointer'}},['📷 Carica immagine personaggio']));
+    imgContainer.appendChild(mk('div',{style:{width:'100%',height:'120px',border:'2px dashed var(--border)',borderRadius:'8px',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--tk)',fontFamily:'var(--fb)',fontSize:'13px',cursor:'pointer'}},['Carica immagine personaggio']));
   }
   const fileInp=mk('input',{type:'file',accept:'image/*',style:{display:'none',width:'auto'}});
   fileInp.addEventListener('change',ev=>{
@@ -3761,7 +3761,7 @@ function pgCombo(){
       const actLabel={'A':'Azione','AB':'Az. Bonus','R':'Reazione','—':'—'}[actCost]||actCost;
       const moveRow=ROW([
         mk('span',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'11px',minWidth:'18px'}},[(si+1)+'.']),
-        mk('span',{style:{color:'var(--td)',fontSize:'11px',flex:'1'}},[st.type==='spell'?'🔮 Incantesimo':st.type==='action'?'⚔ Azione':'📝 Altro']),
+        mk('span',{style:{color:'var(--td)',fontSize:'11px',flex:'1'}},[st.type==='spell'?'Incantesimo':st.type==='action'?'Azione':'Altro']),
         mk('span',{style:{background:actColor==='var(--td)'?'transparent':'rgba(0,0,0,0.3)',border:'1px solid '+actColor,borderRadius:'3px',padding:'0 5px',fontSize:'10px',color:actColor,fontFamily:'monospace',flexShrink:0}},[actLabel]),
         si>0&&BTN('↑',()=>{const tmp=combo.steps[si-1];C.combos[ci].steps[si-1]=st;C.combos[ci].steps[si]=tmp;save();render();},'ghost sm'),
         si<combo.steps.length-1&&BTN('↓',()=>{const tmp=combo.steps[si+1];C.combos[ci].steps[si+1]=st;C.combos[ci].steps[si]=tmp;save();render();},'ghost sm'),
@@ -3776,11 +3776,11 @@ function pgCombo(){
         const available=concAlready?allSpells.filter(s=>!s.conc):allSpells;
 
         if(available.length===0){
-          stepEl.appendChild(mk('div',{style:{color:'var(--rl)',fontSize:'12px',marginTop:'6px'}},['⚠ Concentrazione già attiva — nessun altro incantesimo di concentrazione disponibile']));
+          stepEl.appendChild(mk('div',{style:{color:'var(--rl)',fontSize:'12px',marginTop:'6px'}},['Concentrazione già attiva — nessun altro incantesimo di concentrazione disponibile']));
         } else {
           // ── Tipo azione (sempre visibile) ──
           stepEl.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'10px',marginTop:'6px',marginBottom:'2px'}},['Tipo di azione:']));
-          stepEl.appendChild(SEL(st.ca||'A',[['A','⚔ Azione'],['AB','⚡ Azione Bonus'],['R','🔄 Reazione'],['special','✦ Speciale']],v=>{
+          stepEl.appendChild(SEL(st.ca||'A',[['A','Azione'],['AB','Azione Bonus'],['R','Reazione'],['special','✦ Speciale']],v=>{
             C.combos[ci].steps[si].ca=v;save();render();
           },{width:'100%'}));
           // ── Incantesimo ──
@@ -3795,7 +3795,7 @@ function pgCombo(){
           },{width:'100%'});
           stepEl.appendChild(sel);
           if(st.conc){
-            stepEl.appendChild(mk('div',{style:{color:'var(--bluel)',fontSize:'11px',marginTop:'4px'}},['🔵 Questo incantesimo richiede concentrazione']));
+            stepEl.appendChild(mk('div',{style:{color:'var(--bluel)',fontSize:'11px',marginTop:'4px'}},['Questo incantesimo richiede concentrazione']));
           }
         }
       } else {
@@ -3822,9 +3822,9 @@ function pgCombo(){
       const rCount=steps.filter(s=>(s.type==='spell'?(s.ca||'A'):s.actCost||'A')==='R').length;
       if(steps.length>0){
         const warns=[];
-        if(aCount>1)warns.push('⚠ '+aCount+' Azioni (hai solo 1 per turno)');
-        if(abCount>1)warns.push('⚠ '+abCount+' Azioni Bonus (hai solo 1 per turno)');
-        if(rCount>1)warns.push('⚠ '+rCount+' Reazioni (hai solo 1 per round)');
+        if(aCount>1)warns.push(aCount+' Azioni (hai solo 1 per turno)');
+        if(abCount>1)warns.push(abCount+' Azioni Bonus (hai solo 1 per turno)');
+        if(rCount>1)warns.push(rCount+' Reazioni (hai solo 1 per round)');
         const summary=[];
         if(aCount)summary.push(aCount+'× Azione');
         if(abCount)summary.push(abCount+'× Az. Bonus');
@@ -3852,7 +3852,7 @@ function pgCombo(){
 
   // Header pagina
   p.appendChild(ROW([
-    mk('span',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'14px'}},['⚡ Combo']),
+    mk('span',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'14px'}},['Combo']),
     BTN('+ Nuova Combo',()=>{C.combos.push({name:'',steps:[]});save();render();},'gold sm')
   ],{justifyContent:'space-between',alignItems:'center',marginBottom:'4px'}));
 
@@ -3882,7 +3882,7 @@ function pgDiario(){
 
   // Header
   const hdr=ROW([
-    mk('span',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'14px',letterSpacing:'1px'}},['📓 Diario']),
+    mk('span',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'14px',letterSpacing:'1px'}},['Diario']),
     BTN('+ Nuova Nota',()=>{
       C.notes.unshift({title:'',body:'',open:true,tag:'',date:new Date().toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'})});
       save();render();
@@ -3891,7 +3891,7 @@ function pgDiario(){
   p.appendChild(hdr);
 
   // Ricerca
-  const noteSearchInp=mk('input',{type:'text',id:'note-search-inp',placeholder:'🔍 Cerca nelle note...',value:C._noteSearch||'',style:{width:'100%',fontSize:'13px',padding:'5px 8px',background:'var(--card)',border:'1px solid var(--border)',borderRadius:'6px',color:'var(--text)',marginBottom:'6px'}});
+  const noteSearchInp=mk('input',{type:'text',id:'note-search-inp',placeholder:'Cerca nelle note...',value:C._noteSearch||'',style:{width:'100%',fontSize:'13px',padding:'5px 8px',background:'var(--card)',border:'1px solid var(--border)',borderRadius:'6px',color:'var(--text)',marginBottom:'6px'}});
   noteSearchInp.addEventListener('input',ev=>{
     C._noteSearch=ev.target.value;
     clearTimeout(window._noteSearchTimer);
@@ -3918,7 +3918,7 @@ function pgDiario(){
     chip.addEventListener('click',()=>{C._noteTag=isActive?'':tag.name;render();});
     tagFilterRow.appendChild(chip);
   });
-  const manageTagBtn=BTN('⚙',()=>{
+  const manageTagBtn=BTN('Gestisci',()=>{
     const box=CARD([]);
     box.appendChild(ROW([mk('span',{style:{color:'var(--gl)',fontFamily:'var(--ft)',fontSize:'13px'}},['Gestisci Tag']),BTN('✕',closeModal,'ghost sm')],{justifyContent:'space-between',marginBottom:'12px'}));
     const tagListDiv=mk('div');
@@ -4028,7 +4028,7 @@ function pgWorld(){
   const p=mk('div',{cls:'page'});
 
   // NPC
-  const npcCard=CARD([ROW([LBL('👤 PNG Incontrati'),BTN('+ NPC',()=>{C.npcs.push({n:'',race:'',app:'',city:'',info:'',rel:''});save();render();},'sm')],{justifyContent:'space-between',alignItems:'center'})]);
+  const npcCard=CARD([ROW([LBL('PNG Incontrati'),BTN('+ NPC',()=>{C.npcs.push({n:'',race:'',app:'',city:'',info:'',rel:''});save();render();},'sm')],{justifyContent:'space-between',alignItems:'center'})]);
   (C.npcs||[]).forEach((npc,i)=>{
     const irow=mk('div',{cls:'irow',style:{marginTop:'6px'}});
     irow.appendChild(ROW([TI(npc.n||'',v=>{C.npcs[i].n=v;save();},'Nome NPC',{flex:'1',fontFamily:'var(--ft)',fontSize:'12px'}),BTN(npc._exp?'▲':'▼',()=>{C.npcs[i]._exp=!npc._exp;save();render();},'ghost sm'),BTN('✕',()=>{C.npcs.splice(i,1);save();render();},'ghost sm')]));
@@ -4046,7 +4046,7 @@ function pgWorld(){
   p.appendChild(npcCard);
 
   // Luoghi
-  const locCard=CARD([ROW([LBL('🗺 Luoghi'),BTN('+ Luogo',()=>{C.locs.push({n:'',type:'',info:'',not:''});save();render();},'sm')],{justifyContent:'space-between',alignItems:'center'})]);
+  const locCard=CARD([ROW([LBL('Luoghi'),BTN('+ Luogo',()=>{C.locs.push({n:'',type:'',info:'',not:''});save();render();},'sm')],{justifyContent:'space-between',alignItems:'center'})]);
   (C.locs||[]).forEach((loc,i)=>{
     const irow=mk('div',{cls:'irow',style:{marginTop:'6px'}});
     irow.appendChild(ROW([TI(loc.n||'',v=>{C.locs[i].n=v;save();},'Nome luogo',{flex:'1',fontFamily:'var(--ft)',fontSize:'12px'}),BTN(loc._exp?'▲':'▼',()=>{C.locs[i]._exp=!loc._exp;save();render();},'ghost sm'),BTN('✕',()=>{C.locs.splice(i,1);save();render();},'ghost sm')]));
@@ -4124,7 +4124,7 @@ function showWildshapeBestiary(onSelect){
   const limits=getWildshapeLimits();
   const box=CARD([]);
   box.appendChild(ROW([
-    mk('span',{style:{color:'var(--gl)',fontFamily:'var(--ft)',fontSize:'14px'}},['🐺 Scegli dal Bestiario']),
+    mk('span',{style:{color:'var(--gl)',fontFamily:'var(--ft)',fontSize:'14px'}},['Scegli dal Bestiario']),
     BTN('✕',closeModal,'ghost sm')
   ],{justifyContent:'space-between',marginBottom:'6px'}));
   box.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'11px',marginBottom:'10px',lineHeight:'1.5'}},[
@@ -4146,9 +4146,9 @@ function showWildshapeBestiary(onSelect){
     ]));
     row.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'10px',marginTop:'2px'}},[
       beast.size+' · '+beast.type+' · PF '+beast.hp14+' · CA '+(limits.ed==='2024'?beast.ac24:beast.ac14)+
-      (needsSwim?' · 🌊':'')+(needsFly?' · 🪽':'')
+      (needsSwim?' · nuoto':'')+(needsFly?' · volo':'')
     ]));
-    if(!isUnlocked)row.appendChild(mk('div',{style:{color:'var(--rl)',fontSize:'9px',marginTop:'2px'}},['🔒 Non ancora sbloccato']));
+    if(!isUnlocked)row.appendChild(mk('div',{style:{color:'var(--rl)',fontSize:'9px',marginTop:'2px'}},['Non ancora sbloccato']));
     if(isUnlocked)row.addEventListener('click',()=>{onSelect(beast,limits.ed);closeModal();});
     listDiv.appendChild(row);
   });
@@ -4189,7 +4189,7 @@ function pgCompanionGeneric(listKey, pageTitle, pageIcon, showBestiary){
 
   const headerButtons=[BTN('+ Nuovo',()=>{C[listKey].push(makeBlankCompanion());save();render();},'gold sm')];
   if(showBestiary){
-    headerButtons.unshift(BTN('📖 Bestiario',()=>{
+    headerButtons.unshift(BTN('Bestiario',()=>{
       showWildshapeBestiary((beast,edition)=>{
         const newComp=applyBeastToCompanion(beast,edition);
         C[listKey].push(newComp);
@@ -4245,7 +4245,7 @@ function pgCompanionGeneric(listKey, pageTitle, pageIcon, showBestiary){
 
       const wsCard=CARD([
         ROW([
-          mk('span',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'11px',letterSpacing:'1px'}},['🐺 USI FORMA SELVATICA']),
+          mk('span',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'11px',letterSpacing:'1px'}},['USI FORMA SELVATICA']),
           mk('span',{style:{color:wsCol,fontFamily:'var(--ft)',fontSize:'13px'}},[wsMax>=99?'∞':String(wsAvail)+'/'+String(wsMax)]),
         ],{justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}),
         wsDotsDiv,
@@ -4450,7 +4450,7 @@ function pgCompanionGeneric(listKey, pageTitle, pageIcon, showBestiary){
     const skillsSec=mk('div',{style:{marginTop:'8px'}});
     const skillsHdr=mk('div',{style:{display:'flex',alignItems:'center',gap:'6px',cursor:'pointer',padding:'4px 0'}});
     skillsHdr.appendChild(mk('span',{style:{color:'var(--td)',fontSize:'11px'}},[comp.skillsOpen?'▲':'▼']));
-    skillsHdr.appendChild(mk('span',{style:{color:'var(--gl)',fontFamily:'var(--ft)',fontSize:'12px'}},['🎯 Abilità (tira dado)']));
+    skillsHdr.appendChild(mk('span',{style:{color:'var(--gl)',fontFamily:'var(--ft)',fontSize:'12px'}},['Abilità (tira dado)']));
     skillsHdr.addEventListener('click',()=>{C[listKey][ci].skillsOpen=!comp.skillsOpen;save();render();});
     skillsSec.appendChild(skillsHdr);
     if(comp.skillsOpen){
@@ -4518,10 +4518,10 @@ function pgCompanionGeneric(listKey, pageTitle, pageIcon, showBestiary){
 
     // Sezioni testo libero: Tratti Razziali, Azione, Azione Bonus, Reazione
     [
-      ['racialFeatures','🌿 Tratti Razziali'],
-      ['actions','⚔ Azione'],
-      ['bonusActions','⚡ Azione Bonus'],
-      ['reactions','🛡 Reazione'],
+      ['racialFeatures','Tratti Razziali'],
+      ['actions','Azione'],
+      ['bonusActions','Azione Bonus'],
+      ['reactions','Reazione'],
     ].forEach(([fKey,fLabel])=>{
       const fSec=mk('div',{style:{marginTop:'8px'}});
       fSec.appendChild(ROW([LBL(fLabel),BTN('+',()=>{if(!C[listKey][ci][fKey])C[listKey][ci][fKey]=[];C[listKey][ci][fKey].push({name:'',desc:''});save();render();},'sm')],{justifyContent:'space-between',alignItems:'center'}));
@@ -4548,12 +4548,12 @@ function pgCompanionGeneric(listKey, pageTitle, pageIcon, showBestiary){
   return p;
 }
 
-function pgCompanions(){ return pgCompanionGeneric('companions','Companion','🐾',false); }
-function pgWildshape(){ return pgCompanionGeneric('wildshapes','Forma Selvatica','🐺',true); }
+function pgCompanions(){ return pgCompanionGeneric('companions','Companion','',false); }
+function pgWildshape(){ return pgCompanionGeneric('wildshapes','Forma Selvatica','',true); }
 
 function pgHomebrew(){
   const p=mk('div',{cls:'page'});
-  const hdr=ROW([mk('span',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'13px'}},['⚗ Sezioni Personalizzate']),BTN('+ Sezione',()=>{C.cs.push({t:'Nuova Sezione',c:''});save();render();},'gold sm')],{justifyContent:'space-between',alignItems:'center'});
+  const hdr=ROW([mk('span',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'13px'}},['Sezioni Personalizzate']),BTN('+ Sezione',()=>{C.cs.push({t:'Nuova Sezione',c:''});save();render();},'gold sm')],{justifyContent:'space-between',alignItems:'center'});
   p.appendChild(hdr);
   (C.cs||[]).forEach((s,i)=>{
     p.appendChild(CARD([
@@ -4562,7 +4562,7 @@ function pgHomebrew(){
     ]));
   });
 
-  const trkCard=CARD([ROW([LBL('⏱ Tracker Attività'),BTN('+ Attività',()=>{C.ta.push({n:'',cur:0,goal:10});save();render();},'sm')],{justifyContent:'space-between',alignItems:'center'})]);
+  const trkCard=CARD([ROW([LBL('Tracker Attività'),BTN('+ Attività',()=>{C.ta.push({n:'',cur:0,goal:10});save();render();},'sm')],{justifyContent:'space-between',alignItems:'center'})]);
   (C.ta||[]).forEach((a,i)=>{
     const pct=Math.min(100,Math.round(((a.cur||0)/(a.goal||1))*100));
     const trow=mk('div',{style:{marginTop:'8px'}});
@@ -4755,13 +4755,13 @@ function pgFeatures(){
     return sec;
   }
 
-  p.appendChild(makeFeatureSection('⭐ Privilegi di Classe','var(--gold)',C.classFeatures,'classFeatures'));
-  p.appendChild(makeFeatureSection('🌿 Tratti di Razza','var(--greenl)',C.raceFeatures,'raceFeatures'));
+  p.appendChild(makeFeatureSection('Privilegi di Classe','var(--gold)',C.classFeatures,'classFeatures'));
+  p.appendChild(makeFeatureSection('Tratti di Razza','var(--greenl)',C.raceFeatures,'raceFeatures'));
 
   // ── Talenti ──
   const featCard=CARD([]);
   featCard.appendChild(ROW([
-    LBL('🏆 Talenti',{marginBottom:'0',color:'var(--gl)'}),
+    LBL('Talenti',{marginBottom:'0',color:'var(--gl)'}),
     BTN('+ Personalizzato',()=>{C.selectedFeats.push({name:'',desc:'',ed:'Custom',actionType:'Passiva'});save();render();},'sm')
   ],{justifyContent:'space-between',alignItems:'center',marginBottom:'8px'}));
 
@@ -4824,7 +4824,7 @@ function pgFeatures(){
   // Database talenti — collassabile
   const dbOpen=(C._groupOpen||{})['feat_db']===true;
   const dbToggleRow=ROW([
-    mk('div',{style:{color:'var(--td)',fontSize:'11px',fontFamily:'var(--ft)',letterSpacing:'1px',textTransform:'uppercase'}},'📚 Aggiungi dal database'),
+    mk('div',{style:{color:'var(--td)',fontSize:'11px',fontFamily:'var(--ft)',letterSpacing:'1px',textTransform:'uppercase'}},'Aggiungi dal database'),
     BTN(dbOpen?'▲ Chiudi':'▼ Apri',()=>{if(!C._groupOpen)C._groupOpen={};C._groupOpen['feat_db']=!dbOpen;save();render();},'ghost sm',{style:{fontSize:'11px',padding:'2px 8px'}})
   ],{justifyContent:'space-between',alignItems:'center',marginTop:'12px',marginBottom:dbOpen?'6px':'0'});
   featCard.appendChild(dbToggleRow);
@@ -4833,7 +4833,7 @@ function pgFeatures(){
     const fedSel=mk('select',{style:{background:'var(--card)',border:'1px solid var(--border)',color:'var(--text)',borderRadius:'4px',padding:'4px 6px',fontSize:'12px',marginBottom:'8px',width:'100%'}});
     [['','Tutti'],['2014','SRD 2014'],['2024','SRD 2024']].forEach(([v,l])=>{const o=mk('option',{value:v},[l]);fedSel.appendChild(o);});
 
-    const searchInp=mk('input',{type:'text',placeholder:'🔍 Cerca talento...',style:{width:'100%',marginBottom:'6px',fontSize:'13px',padding:'5px 8px',background:'var(--card)',border:'1px solid var(--border)',borderRadius:'6px',color:'var(--text)'}});
+    const searchInp=mk('input',{type:'text',placeholder:'Cerca talento...',style:{width:'100%',marginBottom:'6px',fontSize:'13px',padding:'5px 8px',background:'var(--card)',border:'1px solid var(--border)',borderRadius:'6px',color:'var(--text)'}});
 
     const featListDiv=mk('div',{style:{display:'flex',flexDirection:'column',gap:'4px',maxHeight:'300px',overflowY:'auto'}});
 
@@ -4989,11 +4989,11 @@ function pgSettings(){
   const p=mk('div',{cls:'page'});
   if(!C.hiddenPages)C.hiddenPages=[];
   const optionalPages=['spells','combo','diario','world','personality','homebrew'];
-  const labels={spells:'✨ Incantesimi',combo:'⚡ Combo',diario:'📓 Diario',world:'🗺 Mondo',personality:'🎭 Personalità',homebrew:'⚗ Homebrew'};
+  const labels={spells:'Incantesimi',combo:'Combo',diario:'Diario',world:'Mondo',personality:'Personalità',homebrew:'Homebrew'};
 
   // ── Account ──
   const isLogged=typeof sbUser!=='undefined'&&sbUser;
-  const accountCard=CARD([LBL('👤 Account')]);
+  const accountCard=CARD([LBL('Account')]);
 
   // Funzione per formattare il tempo trascorso
   function timeAgo(ts){
@@ -5011,8 +5011,8 @@ function pgSettings(){
   const lastLocal=localStorage.getItem('dnd5_last_local_save');
   const lastCloud=localStorage.getItem('dnd5_last_cloud_save');
   const backupInfo=mk('div',{style:{fontSize:'11px',color:'var(--tk)',marginBottom:'8px',lineHeight:'1.6'}});
-  backupInfo.appendChild(mk('div',null,['💾 Backup locale: '+timeAgo(lastLocal)]));
-  if(isLogged)backupInfo.appendChild(mk('div',null,['☁ Ultimo salvataggio cloud: '+timeAgo(lastCloud)]));
+  backupInfo.appendChild(mk('div',null,['Backup locale: '+timeAgo(lastLocal)]));
+  if(isLogged)backupInfo.appendChild(mk('div',null,['Ultimo salvataggio cloud: '+timeAgo(lastCloud)]));
   accountCard.appendChild(backupInfo);
 
   if(isLogged){
@@ -5021,18 +5021,18 @@ function pgSettings(){
       mk('span',{id:'settings-sync-status',style:{fontSize:'11px',color:'var(--greenl)'}},['✓ Salvato'])
     ],{justifyContent:'space-between',alignItems:'center',marginBottom:'8px'}));
     accountCard.appendChild(ROW([
-      BTN('💾 Salva Ora',()=>{if(typeof sbForceSave==='function')sbForceSave();},'gold sm',{style:{flex:'1'}}),
-      BTN('⚔ Le Mie Schede',()=>{if(typeof sbSwitchScheda==='function')sbSwitchScheda();},'sm',{style:{flex:'1'}}),
+      BTN('Salva Ora',()=>{if(typeof sbForceSave==='function')sbForceSave();},'gold sm',{style:{flex:'1'}}),
+      BTN('Le Mie Schede',()=>{if(typeof sbSwitchScheda==='function')sbSwitchScheda();},'sm',{style:{flex:'1'}}),
     ],{gap:'6px',marginBottom:'6px'}));
-    accountCard.appendChild(BTN('🚪 Esci dall\'Account',()=>{if(typeof sbSignOut==='function')sbSignOut();},'ghost sm',{style:{width:'100%',color:'var(--rl)',borderColor:'var(--red)'}}));
+    accountCard.appendChild(BTN('Esci dall\'Account',()=>{if(typeof sbSignOut==='function')sbSignOut();},'ghost sm',{style:{width:'100%',color:'var(--rl)',borderColor:'var(--red)'}}));
   } else {
     accountCard.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'12px',marginBottom:'8px'}},['Non sei collegato a un account cloud.']));
-    accountCard.appendChild(BTN('☁ Accedi con Google',()=>{if(typeof sbSignIn==='function')sbSignIn();},'gold sm',{style:{width:'100%'}}));
+    accountCard.appendChild(BTN('Accedi con Google',()=>{if(typeof sbSignIn==='function')sbSignIn();},'gold sm',{style:{width:'100%'}}));
   }
   p.appendChild(accountCard);
 
   // ── dm-toolkit (sync combattimento col Master) ──
-  const dmCard=CARD([LBL('🔗 dm-toolkit')]);
+  const dmCard=CARD([LBL('Collega al master (Pocket GM Screen)')]);
   dmCard.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'11px',marginBottom:'8px',lineHeight:'1.5'}},
     ['Inserisci il codice campagna del tuo Master: da questo momento il Master vede in tempo reale i tuoi PF, le condizioni attive e la concentrazione — durante i combattimenti e anche fuori, per prepararsi. Il collegamento usa il nome del personaggio qui sopra. Lascia vuoto per non condividere nulla.']));
   const dmCodeInput=TI(C.dmCampaignCode||'',()=>{},'es. LB8GSH',{flex:'1',fontFamily:'var(--ft)',textAlign:'center',letterSpacing:'2px',textTransform:'uppercase'});
@@ -5056,23 +5056,31 @@ function pgSettings(){
   const isLight=document.body.classList.contains('light');
   const appearanceCard=CARD([
     ROW([
-      LBL('🎨 Aspetto',{marginBottom:'0'}),
+      LBL('Aspetto',{marginBottom:'0'}),
       ROW([
-        BTN('🌙 Scuro',()=>{localStorage.setItem('dnd-theme','dark');applyTheme();render();},isLight?'ghost sm':'gold sm'),
-        BTN('☀ Chiaro',()=>{localStorage.setItem('dnd-theme','light');applyTheme();render();},isLight?'gold sm':'ghost sm'),
+        BTN('Notte',()=>{localStorage.setItem('dnd-theme','dark');applyTheme();render();},isLight?'ghost sm':'gold sm'),
+        BTN('Giorno',()=>{localStorage.setItem('dnd-theme','light');applyTheme();render();},isLight?'gold sm':'ghost sm'),
       ],{gap:'6px'})
     ],{justifyContent:'space-between',alignItems:'center'})
   ]);
+  // Tavolozze della famiglia Pocket: vino è il colore di Pocket Hero
+  const colAtt=localStorage.getItem('ph-colore')||'vino';
+  appearanceCard.appendChild(LBL('Tavolozza',{marginTop:'14px'}));
+  appearanceCard.appendChild(ROW(['vino','brace','cuoio','ottone','muschio','bosco','inchiostro','grafite','nero'].map(nome=>{
+    const b=BTN(nome.charAt(0).toUpperCase()+nome.slice(1),()=>{localStorage.setItem('ph-colore',nome);applyTheme();render();},nome===colAtt?'gold sm':'sm');
+    b.setAttribute('aria-pressed',nome===colAtt?'true':'false');
+    return b;
+  }),{gap:'6px',flexWrap:'wrap'}));
   p.appendChild(appearanceCard);
 
   // ── Dati (Export/Import) ──
   const dataCard=CARD([
-    LBL('📁 Dati'),
+    LBL('Dati'),
     ROW([
-      BTN('⬇ Esporta Scheda (.json)',()=>{if(typeof doExport==='function')doExport();},'sm',{style:{flex:'1'}}),
+      BTN('Esporta Scheda (.json)',()=>{if(typeof doExport==='function')doExport();},'sm',{style:{flex:'1'}}),
     ],{marginTop:'6px',marginBottom:'6px'}),
     ROW([
-      BTN('⬆ Importa Scheda (.json)',()=>{document.getElementById('ifile').click();},'sm',{style:{flex:'1'}}),
+      BTN('Importa Scheda (.json)',()=>{document.getElementById('ifile').click();},'sm',{style:{flex:'1'}}),
     ],{marginBottom:'6px'}),
     ROW([
       BTN('↺ Annulla Ultima Modifica',()=>{
@@ -5087,8 +5095,8 @@ function pgSettings(){
   // ── Navigazione ──
   if(isLogged){
     const navCard=CARD([
-      LBL('🏠 Naviga'),
-      BTN('🏠 Torna alla Lista Personaggi',()=>{if(typeof sbSwitchScheda==='function')sbSwitchScheda();},'sm',{style:{width:'100%',marginTop:'6px'}})
+      LBL('Naviga'),
+      BTN('Torna alla Lista Personaggi',()=>{if(typeof sbSwitchScheda==='function')sbSwitchScheda();},'sm',{style:{width:'100%',marginTop:'6px'}})
     ]);
     p.appendChild(navCard);
   }
@@ -5122,8 +5130,8 @@ function pgSettings(){
   // ── Edizione Regole (globale) ──
   if(!C.baseEdition)C.baseEdition='2014';
   const editionCard=CARD([
-    LBL('📖 Edizione Regole'),
-    mk('div',{style:{color:'var(--tk)',fontSize:'11px',marginBottom:'8px',lineHeight:'1.5'}},['Usata per Bestiario Forma Selvatica e altri contenuti. La ricerca incantesimi nella pagina ✨ ha un selettore separato e può usare un\'edizione diversa.']),
+    LBL('Edizione Regole'),
+    mk('div',{style:{color:'var(--tk)',fontSize:'11px',marginBottom:'8px',lineHeight:'1.5'}},['Usata per Bestiario Forma Selvatica e altri contenuti. La ricerca incantesimi nella pagina ha un selettore separato e può usare un\'edizione diversa.']),
     ROW([
       LBL('Edizione',{marginBottom:'0'}),
       ROW([
@@ -5136,7 +5144,7 @@ function pgSettings(){
 
   // ── Companion / Forma Selvatica ──
   const compCard=CARD([
-    LBL('🐾 Companion & Forma Selvatica'),
+    LBL('Companion & Forma Selvatica'),
     mk('div',{style:{color:'var(--tk)',fontSize:'11px',marginBottom:'8px',lineHeight:'1.5'}},['Attiva queste pagine se il tuo personaggio ha un companion (es. Steel Defender, familiare) o può trasformarsi (es. Forma Selvatica del Druido).']),
     ROW([LBL('Companion',{marginBottom:'0'}),CHK(!!C.showCompanions,v=>{C.showCompanions=v;save();render();},'Mostra pagina')],{justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}),
     ROW([LBL('Forma Selvatica',{marginBottom:'0'}),CHK(!!C.showWildshape,v=>{C.showWildshape=v;save();render();},'Mostra pagina')],{justifyContent:'space-between',alignItems:'center'}),
@@ -5159,7 +5167,7 @@ function updateHdr(){
       hdrEl.insertAdjacentElement('afterend',condBanner);
     }
     condBanner.innerHTML='';
-    condBanner.appendChild(mk('span',{style:{color:'var(--rl)',fontFamily:'var(--ft)',fontSize:'10px',letterSpacing:'1px',flexShrink:0}},['⚠']));
+    condBanner.appendChild(mk('span',{style:{color:'var(--rl)',fontFamily:'var(--ft)',fontSize:'10px',letterSpacing:'1px',flexShrink:0}},['!']));
     (C.conditions||[]).forEach(name=>{
       const chip=mk('span',{style:{color:'var(--rl)',background:'rgba(139,32,32,0.3)',border:'1px solid rgba(201,64,64,0.5)',borderRadius:'8px',padding:'0 6px',cursor:'pointer',userSelect:'none'}});
       chip.textContent=name;
@@ -5204,6 +5212,23 @@ function updateHdr(){
     actBar.style.display='none';
   }
 }
+// Icone delle pagine, a tratto (24x24), nello stile della famiglia Pocket
+const ICONE_PAGINE={
+  main:'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/><path d="M10 11h6M10 15h6M10 19h3"/>',
+  skills:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/>',
+  combat:'<path d="M5 19 17 7V4h3v3L8 19"/><path d="M4 16l4 4M19 19 7 7V4H4v3l12 12"/><path d="M20 16l-4 4"/>',
+  companions:'<circle cx="7" cy="9" r="1.8"/><circle cx="12" cy="6.5" r="1.8"/><circle cx="17" cy="9" r="1.8"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 1.7-1.6 2.5-4 2.5S8 18.7 8 17z"/>',
+  wildshape:'<path d="M5 20c1-5 3-8 7-9 3-.7 5-3 6-7 1.5 3 1.5 6 0 8 1.5 1 2 3 1 5"/><path d="M5 20h14"/><path d="M9 14c1 1 2 1.5 3 1.5"/>',
+  spells:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
+  features:'<path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.3 3 1.2-6L3.4 9.3l6-.7z"/>',
+  combo:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+  inventory:'<path d="M6 8h12l1 12H5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9 12h6"/>',
+  personality:'<path d="M4 5h9v6c0 3-2 5-4.5 5S4 14 4 11z"/><path d="M13 8h7v6c0 3-2 5-4.5 5-1.4 0-2.6-.6-3.4-1.6"/><path d="M7 9h.01M10 9h.01M16 12h.01M18 12h.01"/>',
+  diario:'<path d="M6 3h11a1 1 0 0 1 1 1v17H7a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><path d="M9 7h6"/>',
+  world:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  homebrew:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 14h9"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+};
 function renderNav(){
   const nav=document.getElementById('nav-inner');
   nav.innerHTML='';
@@ -5215,7 +5240,10 @@ function renderNav(){
     return !hiddenPages.includes(pg.id);
   }).forEach(pg=>{
     const b=mk('button',{cls:'nb'+(PG===pg.id?' on':'')});
-    b.appendChild(mk('span',{cls:'ic'},[pg.ic]));
+    const ic=mk('span',{cls:'ic'});ic.setAttribute('aria-hidden','true');
+    ic.innerHTML='<svg viewBox="0 0 24 24">'+(ICONE_PAGINE[pg.id]||'<circle cx="12" cy="12" r="8"/>')+'</svg>';
+    b.appendChild(ic);
+    if(PG===pg.id)b.setAttribute('aria-current','page');
     b.appendChild(mk('span',{cls:'tx'},[pg.tx]));
     b.addEventListener('click',()=>{PG=pg.id;C._lastPage=pg.id;save();render();});
     nav.appendChild(b);
@@ -5269,9 +5297,9 @@ function render(){
     if(ct2){
       ct2.innerHTML='';
       const errDiv=mk('div',{style:{minHeight:'60vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'16px',padding:'32px',textAlign:'center'}});
-      errDiv.appendChild(mk('div',{style:{color:'var(--rl)',fontFamily:'var(--ft)',fontSize:'14px'}},['⚠ Errore nel rendering della pagina']));
+      errDiv.appendChild(mk('div',{style:{color:'var(--rl)',fontFamily:'var(--ft)',fontSize:'14px'}},['Errore nel rendering della pagina']));
       errDiv.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'12px',maxWidth:'280px',lineHeight:'1.6'}},['Si è verificato un errore imprevisto. Torna alla pagina principale.']));
-      const recBtn=BTN('🏠 Torna al Principale',()=>{PG='main';_isRendering=false;render();},'gold');
+      const recBtn=BTN('Torna al Principale',()=>{PG='main';_isRendering=false;render();},'gold');
       errDiv.appendChild(recBtn);
       ct2.appendChild(errDiv);
     }
@@ -5364,13 +5392,16 @@ const CONDITIONS={
 
 // ── THEME ──
 function applyTheme(){
-  const light=localStorage.getItem('dnd-theme')==='light';
+  let t=localStorage.getItem('dnd-theme');
+  if(!t)t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  const light=t==='light';
   document.body.classList.toggle('light',light);
-  const btn=document.getElementById('theme-btn');
-  if(btn)btn.textContent=light?'🌙':'☀';
+  document.documentElement.dataset.theme=light?'light':'dark';
+  const c=localStorage.getItem('ph-colore');
+  if(c&&c!=='vino')document.documentElement.dataset.colore=c;else delete document.documentElement.dataset.colore;
 }
 function toggleTheme(){
-  const light=localStorage.getItem('dnd-theme')==='light';
+  const light=document.documentElement.dataset.theme==='light';
   localStorage.setItem('dnd-theme',light?'dark':'light');
   applyTheme();
 }
@@ -5388,7 +5419,7 @@ window.addEventListener('error', function(ev) {
   const msg = (ev.error && ev.error.stack) ? ev.error.stack : (ev.message || 'Errore sconosciuto');
   const entry = document.createElement('div');
   entry.style.cssText = 'margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #5a2020;';
-  entry.textContent = '⚠ ' + msg;
+  entry.textContent = msg;
   errBox.appendChild(entry);
   const closeBtn = document.createElement('button');
   closeBtn.textContent = 'Chiudi errori ✕';
@@ -5408,7 +5439,7 @@ window.addEventListener('unhandledrejection', function(ev) {
   const msg = (ev.reason && ev.reason.stack) ? ev.reason.stack : String(ev.reason || 'Promise rejection sconosciuta');
   const entry = document.createElement('div');
   entry.style.cssText = 'margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #5a2020;';
-  entry.textContent = '⚠ PROMISE: ' + msg;
+  entry.textContent = 'PROMISE: ' + msg;
   errBox.appendChild(entry);
   const closeBtn = document.createElement('button');
   closeBtn.textContent = 'Chiudi errori ✕';
