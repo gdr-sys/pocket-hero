@@ -3,7 +3,7 @@
 const PAGES=[
   {id:'main',ic:'📜',tx:'Scheda'},{id:'skills',ic:'🎯',tx:'Abilità'},
   {id:'combat',ic:'⚔',tx:'Combattimento'},
-  {id:'companions',ic:'🐾',tx:'Companion'},{id:'wildshape',ic:'🐺',tx:'Forma Selv.'},
+  {id:'companions',ic:'🐾',tx:'Companion'},{id:'wildshape',ic:'🐺',tx:'Forma selvatica'},
   {id:'spells',ic:'✨',tx:'Incantesimi'},
   {id:'features',ic:'⭐',tx:'Privilegi'},
   {id:'inventory',ic:'🎒',tx:'Inventario'},{id:'personality',ic:'🎭',tx:'Personalità'},
@@ -4604,7 +4604,7 @@ function pgWildshape(){ return pgCompanionGeneric('wildshapes','Forma Selvatica'
 
 function pgHomebrew(){
   const p=mk('div',{cls:'page'});
-  const hdr=ROW([mk('span',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'13px'}},['Sezioni Personalizzate']),BTN('+ Sezione',()=>{C.cs.push({t:'Nuova Sezione',c:''});save();render();},'gold sm')],{justifyContent:'space-between',alignItems:'center'});
+  const hdr=ROW([mk('span',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'13px'}},['Sezioni personalizzate']),BTN('+ Sezione',()=>{C.cs.push({t:'Nuova Sezione',c:''});save();render();},'gold sm')],{justifyContent:'space-between',alignItems:'center'});
   p.appendChild(hdr);
   (C.cs||[]).forEach((s,i)=>{
     p.appendChild(CARD([
@@ -4613,7 +4613,7 @@ function pgHomebrew(){
     ]));
   });
 
-  const trkCard=CARD([ROW([LBL('Tracker Attività'),BTN('+ Attività',()=>{C.ta.push({n:'',cur:0,goal:10});save();render();},'sm')],{justifyContent:'space-between',alignItems:'center'})]);
+  const trkCard=CARD([ROW([LBL('Contatori'),BTN('+ Attività',()=>{C.ta.push({n:'',cur:0,goal:10});save();render();},'sm')],{justifyContent:'space-between',alignItems:'center'})]);
   (C.ta||[]).forEach((a,i)=>{
     const pct=Math.min(100,Math.round(((a.cur||0)/(a.goal||1))*100));
     const trow=mk('div',{style:{marginTop:'8px'}});

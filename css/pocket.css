@@ -577,3 +577,13 @@ html body .ab-bonus input { width: 60px; min-height: 34px; text-align: center; }
 .ab-pill.on { border: 0; background: color-mix(in oklch, var(--ac) 22%, transparent); color: var(--ac-testo); }
 .ab-pill.mae { background: var(--ac); color: var(--sul-ac); }
 .ab-aiuto { margin: 2px 0 0; font-size: .88rem; color: var(--testo-quieto); }
+
+/* Sulle due colonne, tutto ciò che non è una tessera (titoli di sezione, messaggi "vuoto") va su tutta la larghezza */
+@media (min-width: 1100px) {
+  .page:not(.mw) > :not(.card) { column-span: all; }
+}
+/* Righe di intestazione e messaggi vuoti fuori dalle tessere: come in GM Screen */
+#content .page > div:not(.card):not([class]) { margin-bottom: 12px; }
+/* Titolo di sezione fuori dalle tessere (Companion, Forma selvatica, Sezioni personalizzate) come titolo vero */
+html body #content .page > div:not(.card) > span[style*="var(--ft)"]:first-child,
+html body #content .page > div:not(.card) > .lbl:first-child { font-family: var(--font-titoli) !important; font-size: 1.45rem !important; color: var(--testo) !important; letter-spacing: 0 !important; text-transform: none !important; }
