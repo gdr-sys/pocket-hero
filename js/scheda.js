@@ -1431,6 +1431,160 @@ function showMagicModal(idx){
 
 // ══ PAGES ══
 
+// PF con barra, Danno e Cura: la stessa tessera in Scheda e in Combattimento
+function makePfPanel(){
+  const pb=C.prof||2;
+    const hpCol=C.hp<=0?'var(--rl)':C.hp<(C.maxHp||0)*.5?'#e8a030':'var(--greenl)';
+
+    // PF Max — modificabile
+    const maxInp=mk('input',{type:'text',value:String(C.maxHp||0),style:{fontSize:'18px',color:'var(--text)',textAlign:'center',width:'100%',background:'transparent',border:'none',borderBottom:'1px solid var(--border)',borderRadius:'0'}});
+    maxInp.addEventListener('change',ev=>{C.maxHp=Math.max(0,Number(ev.target.value)||0);if(C.hp>C.maxHp)C.hp=C.maxHp;save();render();});
+
+    // PF Temp — modificabile
+    const thpInp=mk('input',{type:'text',value:String(C.thp||0),style:{fontSize:'18px',color:'var(--bluel)',textAlign:'center',width:'100%',background:'transparent',border:'none',borderBottom:'1px solid var(--border)',borderRadius:'0'}});
+    thpInp.addEventListener('change',ev=>{C.thp=Math.max(0,Number(ev.target.value)||0);save();});
+
+    // PF Attuali — solo display, non modificabile
+    const hpEl=mk('div',{style:{fontSize:'28px',color:hpCol,fontFamily:'var(--ft)',textAlign:'center',lineHeight:'1.2',userSelect:'none'}},[String(C.hp||0)]);
+
+    // Come le schede del gruppo in Pocket GM Screen: PF grandi, barra, temporanei a parte
+    const pct=Math.max(0,Math.min(100,Math.round(((C.hp||0)/(C.maxHp||1))*100)));
+    maxInp.className='pf-campo';thpInp.className='pf-campo';maxInp.removeAttribute('style');thpInp.removeAttribute('style');
+    maxInp.setAttribute('aria-label','PF massimi');thpInp.setAttribute('aria-label','PF temporanei');
+    const pfRow=mk('div',{cls:'pf'},[
+      mk('div',{cls:'pf-testa'},[
+        mk('span',{cls:'pf-tit'},['Punti ferita']),
+        mk('span',{cls:'pf-num',style:{color:hpCol}},[String(C.hp||0),mk('small',{},[' / '+(C.maxHp||0)])]),
+        (C.thp||0)>0?mk('span',{cls:'pf-temp'},['+'+C.thp+' temporanei']):null,
+      ]),
+      mk('div',{cls:'pf-barra',role:'img','aria-label':'Punti ferita al '+pct+'%'},[mk('span',{style:{width:pct+'%',background:hpCol}})]),
+      mk('div',{cls:'pf-campi'},[
+        mk('label',{},[mk('span',{},['Massimi']),maxInp]),
+        mk('label',{},[mk('span',{},['Temporanei']),thpInp]),
+      ]),
+    ]);
+
+    // Input numero — SOLO numeri interi, niente dadi
+    const dInp=mk('input',{type:'number',placeholder:'Quanti PF?',min:'0',cls:'pf-quanti','aria-label':'Punti ferita da togliere o aggiungere',inputmode:'numeric'});
+
+    function applyDamage(){
+      const v=parseInt(dInp.value)||0;
+      if(v<=0)return;
+      let rem=v;
+      const thpOld=C.thp||0;
+      if(thpOld>0){const used=Math.min(thpOld,rem);C.thp=thpOld-used;rem-=used;}
+      C.hp=Math.max(-999,Math.min(C.maxHp||0,(C.hp||0)-rem));
+      // ── Se scende a 0 PF, rompi concentrazione automaticamente ──
+      if(C.hp<=0 && C.concentration){
+        C.concentration=null;
+        // Il render successivo aggiornerà il banner
+      }
+      dInp.value='';save();render();
+      // ── Promemoria concentrazione (solo se ancora vivi e in concentrazione) ──
+      if(C.concentration && C.concentration.name){
+        const dmgTaken=v;
+        const conSave=Math.max(10,Math.floor(dmgTaken/2));
+        const pb=C.prof||2;
+        const conMod=Math.floor(((C.con||10)-10)/2);
+        const rpop=document.getElementById('rpop');
+        if(rpop){
+          rpop.innerHTML='';
+          rpop.appendChild(mk('div',{style:{color:'var(--bluel)',fontFamily:'var(--ft)',fontSize:'10px',letterSpacing:'1px',marginBottom:'4px'}},['CONCENTRAZIONE']));
+          rpop.appendChild(mk('div',{style:{color:'var(--gl)',fontFamily:'var(--ft)',fontSize:'13px',marginBottom:'4px',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},[C.concentration.name]));
+          rpop.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'11px',marginBottom:'6px'}},['Danno subito: '+dmgTaken+' → TS Costituzione CD '+conSave]));
+          const modStr=(conMod>=0?'+':'')+conMod+'(COS)+('+pb+' se comp.)';
+          rpop.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'10px',marginBottom:'8px'}},[modStr]));
+          // Funzione che mostra il risultato finale e gestisce successo/fallimento
+          function showConcResult(r1, usedInspiration){
+            const tot=r1+conMod;
+            const success=tot>=conSave;
+            const ed2=C.baseEdition||'2014';
+            const hasIns2=(C.ins||0)>0;
+            rpop.innerHTML='';
+            rpop.appendChild(mk('div',{style:{color:'var(--bluel)',fontFamily:'var(--ft)',fontSize:'10px',letterSpacing:'1px',marginBottom:'4px'}},['TS CONCENTRAZIONE'+(usedInspiration?' ❆':'')]));
+            rpop.appendChild(mk('div',{style:{color:success?'var(--greenl)':'var(--rl)',fontFamily:'var(--ft)',fontSize:'28px',lineHeight:'1',textAlign:'center'}},[String(tot)]));
+            rpop.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'10px',textAlign:'center',marginTop:'2px'}},['d20('+r1+')'+(conMod>=0?'+':'')+conMod+' vs CD '+conSave+(usedInspiration?' (Ispirazione)':'')]));
+            if(!success){
+              C.concentration=null;save();
+              setTimeout(()=>{if(typeof render==='function')render();},300);
+            }
+            rpop.appendChild(mk('div',{style:{color:success?'var(--greenl)':'var(--rl)',fontFamily:'var(--ft)',fontSize:'13px',textAlign:'center',marginTop:'6px'}},[success?'✓ Concentrazione mantenuta':'✗ Concentrazione persa']));
+            if(!success){
+              rpop.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'10px',textAlign:'center',marginTop:'4px'}},['L’incantesimo è stato interrotto automaticamente.']));
+              // 2024: offri Ispirazione Eroica (ritira) solo se non ancora usata
+              if(!usedInspiration && hasIns2 && ed2==='2024'){
+                const rerollBtn=BTN('✧ Usa Ispirazione Eroica — Ritira',()=>{
+                  C.ins=Math.max(0,(C.ins||0)-1);save();
+                  const r2=Math.floor(Math.random()*20)+1;
+                  showConcResult(r2,true);
+                },'gold sm',{style:{width:'100%',marginTop:'8px'}});
+                rpop.appendChild(rerollBtn);
+              }
+            }
+            addRpopCloseBtn(rpop);
+            rpop.style.display='block';
+            clearTimeout(window._rpt);window._rpt=setTimeout(()=>{rpop.style.display='none';},10000);
+          }
+
+          const rollBtn=BTN('Tira TS (1d20'+(conMod>=0?'+':'')+conMod+')',()=>{
+            const ed=C.baseEdition||'2014';
+            const hasIns=(C.ins||0)>0;
+            if(hasIns && ed==='2014'){
+              // 2014: ispirazione = vantaggio immediato, tira 2d20 prendi il migliore
+              const r1=Math.floor(Math.random()*20)+1;
+              const r2=Math.floor(Math.random()*20)+1;
+              const best=Math.max(r1,r2);
+              C.ins=Math.max(0,(C.ins||0)-1);save();
+              rpop.innerHTML='';
+              rpop.appendChild(mk('div',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'10px',letterSpacing:'1px',marginBottom:'4px'}},['TS CONCENTRAZIONE VANTAGGIO (Ispirazione 2014)']));
+              rpop.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'11px',marginBottom:'6px',textAlign:'center'}},['['+r1+', '+r2+'] → migliore: '+best]));
+              showConcResult(best,true);
+            } else {
+              // Tiro singolo; la 2024 offrirà la Heroic Inspiration dopo se fallisce
+              const r1=Math.floor(Math.random()*20)+1;
+              showConcResult(r1,false);
+            }
+          },'gold',{style:{width:'100%'}});
+          rpop.appendChild(rollBtn);
+          addRpopCloseBtn(rpop);
+          rpop.style.display='block';
+          clearTimeout(window._rpt);window._rpt=setTimeout(()=>rpop.style.display='none',10000);
+        }
+      }
+    }
+    function applyHeal(){
+      const v=parseInt(dInp.value)||0;
+      if(v<=0)return;
+      C.hp=Math.min(C.maxHp||0,(C.hp||0)+v);
+      dInp.value='';save();render();
+    }
+
+    const bD=mk('button',{cls:'pf-danno'},['Danno']);bD.addEventListener('click',applyDamage);
+    const bC=mk('button',{cls:'pf-cura'},['Cura']);bC.addEventListener('click',applyHeal);
+    const dcRow=mk('div',{cls:'pf-dc'},[dInp,bD,bC]);
+    dInp.addEventListener('keydown',ev=>{if(ev.key==='Enter')applyHeal();});
+
+    // Long Rest rapido
+    const lrBtn=BTN('Riposo lungo',()=>{
+      C.hp=C.maxHp||0;C.thp=0;C.ds=0;C.df=0;
+      if(C.classes&&C.classes.length>0){
+        C.classes.forEach((_,ci)=>{const toR=Math.max(1,Math.floor((Number(C.classes[ci].lv)||1)/2));C.classes[ci].hdUsed=Math.max(0,(Number(C.classes[ci].hdUsed)||0)-toR);});
+      } else {
+        const hdMax=C.lv||1;
+        C.hdUsed=Math.max(0,(C.hdUsed||0)-Math.max(1,Math.floor(hdMax/2)));
+      }
+      for(let l=1;l<=9;l++){if(C.ss[l])C.ss[l].u=0;}
+      C.exhaustion=Math.max(0,(C.exhaustion||0)-1);
+      rechargeResources('long');
+      if(C.pactMagic)C.pactMagic.u=0;
+      if(C.wsUses){C.wsUses.cur=C.wsUses.max||2;}
+      C.turnActions={a:false,ab:false,r:false,m:false};
+      save();render();
+    },'ghost pf-riposo');
+
+    return CARD([pfRow,dcRow,lrBtn]);
+  }
+
 function pgMain(){
   const pb=C.prof||2;
   const S={str:sm(C.str),dex:sm(C.dex),con:sm(C.con),int:sm(C.int),wis:sm(C.wis),cha:sm(C.cha)};
@@ -1648,28 +1802,7 @@ function pgMain(){
   p.appendChild(CARD([LBL('Caratteristiche'),statsGrid]));
 
   // PF con cap
-  function makePfCard(){
-    const hpCol=C.hp<=0?'var(--rl)':C.hp<(C.maxHp*.5)?'#e8a030':'var(--greenl)';
-    const hpGrid=GRID([
-      CARD([LBL('PF Max'),(()=>{
-        const i=mk('input',{type:'text',value:String(Math.max(0,C.maxHp||0)),style:{width:'100%',fontSize:'18px',textAlign:'center',color:'var(--text)'}});
-        i.addEventListener('change',ev=>{C.maxHp=Math.max(0,Number(ev.target.value)||0);if(C.hp>C.maxHp)C.hp=C.maxHp;save();render();});
-        return i;
-      })()],{textAlign:'center',padding:'8px'}),
-      CARD([LBL('PF Attuali'),(()=>{
-        const i=mk('input',{type:'text',value:String(C.hp||0),style:{width:'100%',fontSize:'18px',textAlign:'center',color:hpCol}});
-        i.addEventListener('change',ev=>{C.hp=Math.min(C.maxHp||0,Math.max(-999,Number(ev.target.value)||0));i.style.color=C.hp<=0?'var(--rl)':C.hp<(C.maxHp*.5)?'#e8a030':'var(--greenl)';save();});
-        return i;
-      })()],{textAlign:'center',padding:'8px'}),
-      CARD([LBL('PF Temp.'),(()=>{
-        const i=mk('input',{type:'text',value:String(C.thp||0),style:{width:'100%',fontSize:'18px',textAlign:'center',color:'var(--bluel)'}});
-        i.addEventListener('change',ev=>{C.thp=Math.max(0,Number(ev.target.value)||0);save();});
-        return i;
-      })()],{textAlign:'center',padding:'8px'}),
-    ],'1fr 1fr 1fr',6);
-    return hpGrid;
-  }
-  p.appendChild(makePfCard());
+  p.appendChild(makePfPanel());
 
   // ── Equipaggiamento (armatura + scudo → aggiorna CA base) ──
   if(!C.equip)C.equip={armor:'',shield:false};
@@ -1796,7 +1929,7 @@ function pgMain(){
   p.appendChild(CARD([insRow]));
 
   // Tiri morte
-  const dmCard=CARD([LBL('Tiri Salvezza Morte'),
+  const dmCard=CARD([LBL('Tiri salvezza contro la morte'),
     ROW([
       DIV([LBL('Successi',{color:'var(--greenl)'}),DIV([0,1,2].map(i=>{const d=mk('div',{cls:'dc'+(i<(C.ds||0)?' on':'')});d.addEventListener('click',()=>{C.ds=(C.ds||0)>i?i:i+1;save();render();});return d;}),{display:'flex',gap:'4px'})]),
       DIV([LBL('Fallimenti',{color:'var(--rl)'}),DIV([0,1,2].map(i=>{const d=mk('div',{cls:'dc f'+(i<(C.df||0)?' on':'')});d.addEventListener('click',()=>{C.df=(C.df||0)>i?i:i+1;save();render();});return d;}),{display:'flex',gap:'4px'})])
@@ -1806,7 +1939,7 @@ function pgMain(){
 
   // Dado vita — multiclasse o singola classe
   const hdCard=CARD([]);
-  hdCard.appendChild(LBL('Dadi Vita'));
+  hdCard.appendChild(LBL('Dadi vita'));
 
   if(C.classes&&C.classes.length>0){
     // Multiclasse: una riga per classe
@@ -1831,7 +1964,7 @@ function pgMain(){
     const totAvail=C.classes.reduce((s,cl)=>s+Math.max(0,(Number(cl.lv)||1)-(Number(cl.hdUsed)||0)),0);
     const totMax=C.classes.reduce((s,cl)=>s+(Number(cl.lv)||1),0);
     hdCard.appendChild(ROW([
-      mk('span',{style:{color:'var(--td)',fontSize:'10px',flex:'1'}},['Totale disponibili:']),
+      mk('span',{style:{color:'var(--td)',fontSize:'10px',flex:'1'}},['Disponibili in tutto']),
       mk('span',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'13px'}},[String(totAvail)+'/'+String(totMax)]),
     ],{marginTop:'6px',justifyContent:'space-between'}));
   } else {
@@ -1852,7 +1985,7 @@ function pgMain(){
   }
 
   hdCard.appendChild(ROW([
-    BTN('Riposo Breve',()=>{
+    BTN('Riposo breve',()=>{
       if(C.classes&&C.classes.length>0){
         C.classes.forEach((_,ci)=>{const toR=Math.ceil((Number(C.classes[ci].lv)||1)/2);C.classes[ci].hdUsed=Math.max(0,(Number(C.classes[ci].hdUsed)||0)-toR);});
       } else {C.hdUsed=Math.max(0,(C.hdUsed||0)-Math.ceil((C.lv||1)/2));}
@@ -1861,7 +1994,7 @@ function pgMain(){
       if(C.wsUses){C.wsUses.cur=C.wsUses.max||2;} // Riposo Breve recupera usi Forma Selvatica
       save();render();
     },'sm',{style:{flex:'1',borderColor:'var(--bluel)',color:'var(--bluel)'}}),
-    BTN('Riposo Lungo',()=>{
+    BTN('Riposo lungo',()=>{
       C.hp=C.maxHp||0;C.thp=0;C.ds=0;C.df=0;
       if(C.classes&&C.classes.length>0){
         C.classes.forEach((_,ci)=>{const toR=Math.max(1,Math.floor((Number(C.classes[ci].lv)||1)/2));C.classes[ci].hdUsed=Math.max(0,(Number(C.classes[ci].hdUsed)||0)-toR);});
@@ -1882,19 +2015,19 @@ function pgMain(){
   const exLevels2014=[
     'Nessun effetto',
     'Svantaggio alle prove di caratteristica',
-    'Velocità dimezzata',
-    'Svantaggio a tiri per colpire e TS',
-    'Velocità massima 5 piedi',
-    'Svantaggio a tiri per colpire, TS e prove',
+    'Svantaggio alle prove, velocità dimezzata',
+    'Svantaggio alle prove, ai tiri per colpire e ai tiri salvezza, velocità dimezzata',
+    'Come il 3, e punti ferita massimi dimezzati',
+    'Come il 4, e velocità 0',
     'Morte'
   ];
   const exLevels2024=[
     'Nessun effetto',
-    '-2 a d20 test',
-    '-4 a d20 test',
-    '-6 a d20 test, velocità dimezzata',
-    '-8 a d20 test',
-    '-10 a d20 test, velocità 5 piedi',
+    '−2 a tutti i test d20, velocità −1,5 m',
+    '−4 a tutti i test d20, velocità −3 m',
+    '−6 a tutti i test d20, velocità −4,5 m',
+    '−8 a tutti i test d20, velocità −6 m',
+    '−10 a tutti i test d20, velocità −7,5 m',
     'Morte'
   ];
   const exEd=C.exhaustionEdition||'2014';
@@ -1909,9 +2042,9 @@ function pgMain(){
       ],{gap:'4px'})
     ],{justifyContent:'space-between',alignItems:'center',marginBottom:'8px'}),
     ROW([
-      BTN('▼',()=>{C.exhaustion=Math.max(0,(C.exhaustion||0)-1);save();render();},'ghost sm'),
-      mk('div',{style:{flex:'1',textAlign:'center'}},[ mk('span',{style:{color:exLvl===0?'var(--greenl)':exLvl>=5?'var(--rl)':'#e8a030',fontFamily:'var(--ft)',fontSize:'18px'}},[String(exLvl)]),mk('span',{style:{color:'var(--td)',fontSize:'11px'}},['/ 5']) ]),
-      BTN('▲',()=>{C.exhaustion=Math.min(5,(C.exhaustion||0)+1);save();render();},'ghost sm'),
+      BTN('−',()=>{C.exhaustion=Math.max(0,(C.exhaustion||0)-1);save();render();},'ghost sm',{minWidth:'40px'}),
+      mk('div',{style:{flex:'1',textAlign:'center'}},[ mk('span',{style:{color:exLvl===0?'var(--greenl)':exLvl>=5?'var(--rl)':'#e8a030',fontFamily:'var(--ft)',fontSize:'18px'}},[String(exLvl)]),mk('span',{style:{color:'var(--td)',fontSize:'11px'}},['/ 6']) ]),
+      BTN('+',()=>{C.exhaustion=Math.min(6,(C.exhaustion||0)+1);save();render();},'ghost sm',{minWidth:'40px'}),
     ],{marginBottom:'6px'}),
     mk('div',{style:{color:'var(--td)',fontSize:'12px',fontFamily:'var(--fb)',textAlign:'center',fontStyle:'italic'}},[exDesc])
   ]);
@@ -2113,7 +2246,7 @@ function pgMain(){
       ]),
       ROW([
         mk('span',{style:{color:'var(--tk)',fontSize:'10px',flexShrink:0}},['Ricarica:']),
-        SEL(r.recharge||'long',[['long','Riposo Lungo'],['short','Riposo Breve'],['none','Manuale']],v=>{C.res[i].recharge=v;save();},{fontSize:'10px',width:'105px'}),
+        SEL(r.recharge||'long',[['long','Riposo Lungo'],['short','Riposo Breve'],['none','A mano']],v=>{C.res[i].recharge=v;save();},{fontSize:'13px',width:'140px'}),
         r.auto?mk('span',{style:{color:'var(--bluel)',fontSize:'9px',marginLeft:'2px'}},['Auto']):mk('span',{},['']),
       ]),
       ROW([
@@ -2203,7 +2336,7 @@ function pgMain(){
 
   // Effetti temporanei
   const teCard=CARD([
-    ROW([LBL('Effetti Temporanei'),BTN('+ Effetto',()=>{C.te.push({n:'',d:'',dur:''});save();render();},'sm')],{justifyContent:'space-between',alignItems:'center'}),
+    ROW([LBL('Effetti temporanei'),BTN('+ Effetto',()=>{C.te.push({n:'',d:'',dur:''});save();render();},'sm')],{justifyContent:'space-between',alignItems:'center'}),
     ...(C.te||[]).map((ef,i)=>mk('div',{style:{marginTop:'6px',background:'rgba(74,32,128,.15)',border:'1px solid var(--pur)',borderRadius:'4px',padding:'6px'}},[
       ROW([TI(ef.n||'',v=>{C.te[i].n=v;save();},'Scudo, Bless...',{flex:'1',fontSize:'12px'}),TI(ef.dur||'',v=>{C.te[i].dur=v;save();},'Durata',{width:'68px',fontSize:'11px'}),BTN('✕',()=>{C.te.splice(i,1);save();render();},'ghost sm')]),
       TI(ef.d||'',v=>{C.te[i].d=v;save();},'Descrizione',{marginTop:'4px',fontSize:'11px',width:'100%'})
@@ -2327,158 +2460,6 @@ function pgCombat(){
   }
   p.appendChild(concCard);
 
-  // ── PF con Danno / Cura ──
-  function makePfPanel(){
-    const hpCol=C.hp<=0?'var(--rl)':C.hp<(C.maxHp||0)*.5?'#e8a030':'var(--greenl)';
-
-    // PF Max — modificabile
-    const maxInp=mk('input',{type:'text',value:String(C.maxHp||0),style:{fontSize:'18px',color:'var(--text)',textAlign:'center',width:'100%',background:'transparent',border:'none',borderBottom:'1px solid var(--border)',borderRadius:'0'}});
-    maxInp.addEventListener('change',ev=>{C.maxHp=Math.max(0,Number(ev.target.value)||0);if(C.hp>C.maxHp)C.hp=C.maxHp;save();render();});
-
-    // PF Temp — modificabile
-    const thpInp=mk('input',{type:'text',value:String(C.thp||0),style:{fontSize:'18px',color:'var(--bluel)',textAlign:'center',width:'100%',background:'transparent',border:'none',borderBottom:'1px solid var(--border)',borderRadius:'0'}});
-    thpInp.addEventListener('change',ev=>{C.thp=Math.max(0,Number(ev.target.value)||0);save();});
-
-    // PF Attuali — solo display, non modificabile
-    const hpEl=mk('div',{style:{fontSize:'28px',color:hpCol,fontFamily:'var(--ft)',textAlign:'center',lineHeight:'1.2',userSelect:'none'}},[String(C.hp||0)]);
-
-    // Come le schede del gruppo in Pocket GM Screen: PF grandi, barra, temporanei a parte
-    const pct=Math.max(0,Math.min(100,Math.round(((C.hp||0)/(C.maxHp||1))*100)));
-    maxInp.className='pf-campo';thpInp.className='pf-campo';maxInp.removeAttribute('style');thpInp.removeAttribute('style');
-    maxInp.setAttribute('aria-label','PF massimi');thpInp.setAttribute('aria-label','PF temporanei');
-    const pfRow=mk('div',{cls:'pf'},[
-      mk('div',{cls:'pf-testa'},[
-        mk('span',{cls:'pf-tit'},['Punti ferita']),
-        mk('span',{cls:'pf-num',style:{color:hpCol}},[String(C.hp||0),mk('small',{},[' / '+(C.maxHp||0)])]),
-        (C.thp||0)>0?mk('span',{cls:'pf-temp'},['+'+C.thp+' temporanei']):null,
-      ]),
-      mk('div',{cls:'pf-barra',role:'img','aria-label':'Punti ferita al '+pct+'%'},[mk('span',{style:{width:pct+'%',background:hpCol}})]),
-      mk('div',{cls:'pf-campi'},[
-        mk('label',{},[mk('span',{},['Massimi']),maxInp]),
-        mk('label',{},[mk('span',{},['Temporanei']),thpInp]),
-      ]),
-    ]);
-
-    // Input numero — SOLO numeri interi, niente dadi
-    const dInp=mk('input',{type:'number',placeholder:'Quanti PF?',min:'0',cls:'pf-quanti','aria-label':'Punti ferita da togliere o aggiungere',inputmode:'numeric'});
-
-    function applyDamage(){
-      const v=parseInt(dInp.value)||0;
-      if(v<=0)return;
-      let rem=v;
-      const thpOld=C.thp||0;
-      if(thpOld>0){const used=Math.min(thpOld,rem);C.thp=thpOld-used;rem-=used;}
-      C.hp=Math.max(-999,Math.min(C.maxHp||0,(C.hp||0)-rem));
-      // ── Se scende a 0 PF, rompi concentrazione automaticamente ──
-      if(C.hp<=0 && C.concentration){
-        C.concentration=null;
-        // Il render successivo aggiornerà il banner
-      }
-      dInp.value='';save();render();
-      // ── Promemoria concentrazione (solo se ancora vivi e in concentrazione) ──
-      if(C.concentration && C.concentration.name){
-        const dmgTaken=v;
-        const conSave=Math.max(10,Math.floor(dmgTaken/2));
-        const pb=C.prof||2;
-        const conMod=Math.floor(((C.con||10)-10)/2);
-        const rpop=document.getElementById('rpop');
-        if(rpop){
-          rpop.innerHTML='';
-          rpop.appendChild(mk('div',{style:{color:'var(--bluel)',fontFamily:'var(--ft)',fontSize:'10px',letterSpacing:'1px',marginBottom:'4px'}},['CONCENTRAZIONE']));
-          rpop.appendChild(mk('div',{style:{color:'var(--gl)',fontFamily:'var(--ft)',fontSize:'13px',marginBottom:'4px',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},[C.concentration.name]));
-          rpop.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'11px',marginBottom:'6px'}},['Danno subito: '+dmgTaken+' → TS Costituzione CD '+conSave]));
-          const modStr=(conMod>=0?'+':'')+conMod+'(COS)+('+pb+' se comp.)';
-          rpop.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'10px',marginBottom:'8px'}},[modStr]));
-          // Funzione che mostra il risultato finale e gestisce successo/fallimento
-          function showConcResult(r1, usedInspiration){
-            const tot=r1+conMod;
-            const success=tot>=conSave;
-            const ed2=C.baseEdition||'2014';
-            const hasIns2=(C.ins||0)>0;
-            rpop.innerHTML='';
-            rpop.appendChild(mk('div',{style:{color:'var(--bluel)',fontFamily:'var(--ft)',fontSize:'10px',letterSpacing:'1px',marginBottom:'4px'}},['TS CONCENTRAZIONE'+(usedInspiration?' ❆':'')]));
-            rpop.appendChild(mk('div',{style:{color:success?'var(--greenl)':'var(--rl)',fontFamily:'var(--ft)',fontSize:'28px',lineHeight:'1',textAlign:'center'}},[String(tot)]));
-            rpop.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'10px',textAlign:'center',marginTop:'2px'}},['d20('+r1+')'+(conMod>=0?'+':'')+conMod+' vs CD '+conSave+(usedInspiration?' (Ispirazione)':'')]));
-            if(!success){
-              C.concentration=null;save();
-              setTimeout(()=>{if(typeof render==='function')render();},300);
-            }
-            rpop.appendChild(mk('div',{style:{color:success?'var(--greenl)':'var(--rl)',fontFamily:'var(--ft)',fontSize:'13px',textAlign:'center',marginTop:'6px'}},[success?'✓ Concentrazione mantenuta':'✗ Concentrazione persa']));
-            if(!success){
-              rpop.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'10px',textAlign:'center',marginTop:'4px'}},['L’incantesimo è stato interrotto automaticamente.']));
-              // 2024: offri Ispirazione Eroica (ritira) solo se non ancora usata
-              if(!usedInspiration && hasIns2 && ed2==='2024'){
-                const rerollBtn=BTN('✧ Usa Ispirazione Eroica — Ritira',()=>{
-                  C.ins=Math.max(0,(C.ins||0)-1);save();
-                  const r2=Math.floor(Math.random()*20)+1;
-                  showConcResult(r2,true);
-                },'gold sm',{style:{width:'100%',marginTop:'8px'}});
-                rpop.appendChild(rerollBtn);
-              }
-            }
-            addRpopCloseBtn(rpop);
-            rpop.style.display='block';
-            clearTimeout(window._rpt);window._rpt=setTimeout(()=>{rpop.style.display='none';},10000);
-          }
-
-          const rollBtn=BTN('Tira TS (1d20'+(conMod>=0?'+':'')+conMod+')',()=>{
-            const ed=C.baseEdition||'2014';
-            const hasIns=(C.ins||0)>0;
-            if(hasIns && ed==='2014'){
-              // 2014: ispirazione = vantaggio immediato, tira 2d20 prendi il migliore
-              const r1=Math.floor(Math.random()*20)+1;
-              const r2=Math.floor(Math.random()*20)+1;
-              const best=Math.max(r1,r2);
-              C.ins=Math.max(0,(C.ins||0)-1);save();
-              rpop.innerHTML='';
-              rpop.appendChild(mk('div',{style:{color:'var(--gold)',fontFamily:'var(--ft)',fontSize:'10px',letterSpacing:'1px',marginBottom:'4px'}},['TS CONCENTRAZIONE VANTAGGIO (Ispirazione 2014)']));
-              rpop.appendChild(mk('div',{style:{color:'var(--td)',fontSize:'11px',marginBottom:'6px',textAlign:'center'}},['['+r1+', '+r2+'] → migliore: '+best]));
-              showConcResult(best,true);
-            } else {
-              // Tiro singolo; la 2024 offrirà la Heroic Inspiration dopo se fallisce
-              const r1=Math.floor(Math.random()*20)+1;
-              showConcResult(r1,false);
-            }
-          },'gold',{style:{width:'100%'}});
-          rpop.appendChild(rollBtn);
-          addRpopCloseBtn(rpop);
-          rpop.style.display='block';
-          clearTimeout(window._rpt);window._rpt=setTimeout(()=>rpop.style.display='none',10000);
-        }
-      }
-    }
-    function applyHeal(){
-      const v=parseInt(dInp.value)||0;
-      if(v<=0)return;
-      C.hp=Math.min(C.maxHp||0,(C.hp||0)+v);
-      dInp.value='';save();render();
-    }
-
-    const bD=mk('button',{cls:'pf-danno'},['Danno']);bD.addEventListener('click',applyDamage);
-    const bC=mk('button',{cls:'pf-cura'},['Cura']);bC.addEventListener('click',applyHeal);
-    const dcRow=mk('div',{cls:'pf-dc'},[dInp,bD,bC]);
-    dInp.addEventListener('keydown',ev=>{if(ev.key==='Enter')applyHeal();});
-
-    // Long Rest rapido
-    const lrBtn=BTN('Riposo Lungo',()=>{
-      C.hp=C.maxHp||0;C.thp=0;C.ds=0;C.df=0;
-      if(C.classes&&C.classes.length>0){
-        C.classes.forEach((_,ci)=>{const toR=Math.max(1,Math.floor((Number(C.classes[ci].lv)||1)/2));C.classes[ci].hdUsed=Math.max(0,(Number(C.classes[ci].hdUsed)||0)-toR);});
-      } else {
-        const hdMax=C.lv||1;
-        C.hdUsed=Math.max(0,(C.hdUsed||0)-Math.max(1,Math.floor(hdMax/2)));
-      }
-      for(let l=1;l<=9;l++){if(C.ss[l])C.ss[l].u=0;}
-      C.exhaustion=Math.max(0,(C.exhaustion||0)-1);
-      rechargeResources('long');
-      if(C.pactMagic)C.pactMagic.u=0;
-      if(C.wsUses){C.wsUses.cur=C.wsUses.max||2;}
-      C.turnActions={a:false,ab:false,r:false,m:false};
-      save();render();
-    },'ghost pf-riposo');
-
-    return CARD([pfRow,dcRow,lrBtn]);
-  }
   p.appendChild(makePfPanel());
 
   // ── CA + Iniziativa + Velocità ──

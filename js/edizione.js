@@ -12,7 +12,7 @@ const Edizione = (() => {
     spell: ['spellEdition', 'Incantesimi'],
     item: ['itemEdition', 'Oggetti ed equipaggiamento'],
     condition: ['conditionEdition', 'Condizioni'],
-    exhaustion: ['exhaustionEdition', 'Indebolimento'],
+    exhaustion: ['exhaustionEdition', 'Esaurimento'],
   };
   const base = () => (typeof C !== 'undefined' && C.baseEdition) || '2014';
   const di = parte => (PARTI[parte] && C[PARTI[parte][0]]) || base();
@@ -55,7 +55,7 @@ const Edizione = (() => {
   function tessera() {
     const c = el('div', 'card ed-tessera', [
       el('div', 'lbl', ['Regole del personaggio']),
-      el('p', 'ed-spiega', ['Tutta la scheda segue l\'edizione scelta: incantesimi, oggetti, talenti, condizioni, indebolimento, nomi (razza nel 2014, specie nel 2024). Se il tuo tavolo prende qualcosa dall\'altra edizione, puoi forzare solo quella parte.']),
+      el('p', 'ed-spiega', ['Tutta la scheda segue l\'edizione scelta: incantesimi, oggetti, talenti, condizioni, esaurimento, nomi (razza nel 2014, specie nel 2024). Se il tuo tavolo prende qualcosa dall\'altra edizione, puoi forzare solo quella parte.']),
       scelta(),
     ]);
     const lista = el('div', 'ed-parti');
