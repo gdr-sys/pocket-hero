@@ -365,7 +365,8 @@ const Guida = (() => {
     const n = c.padr && c.padr[G.ed];
     if (n) el.appendChild(sez('Padronanza delle armi: ' + G.padr.length + ' di ' + n, [
       nota('Con queste armi usi anche la loro proprietà di padronanza. Puoi cambiarle dopo un riposo lungo.'),
-      h('div', { class: 'g-chips' }, G_ARMI.map(a => chip(G.padr.includes(a), a, () => { alterna(G.padr, a, n); ridisegna(); }, !G.padr.includes(a) && G.padr.length >= n))),
+      G_ARMI_PADR[G.classe] ? nota(G.classe === 'Ladro' ? 'Il ladro sceglie tra armi semplici e armi da guerra leggere o accurate.' : 'Il barbaro sceglie tra armi semplici e armi da guerra da mischia.') : null,
+      h('div', { class: 'g-chips' }, G_ARMI.filter(a => !G_ARMI_PADR[G.classe] || G_ARMI_PADR[G.classe](a)).map(a => chip(G.padr.includes(a), a, () => { alterna(G.padr, a, n); ridisegna(); }, !G.padr.includes(a) && G.padr.length >= n))),
     ]));
   }
   function sceltaDrago() {
@@ -795,6 +796,8 @@ const Guida = (() => {
       if (lv === 0) { if (!N.cn.some(x => x.n.toLowerCase() === v.n.toLowerCase())) N.cn.push(v); }
       else (N.sl[lv] = N.sl[lv] || []).push({ ...v, pr: true, usi: { max: 1, u: 0, ric: 'lungo' } });
     });
+    // Sottoclasse scelta al 1° livello (chierico 2014): i suoi incantesimi sempre preparati
+    if (G.sotto && typeof incantesimiSottoclasse === 'function') incantesimiSottoclasse(G.classe, G.sotto, G.ed, 1).forEach(([n, l]) => { const nome = (typeof nomeIncantesimo === 'function' && nomeIncantesimo(n, G.ed)) || n; const arr = (N.sl[l] = N.sl[l] || []); if (!arr.some(x => (x.n || '').toLowerCase() === nome.toLowerCase())) arr.push({ n: nome, pr: true, sempre: true, fonte: 'Sottoclasse', da: G.sotto }); });
     if (i) {
       N.sca = i.car;
       if (i.patto) { N.pactMagic = { lv: 1, m: i.patto, u: 0 }; N.showPactMagic = true; }

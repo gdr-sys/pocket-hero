@@ -235,6 +235,7 @@ const Livello = (() => {
     const pbPrima = typeof profByLevel === 'function' ? profByLevel(tot - 1) : 2;
     corpo.appendChild(sez('Cosa ottieni al ' + lvNuovo + '° livello da ' + cl.name.toLowerCase(), [
       nov.length ? h('ul', { class: 'g-tratti' }, nov.map(f => h('li', null, [h('strong', { text: f.n + '. ' }), f.d]))) : nota('Nessun privilegio nuovo a questo livello.'),
+      (() => { const inc = incantesimiSottoclasse(cl.name, L.sub || cl.sub, e, lvNuovo); return inc.length ? nota('Incantesimi sempre preparati che si aggiungono da soli: ' + inc.map(x => x[0]).join(', ') + '.') : null; })(),
       pb !== pbPrima ? nota('Il bonus di competenza sale a +' + pb + '.') : null,
       (() => {
         const sd = slotDopo(), sp = slotPrima();
@@ -379,6 +380,14 @@ const Livello = (() => {
     const db = e === '2024' ? SRD24 : SRD14;
     L.tr.forEach(k => { C.cn.push({ n: (db[k] || {}).it || k }); });
     L.inc.forEach(k => { const v = db[k] || {}; const l = v.lv || 1; (C.sl[l] = C.sl[l] || []).push({ n: v.it || k, pr: true }); });
+    // Incantesimi sempre preparati della sottoclasse
+    const subOra = C.classes[idx].sub;
+    incantesimiSottoclasse(cl.name, subOra, e, lv).forEach(([n, l]) => {
+      const nome = (typeof nomeIncantesimo === 'function' && nomeIncantesimo(n, e)) || n;
+      const arr = (C.sl[l] = C.sl[l] || []);
+      const gia = arr.find(x => (x.n || '').toLowerCase() === nome.toLowerCase());
+      if (gia) { gia.pr = true; gia.sempre = true; } else arr.push({ n: nome, pr: true, sempre: true, fonte: 'Sottoclasse', da: subOra });
+    });
     // I dadi vita nuovi sono disponibili
     if (typeof saveNow === 'function') saveNow(); else save();
     chiudi();

@@ -2822,7 +2822,7 @@ function ricaricaUsiIncantesimi(restType){
     if(restType==='long'||(restType==='short'&&r==='breve'))x.usi.u=0;
   });
 }
-const FONTI_INC=['Classe','Specie','Talento','Oggetto magico','Dono del master','Altro'];
+const FONTI_INC=['Classe','Sottoclasse','Specie','Talento','Oggetto magico','Dono del master','Altro'];
 const RIC_INC={lungo:'per riposo lungo',breve:'per riposo breve',alba:'all\'alba',mai:'cariche, non tornano'};
 // Una riga di incantesimo, come gli elenchi di Pocket GM Screen: a sinistra "preparato",
 // al centro nome e dati in chiaro (tempo, gittata, concentrazione, componenti),
@@ -2853,6 +2853,7 @@ function rigaIncantesimo(s,l,arr,i){
   const lvPg=(C.classes||[]).reduce((a,c)=>a+(Number(c.lv)||0),0)||C.lv||1;
   const extra=[];
   if(s.fonte&&s.fonte!=='Classe')extra.push(mk('span',{cls:'inc-fonte'},[s.da?s.fonte+': '+s.da:s.fonte]));
+  if(s.sempre&&(!s.fonte||s.fonte==='Classe'))extra.push(mk('span',{cls:'inc-fonte'},['Sempre preparato']));
   if(s.dalLiv&&lvPg<s.dalLiv)extra.push(mk('span',{cls:'inc-attesa'},['dal '+s.dalLiv+'° livello']));
   if(s.usi&&s.usi.max>0){
     const usi=mk('span',{cls:'inc-usi',title:'Usi senza slot: tocca un cerchio quando lo lanci'});

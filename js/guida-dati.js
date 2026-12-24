@@ -27,6 +27,13 @@ const G_ABILITA = {
 const G_TUTTE_ABILITA = Object.keys(G_ABILITA);
 const G_NOME_ABILITA = k => k.charAt(0).toUpperCase() + k.slice(1);
 
+// Armi che ogni classe può scegliere per la padronanza (2024): il barbaro solo semplici e da guerra in mischia,
+// il ladro semplici e da guerra leggere o accurate; le altre classi tutte
+const G_ARMI_SEMPLICI = ['Arco corto', 'Ascia', 'Balestra leggera', 'Bastone ferrato', 'Falcetto', 'Fionda', 'Giavellotto', 'Lancia', 'Martello leggero', 'Mazza', 'Pugnale', 'Randello', 'Randello pesante'];
+const G_ARMI_PADR = {
+  Barbaro: a => G_ARMI_SEMPLICI.includes(a) || !['Arco lungo', 'Balestra a mano', 'Balestra pesante'].includes(a),
+  Ladro: a => G_ARMI_SEMPLICI.includes(a) || ['Balestra a mano', 'Frusta', 'Scimitarra', 'Spada corta', 'Stocco'].includes(a),
+};
 const G_ARMI = ['Ascia', 'Ascia bipenne', 'Ascia da battaglia', 'Alabarda', 'Arco corto', 'Arco lungo', 'Balestra a mano', 'Balestra leggera', 'Balestra pesante', 'Bastone ferrato', 'Falcetto', 'Falcione', 'Fionda', 'Frusta', 'Giavellotto', 'Lancia', 'Maglio', 'Martello da guerra', 'Martello leggero', 'Mazza', 'Mazza chiodata', 'Mazzafrusto', 'Picca', 'Piccone da guerra', 'Pugnale', 'Randello', 'Randello pesante', 'Scimitarra', 'Spada corta', 'Spada lunga', 'Spadone', 'Stocco', 'Tridente'];
 
 const G_STILI = [

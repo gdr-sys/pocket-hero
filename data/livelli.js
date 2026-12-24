@@ -409,3 +409,27 @@ const SLOT_PIENI = [
   [4, 3, 3, 3, 2, 1], [4, 3, 3, 3, 2, 1], [4, 3, 3, 3, 2, 1, 1], [4, 3, 3, 3, 2, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1],
   [4, 3, 3, 3, 2, 1, 1, 1, 1], [4, 3, 3, 3, 3, 1, 1, 1, 1], [4, 3, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 3, 2, 2, 1, 1],
 ];
+
+// Incantesimi sempre preparati delle sottoclassi SRD: livello di classe → [nome, livello dell'incantesimo]
+const LIVELLI_INC = {
+  Chierico: {
+    2014: { 1: [['Benedizione', 1], ['Cura ferite', 1]], 3: [['Ristorare inferiore', 2], ['Arma Spirituale', 2]], 5: [['Faro di speranza', 3], ['Revivifica', 3]], 7: [['Interdizione alla morte', 4], ['Guardiano della Fede', 4]], 9: [['Cura ferite di massa', 5], ['Rianimare Morti', 5]] },
+    2024: { 3: [['Aiuto', 2], ['Benedizione', 1], ['Cura ferite', 1], ['Ristorare inferiore', 2]], 5: [['Parola Guaritrice di Massa', 3], ['Revivifica', 3]], 7: [['Aura di vita', 4], ['Interdizione alla morte', 4]], 9: [['Cura ferite di massa', 5], ['Rianimare morti', 5]] },
+  },
+  Paladino: {
+    2014: { 3: [['Protezione dal Bene e dal Male', 1], ['Santuario', 1]], 5: [['Ristorare inferiore', 2], ['Zona di Verità', 2]], 9: [['Faro di speranza', 3], ['Dissolvi Magie', 3]], 13: [['Libertà di movimento', 4], ['Guardiano della Fede', 4]], 17: [['Comunione', 5], ['Colpo infuocato', 5]] },
+    2024: { 3: [['Protezione dal Bene e dal Male', 1], ['Scudo della fede', 1]], 5: [['Aiuto', 2], ['Zona di Verità', 2]], 9: [['Faro di speranza', 3], ['Dissolvi Magia', 3]], 13: [['Libertà di movimento', 4], ['Guardiano della Fede', 4]], 17: [['Comunione', 5], ['Colpo infuocato', 5]] },
+  },
+  Warlock: {
+    2024: { 3: [['Mani Brucianti', 1], ['Comando', 1], ['Raggio rovente', 2], ['Suggestione', 2]], 5: [['Palla di Fuoco', 3], ['Nube maleodorante', 3]], 7: [['Scudo di Fuoco', 4], ['Muro di Fuoco', 4]], 9: [['Geas', 5], ['Piaga degli insetti', 5]] },
+  },
+  Stregone: {
+    2024: { 3: [['Alterare se stesso', 2], ['Globo cromatico', 1], ['Comando', 1], ['Soffio del drago', 2]], 5: [['Paura', 3], ['Volare', 3]], 7: [['Occhio Arcano', 4], ['Charme sui mostri', 4]], 9: [['Leggenda', 5], ['Richiama drago', 5]] },
+  },
+};
+// Gli incantesimi della sottoclasse SRD che arrivano a un certo livello di classe (vuoto se la sottoclasse è un'altra)
+function incantesimiSottoclasse(classe, sub, ed, lv) {
+  const d = LIVELLI[classe], srd = d && d.srd && d.srd[ed];
+  if (!srd || !sub || !String(sub).toLowerCase().includes(srd.chiave)) return [];
+  return ((LIVELLI_INC[classe] || {})[ed] || {})[lv] || [];
+}
