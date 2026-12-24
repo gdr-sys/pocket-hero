@@ -3343,37 +3343,26 @@ function pgInventory(){
     if(C.coins[k+'BagAmt']===undefined)C.coins[k+'BagAmt']=0;
   });
 
-  const COIN_LABELS={pp:'MP',gp:'MO',ep:'ME',sp:'MA',cp:'MR'};
-  const COIN_COLORS={pp:'#a8a8d8',gp:'var(--gold)',ep:'#90a8b0',sp:'#b8b8b8',cp:'#c87040'};
-
-  const coinsCard=CARD([]);
-  // Header con due colonne
-  coinsCard.appendChild(ROW([
-    LBL('Monete',{marginBottom:'0'}),
-    mk('div',{style:{display:'flex',gap:'4px',alignItems:'center'}},[ 
-      mk('span',{style:{fontSize:'10px',color:'var(--td)',width:'80px',textAlign:'center'}},['  ']),
-      mk('span',{style:{fontSize:'10px',color:'var(--bluel)',width:'80px',textAlign:'center'}},['Borsa Conservante']),
-    ])
-  ],{justifyContent:'space-between',alignItems:'center',marginBottom:'8px'}));
-
-  ['pp','gp','ep','sp','cp'].forEach(k=>{
-    const col=COIN_COLORS[k];
-    const row=mk('div',{style:{display:'flex',alignItems:'center',gap:'8px',marginBottom:'4px'}});
-    // Label
-    row.appendChild(mk('div',{style:{color:col,fontFamily:'var(--ft)',fontSize:'12px',width:'24px',textAlign:'center',flexShrink:0}},[COIN_LABELS[k]]));
-    // Borsello
-    const bInput=mk('input',{type:'number',value:String(C.coins[k]||0),min:'0',style:{flex:'1',textAlign:'center',color:col,fontSize:'13px',background:'rgba(0,0,0,0.1)',border:'1px solid var(--border)',borderRadius:'4px',padding:'3px 4px'}});
-    bInput.addEventListener('change',ev=>{C.coins[k]=Math.max(0,Number(ev.target.value)||0);save();});
-    row.appendChild(bInput);
-    // Separatore
-    row.appendChild(mk('span',{style:{color:'var(--border)',fontSize:'14px',flexShrink:0}},['|']));
-    // Borsa conservante
-    const bgInput=mk('input',{type:'number',value:String(C.coins[k+'BagAmt']||0),min:'0',style:{flex:'1',textAlign:'center',color:'var(--bluel)',fontSize:'13px',background:'rgba(74,122,203,0.08)',border:'1px solid var(--bluel)',borderRadius:'4px',padding:'3px 4px'}});
-    bgInput.addEventListener('change',ev=>{C.coins[k+'BagAmt']=Math.max(0,Number(ev.target.value)||0);save();});
-    row.appendChild(bgInput);
-    coinsCard.appendChild(row);
+  // Monete con il nome intero; la colonna della borsa conservante compare solo se la usi
+  const MONETE=[['pp','Platino','mp'],['gp','Oro','mo'],['ep','Electrum','me'],['sp','Argento','ma'],['cp','Rame','mr']];
+  const conBorsa=!!C.showCoinBag||MONETE.some(([k])=>(C.coins[k+'BagAmt']||0)>0);
+  const borsaBtn=mk('button',{cls:'ghost sm'},[conBorsa?'Nascondi borsa conservante':'Borsa conservante']);
+  borsaBtn.addEventListener('click',()=>{C.showCoinBag=!conBorsa;save();render();});
+  const coinsCard=CARD([ROW([LBL('Monete'),borsaBtn],{justifyContent:'space-between',alignItems:'center'})]);
+  const tot=MONETE.reduce((a,[k])=>a+((C.coins[k]||0)+(C.coins[k+'BagAmt']||0))*({pp:10,gp:1,ep:.5,sp:.1,cp:.01}[k]),0);
+  const griglia=mk('div',{cls:'mo-griglia'+(conBorsa?' con-borsa':'')});
+  if(conBorsa)griglia.appendChild(mk('div',{cls:'mo-testa'},[mk('span',{},['']),mk('span',{},['Addosso']),mk('span',{},['Nella borsa'])]));
+  MONETE.forEach(([k,nome,sig])=>{
+    const riga=mk('div',{cls:'mo-riga'});
+    riga.appendChild(mk('span',{cls:'mo-nome'},[mk('span',{cls:'mo-dot mo-'+k}),nome,mk('small',{},[' '+sig])]));
+    const a=mk('input',{type:'number',min:'0',inputmode:'numeric',value:String(C.coins[k]||0),'aria-label':nome+' addosso'});
+    a.addEventListener('change',ev=>{C.coins[k]=Math.max(0,Number(ev.target.value)||0);save();render();});
+    riga.appendChild(a);
+    if(conBorsa){const b=mk('input',{type:'number',min:'0',inputmode:'numeric',value:String(C.coins[k+'BagAmt']||0),'aria-label':nome+' nella borsa conservante'});b.addEventListener('change',ev=>{C.coins[k+'BagAmt']=Math.max(0,Number(ev.target.value)||0);save();render();});riga.appendChild(b);}
+    griglia.appendChild(riga);
   });
-
+  coinsCard.appendChild(griglia);
+  coinsCard.appendChild(mk('p',{cls:'mo-tot'},['In tutto: '+(Math.round(tot*100)/100).toLocaleString('it-IT')+' mo']));
   p.appendChild(coinsCard);
 
   // ── Aggiungi dal Database (equipaggiamento + oggetti magici SRD 2014/2024) ──
@@ -3386,7 +3375,7 @@ function pgInventory(){
   (()=>{
     const dbCard=CARD([]);
     dbCard.appendChild(ROW([
-      LBL('Aggiungi dal Database',{marginBottom:'0'}),
+      LBL('Aggiungi dall\'elenco SRD',{marginBottom:'0'}),
       ROW([
         BTN('2014',()=>{C.itemEdition='2014';save();render();},C.itemEdition==='2014'?'gold sm':'sm ghost'),
         BTN('2024',()=>{C.itemEdition='2024';save();render();},C.itemEdition==='2024'?'gold sm':'sm ghost'),
@@ -3443,7 +3432,6 @@ function pgInventory(){
     p.appendChild(dbCard);
   })();
 
-  p.appendChild(invSearchInp);
 
   // ── EQUIPAGGIAMENTO ──
   if(!C.equip)C.equip={items:[]};
@@ -3463,7 +3451,7 @@ function pgInventory(){
   }
 
   const equipCard=CARD([]);
-  equipCard.appendChild(LBL('\u2694 Equipaggiato'));
+  equipCard.appendChild(LBL('Equipaggiato'));
 
   // Lista oggetti equipaggiati
   let eqAcBase=null,eqAcMod=0,eqStlDisadv=false;
@@ -3590,7 +3578,15 @@ function pgInventory(){
 
   armSrch.addEventListener('input',function(ev){renderArmoryInline(ev.target.value);});
   renderArmoryInline('');
-  p.appendChild(equipCard);
+  // Le armature personalizzate dell'account (Supabase) servono solo a chi è collegato o le ha già:
+  // per tutti gli altri basta un riassunto di cosa indossi, che si cambia nella Scheda.
+  if((C.equip.items||[]).length||(typeof sbUser!=='undefined'&&sbUser)){equipCard.firstChild.textContent='Armature personalizzate';p.appendChild(equipCard);}
+  else{
+    const arm=C.equip.armor||'Nessuna';
+    const vai=mk('button',{cls:'ghost sm'},['Cambia nella Scheda']);vai.addEventListener('click',()=>Menu.vai('main'));
+    p.appendChild(CARD([ROW([LBL('Indossato'),vai],{justifyContent:'space-between',alignItems:'center'}),
+      mk('div',{cls:'og-indossato'},[mk('span',{},[mk('small',{},['Armatura']),arm]),mk('span',{},[mk('small',{},['Scudo']),C.equip.shield?'Sì':'No']),mk('span',{},[mk('small',{},['Classe armatura']),String((C.bac||10)+(C.acm||[]).filter(m=>m.on).reduce((a,m)=>a+(Number(m.v)||0),0))])])]));
+  }
 
   // ── Peso Inventario ──
   const carryNormal=C.str*5;
@@ -3615,92 +3611,113 @@ function pgInventory(){
   ]);
   p.appendChild(weightCard);
 
-  // Sintonizzazione
-  const dotsDiv=mk('div',{style:{display:'flex',gap:'3px'}});
-  for(let i=0;i<slots;i++){
-    dotsDiv.appendChild(mk('div',{style:{width:'12px',height:'12px',borderRadius:'50%',border:'2px solid var(--gold)',background:i<attCnt?'rgba(201,168,76,.7)':'transparent'}}));
-  }
-  p.appendChild(CARD([ROW([LBL('Sintonizzazione',{marginBottom:'0'}),NI(slots,v=>{C.ats=v;save();},undefined,undefined,{width:'36px'}),dotsDiv,mk('span',{style:{color:attCnt>slots?'var(--rl)':'var(--greenl)',fontFamily:'var(--ft)',fontSize:'13px'}},[attCnt+'/'+slots])],{flexWrap:'wrap',gap:'8px'})]));
-
-  // Oggetti magici
-  const mgCard=mk('div',{cls:'card',style:{border:'1px solid var(--purl)'}});
-  mgCard.appendChild(mk('div',{style:{position:'absolute',top:'0',left:'0',right:'0',height:'2px',background:'linear-gradient(90deg,transparent,var(--purl),transparent)',borderRadius:'8px 8px 0 0'}}));
-  mgCard.appendChild(ROW([LBL('Oggetti Magici',{color:'var(--purl)'}),BTN('+ Aggiungi',()=>{C.mi.push({name:'',desc:'',rarity:'',type:'',requiresAttunement:false,attuned:false,bagOfHolding:false});save();render();showMagicModal(C.mi.length-1);},'sm')],{justifyContent:'space-between',alignItems:'center'}));
-  (C.mi||[]).filter(item=>!invQ||( (item.name||'').toLowerCase().includes(invQ)||(item.desc||'').toLowerCase().includes(invQ) )).forEach((item,_,arr)=>{
+  // Oggetti magici e sintonizzazione in una tessera: in testa quante sintonie hai, poi gli oggetti
+  // con rarità scritta, Sintonizza (solo se serve) e la descrizione che si apre toccando il nome.
+  const RARITA={comune:'comune',non_comune:'non comune','non comune':'non comune',raro:'raro','molto raro':'molto raro',leggendario:'leggendario',artefatto:'artefatto'};
+  const sint=mk('div',{cls:'om-sint'},[mk('span',{},['Sintonie']),mk('strong',{cls:attCnt>slots?'troppe':''},[attCnt+' di '+slots])]);
+  for(let k=0;k<slots;k++)sint.appendChild(mk('span',{cls:'om-pallino'+(k<attCnt?' on':'')}));
+  const mgCard=CARD([ROW([LBL('Oggetti magici'),BTN('+ Oggetto magico',()=>{C.mi.push({name:'',desc:'',rarity:'',type:'',requiresAttunement:false,attuned:false,bagOfHolding:false});save();render();showMagicModal(C.mi.length-1);},'sm')],{justifyContent:'space-between',alignItems:'center'}),sint]);
+  (C.mi||[]).filter(item=>!invQ||((item.name||'').toLowerCase().includes(invQ)||(item.desc||'').toLowerCase().includes(invQ))).forEach(item=>{
     const i=(C.mi||[]).indexOf(item);
-    const rarC={comune:'var(--td)',non_comune:'var(--greenl)',raro:'var(--bluel)','molto raro':'var(--purl)',leggendario:'var(--gl)'};
-    const row=mk('div',{cls:'mgrow'});
-    if(item.requiresAttunement){
-      const d=mk('div',{cls:'dotc'+(item.attuned?' on':'')});
-      d.addEventListener('click',()=>{C.mi[i].attuned=!item.attuned;save();render();});
-      row.appendChild(d);
-    }else{row.appendChild(mk('div',{style:{width:'13px'}}));}
-    const nm=mk('span',{style:{flex:'1',color:'var(--purl)',fontFamily:'var(--fb)',fontSize:'13px',cursor:'pointer',textDecoration:'underline',textDecorationStyle:'dotted'}});
-    nm.textContent=item.name||'(senza nome)';
+    const r=mk('div',{cls:'og'});
+    const testa=mk('div',{cls:'og-testa'});
+    const nm=mk('button',{cls:'og-nome',title:'Apri la scheda dell\'oggetto'},[item.name||'Senza nome']);
     nm.addEventListener('click',()=>showMagicModal(i));
-    row.appendChild(nm);
-    if(item.rarity)row.appendChild(mk('span',{style:{color:rarC[item.rarity]||'var(--td)',fontSize:'11px'}},['●']));
-    if(item.attuned)row.appendChild(mk('span',{style:{color:'var(--gold)',fontSize:'10px'}},['✦']));
-    if(item.bagOfHolding){
-      const bagBtn=mk('span',{style:{color:'var(--bluel)',fontSize:'11px',cursor:'pointer',border:'1px solid var(--bluel)',borderRadius:'8px',padding:'1px 6px',whiteSpace:'nowrap',fontFamily:'var(--fb)',background:'rgba(74,122,203,0.15)'}},['Borsa']);
-      bagBtn.title='Rimuovi dalla Borsa Conservante';
-      bagBtn.addEventListener('click',()=>{C.mi[i].bagOfHolding=false;save();render();});
-      row.appendChild(bagBtn);
-    } else {
-      const bagBtn=mk('span',{style:{color:'var(--tk)',fontSize:'11px',cursor:'pointer',border:'1px solid var(--border)',borderRadius:'8px',padding:'1px 6px',whiteSpace:'nowrap',fontFamily:'var(--fb)'}},['Zaino']);
-      bagBtn.title='Metti nella Borsa Conservante';
-      bagBtn.addEventListener('click',()=>{C.mi[i].bagOfHolding=true;save();render();});
-      row.appendChild(bagBtn);
+    testa.appendChild(nm);
+    const dati=mk('div',{cls:'og-dati'});
+    if(item.rarity)dati.appendChild(mk('span',{cls:'om-rar om-'+String(item.rarity).replace(/[ _]/g,'-')},[RARITA[item.rarity]||item.rarity]));
+    if(item.type)dati.appendChild(mk('span',{},[item.type]));
+    if(item.bagOfHolding)dati.appendChild(mk('span',{cls:'og-borsa'},['nella borsa conservante']));
+    testa.appendChild(dati);
+    if(item.requiresAttunement){
+      const b=mk('button',{cls:'sm '+(item.attuned?'gold':'ghost'),'aria-pressed':item.attuned?'true':'false'},[item.attuned?'Sintonizzato':'Sintonizza']);
+      b.addEventListener('click',()=>{C.mi[i].attuned=!item.attuned;save();render();});
+      testa.appendChild(b);
     }
-    row.appendChild(BTN('✕',()=>{C.mi.splice(i,1);save();render();},'ghost sm'));
-    mgCard.appendChild(row);
+    const borsa=mk('button',{cls:'ghost sm',title:item.bagOfHolding?'Togli dalla borsa conservante':'Metti nella borsa conservante'},[item.bagOfHolding?'Nello zaino':'Nella borsa']);
+    borsa.addEventListener('click',()=>{C.mi[i].bagOfHolding=!item.bagOfHolding;save();render();});
+    testa.appendChild(borsa);
+    r.appendChild(testa);
+    mgCard.appendChild(r);
   });
-  if(!(C.mi||[]).length)mgCard.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'12px',textAlign:'center',padding:'8px'}},['Nessun oggetto — clicca + per aggiungere']));
+  if(!(C.mi||[]).length)mgCard.appendChild(mk('p',{cls:'og-vuoto'},['Nessun oggetto magico. Cercalo nell\'elenco SRD qui sopra o aggiungilo a mano (anche quelli regalati dal master).']));
+  const sintMod=mk('label',{cls:'om-quante'},['Sintonie massime ',NI(slots,v=>{C.ats=v;save();render();},0,10,{})]);
+  mgCard.appendChild(sintMod);
   p.appendChild(mgCard);
 
   // Sezioni generali
-  function genSec(title,key,fields,def){
-    const allItems=(C[key]||[]);
-    const items=allItems
-      .map((it,i)=>({it,i}))
+  // Lo zaino, come gli elenchi di Pocket GM Screen: una tessera sola, un gruppo per categoria
+  // (solo quelle con qualcosa dentro), righe da leggere; i campi si aprono con Modifica.
+  const SEZ_ZAINO=[
+    ['wea','Armi','Arma',['qty','weight'],{name:'',qty:1,weight:'',desc:''}],
+    ['arm','Armature','Armatura',['weight'],{name:'',weight:'',desc:''}],
+    ['con_','Consumabili','Consumabile',['qty'],{name:'',qty:1,desc:''}],
+    ['val','Oggetti di valore','Oggetto di valore',['qty'],{name:'',qty:1,desc:''}],
+    ['gen','Equipaggiamento','Oggetto',['qty','weight'],{name:'',qty:1,weight:'',desc:''}],
+  ];
+  function rigaOggetto(item,key,i,fields){
+    const aperta=!!item._exp;
+    const r=mk('div',{cls:'og'+(aperta?' aperta':'')});
+    const testa=mk('div',{cls:'og-testa'});
+    const nome=mk('button',{cls:'og-nome',title:item.desc?'Mostra le note':'Modifica'},[item.name||'Senza nome']);
+    nome.addEventListener('click',()=>{C[key][i]._vedi=!item._vedi;save();render();});
+    testa.appendChild(nome);
+    const dati=mk('div',{cls:'og-dati'});
+    if(fields.includes('qty')&&(Number(item.qty)||1)>1)dati.appendChild(mk('span',{cls:'og-qta'},['×'+item.qty]));
+    if(item.weight)dati.appendChild(mk('span',{},[String(item.weight).replace('.',',')+' kg']));
+    if(item.borsa)dati.appendChild(mk('span',{cls:'og-borsa'},['nella borsa conservante']));
+    testa.appendChild(dati);
+    if(fields.includes('qty')){
+      const meno=mk('button',{cls:'og-pm ghost','aria-label':'Uno in meno'},['−']);
+      meno.addEventListener('click',()=>{C[key][i].qty=Math.max(0,(Number(item.qty)||1)-1);save();render();});
+      const piu=mk('button',{cls:'og-pm ghost','aria-label':'Uno in più'},['+']);
+      piu.addEventListener('click',()=>{C[key][i].qty=(Number(item.qty)||1)+1;save();render();});
+      testa.appendChild(mk('div',{cls:'og-qbtn'},[meno,piu]));
+    }
+    const mod=mk('button',{cls:'ghost sm'},[aperta?'Fatto':'Modifica']);
+    mod.addEventListener('click',()=>{C[key][i]._exp=!aperta;save();render();});
+    testa.appendChild(mod);
+    r.appendChild(testa);
+    if(item._vedi&&!aperta&&item.desc)r.appendChild(mk('p',{cls:'og-note'},[item.desc]));
+    if(aperta){
+      const campi=mk('div',{cls:'og-campi'});
+      campi.appendChild(mk('label',{},[mk('span',{},['Nome']),TI(item.name||'',v=>{C[key][i].name=v;save();},'Nome',{})]));
+      if(fields.includes('qty'))campi.appendChild(mk('label',{},[mk('span',{},['Quantità']),NI(item.qty||1,v=>{C[key][i].qty=v;save();},0,undefined,{})]));
+      if(fields.includes('weight'))campi.appendChild(mk('label',{},[mk('span',{},['Peso (kg)']),TI(item.weight||'',v=>{C[key][i].weight=v;save();},'kg',{})]));
+      r.appendChild(campi);
+      const ta=TA(item.desc||'',v=>{C[key][i].desc=v;save();},'Note, proprietà, da dove viene…');ta.className='og-area';ta.removeAttribute('style');
+      r.appendChild(ta);
+      const piede=mk('div',{cls:'og-piede'});
+      piede.appendChild(CHK(!!item.borsa,v=>{C[key][i].borsa=v;save();render();},'Nella borsa conservante'));
+      const via=mk('button',{cls:'ghost sm og-via'},['Elimina']);
+      via.addEventListener('click',()=>{C[key].splice(i,1);save();render();});
+      piede.appendChild(via);
+      r.appendChild(piede);
+    }
+    return r;
+  }
+  const zaino=CARD([LBL('Zaino')]);
+  invSearchInp.removeAttribute('style');invSearchInp.className='og-cerca';invSearchInp.placeholder='Cerca tra gli oggetti';
+  zaino.appendChild(invSearchInp);
+  const aggiungi=mk('div',{cls:'og-aggiungi'});
+  SEZ_ZAINO.forEach(([key,,uno,,def])=>{
+    const b=mk('button',{cls:'sm'},['+ '+uno]);
+    b.addEventListener('click',()=>{if(!C[key])C[key]=[];C[key].push({...def,_exp:true});save();render();});
+    aggiungi.appendChild(b);
+  });
+  zaino.appendChild(aggiungi);
+  let _quanti=0;
+  SEZ_ZAINO.forEach(([key,titolo,,fields])=>{
+    const items=(C[key]||[]).map((it,i)=>({it,i}))
       .filter(({it})=>!invQ||(it.name||'').toLowerCase().includes(invQ)||(it.desc||'').toLowerCase().includes(invQ))
       .sort((a,b)=>(a.it.name||'').localeCompare(b.it.name||'','it'));
-    const card=CARD([ROW([LBL(title),BTN('+ Aggiungi',()=>{C[key].push({...def});save();render();},'sm')],{justifyContent:'space-between',alignItems:'center'})]);
-    if(items.length===0&&invQ){card.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'12px',padding:'6px 0',fontFamily:'var(--fb)'}},[`Nessun risultato per "${invQ}"`]));}
-    items.forEach(({it:item,i})=>{
-      const irow=mk('div',{cls:'irow'});
-      const bcTog=mk('span',{style:{fontSize:'11px',cursor:'pointer',flexShrink:0,color:item.borsa?'var(--bluel)':'var(--tk)',border:'1px solid '+(item.borsa?'var(--bluel)':'var(--border)'),borderRadius:'10px',padding:'1px 6px',whiteSpace:'nowrap',fontFamily:'var(--fb)'}},['Borsa']);
-      bcTog.addEventListener('click',()=>{C[key][i].borsa=!item.borsa;save();render();});
-      const hrow=ROW([
-        TI(item.name||'',v=>{C[key][i].name=v;save();},'Nome',{flex:'1',fontSize:'12px'}),        fields.includes('qty')&&NI(item.qty||1,v=>{C[key][i].qty=v;save();},undefined,undefined,{width:'42px'}),
-        bcTog,
-        BTN(item._exp?'▲':'▼',()=>{C[key][i]._exp=!item._exp;save();render();},'ghost sm'),
-        BTN('✕',()=>{C[key].splice(i,1);save();render();},'ghost sm')
-      ].filter(Boolean));
-      irow.appendChild(hrow);
-      if(item._exp){
-        const exp=mk('div',{style:{marginTop:'5px',display:'flex',flexDirection:'column',gap:'4px'}});
-        if(fields.includes('weight'))exp.appendChild(DIV([LBL('Peso (kg)'),TI(item.weight||'',v=>{C[key][i].weight=v;save();},'kg',{})]));
-        exp.appendChild(DIV([LBL('Note'),(()=>{
-          const ta=TA(item.desc||'',v=>{C[key][i].desc=v;save();},'Note...');
-          ta.addEventListener('input',ev=>{
-            C[key][i].desc=ev.target.value;
-            clearTimeout(ta._t);ta._t=setTimeout(()=>save(),800);
-          });
-          return ta;
-        })()]));
-
-        irow.appendChild(exp);
-      }
-      card.appendChild(irow);
-    });
-    return card;
-  }
-  p.appendChild(genSec('Armi','wea',['qty','weight'],{name:'',qty:1,weight:'',desc:''}));
-  p.appendChild(genSec('Armature','arm',['weight'],{name:'',weight:'',desc:''}));
-  p.appendChild(genSec('Consumabili','con_',['qty'],{name:'',qty:1,desc:''}));
-  p.appendChild(genSec('Oggetti di Valore','val',['qty'],{name:'',qty:1,desc:''}));
-  p.appendChild(genSec('Inventario','gen',['qty','weight'],{name:'',qty:1,weight:'',desc:''}));
+    if(!items.length)return;
+    _quanti+=items.length;
+    zaino.appendChild(mk('h4',{cls:'og-gruppo'},[titolo,mk('span',{},[String(items.length)])]));
+    items.forEach(({it,i})=>zaino.appendChild(rigaOggetto(it,key,i,fields)));
+  });
+  if(!_quanti)zaino.appendChild(mk('p',{cls:'og-vuoto'},[invQ?'Nessun oggetto trovato.':'Lo zaino è vuoto: aggiungi qualcosa con i pulsanti qui sopra o dall\'elenco SRD.']));
+  p.appendChild(zaino);
 
   // ── Borsa Conservante — raccoglie tutti gli oggetti flaggati ──
   const bagItems=[];
@@ -3739,7 +3756,7 @@ function pgInventory(){
       bagCard.appendChild(row);
     });
   }
-  p.appendChild(bagCard);
+  if(bagItems.length)p.appendChild(bagCard); // la borsa compare solo quando c'è dentro qualcosa
 
   return p;
 }

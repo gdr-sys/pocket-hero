@@ -465,3 +465,48 @@ html body .inc-cat { width: auto !important; min-height: 34px; padding: 4px 10px
 .pv-campi label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--testo-quieto); }
 html body .pv-area { width: 100%; min-height: 140px; margin-top: 10px; font-size: 1rem !important; line-height: 1.55; }
 .pv-via { margin-top: 8px; color: var(--pericolo) !important; }
+
+/* Inventario */
+.mo-griglia { display: flex; flex-direction: column; gap: 6px; }
+.mo-riga, .mo-testa { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 8px; align-items: center; }
+.mo-griglia.con-borsa .mo-riga, .mo-griglia.con-borsa .mo-testa { grid-template-columns: minmax(0, 1fr) 110px 110px; }
+.mo-testa span { font-size: .8rem; font-weight: 600; color: var(--testo-quieto); text-align: center; }
+.mo-nome { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.mo-nome small { color: var(--testo-quieto); font-weight: 500; }
+.mo-dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.mo-pp { background: #c9cbe0; } .mo-gp { background: #d9b24a; } .mo-ep { background: #a9c0b8; } .mo-sp { background: #b9bcc2; } .mo-cp { background: #c47a4a; }
+html body .mo-riga input { min-height: 40px; text-align: center; font-size: 1.05rem !important; }
+.mo-tot { margin: 10px 0 0; color: var(--testo-quieto); font-size: .9rem; }
+.og-aggiungi { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.og-gruppo { display: flex; align-items: center; gap: 8px; margin: 18px 0 2px; font: 700 .85rem var(--font-testo); color: var(--testo-quieto); }
+.og-gruppo span { font-weight: 600; opacity: .8; }
+.og { padding: 10px 0; border-top: 1px solid var(--filo); }
+.og-gruppo + .og { border-top: 0; }
+.og-testa { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.og-nome { flex: 0 1 auto; padding: 0; min-height: 0; background: none; border: 0; color: var(--testo); font: 600 1.02rem/1.3 var(--font-testo); text-align: left; }
+.og-nome:hover { background: none; color: var(--ac-testo); }
+.og-dati { display: flex; flex-wrap: wrap; gap: 4px 10px; flex: 1; font-size: .86rem; color: var(--testo-quieto); }
+.og-qta { font-weight: 700; color: var(--testo-medio); }
+.og-borsa { color: var(--bluel); }
+.og-qbtn { display: flex; gap: 4px; }
+.og-pm { width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 50%; font-size: 1.05rem; }
+.og-note { margin: 6px 0 0; font-size: .95rem; line-height: 1.55; color: var(--testo-medio); white-space: pre-wrap; max-width: 70ch; }
+.og-campi { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; }
+.og-campi label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--testo-quieto); }
+html body .og-area { width: 100%; min-height: 90px; margin-top: 10px; font-size: .98rem !important; }
+.og-piede { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.og-via { color: var(--pericolo) !important; }
+.og-vuoto { margin: 10px 0 0; color: var(--testo-quieto); }
+.og-indossato { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.og-indossato span { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 14px; background: color-mix(in oklch, var(--testo) 6%, transparent); font: 400 1.2rem/1.2 var(--font-titoli); }
+.og-indossato small { font: 600 .8rem var(--font-testo); color: var(--testo-quieto); }
+.om-sint { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: .9rem; color: var(--testo-quieto); }
+.om-sint strong { color: var(--testo); margin-right: 4px; }
+.om-sint strong.troppe { color: var(--pericolo); }
+.om-pallino { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ac); }
+.om-pallino.on { background: var(--ac); }
+.om-rar { font-weight: 600; }
+.om-non-comune { color: oklch(72% .14 150); } .om-raro { color: oklch(72% .12 250); } .om-molto-raro { color: oklch(72% .14 310); } .om-leggendario { color: oklch(78% .14 80); }
+[data-theme="light"] .om-non-comune { color: oklch(45% .14 150); } [data-theme="light"] .om-raro { color: oklch(45% .12 250); } [data-theme="light"] .om-molto-raro { color: oklch(45% .14 310); } [data-theme="light"] .om-leggendario { color: oklch(50% .14 70); }
+.om-quante { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: .85rem; color: var(--testo-quieto); font-weight: 600; }
+html body .og-cerca { width: 100%; min-height: 42px; border-radius: 999px !important; padding: 8px 16px !important; margin: 4px 0 10px; }

@@ -23,7 +23,7 @@ const Diario = (() => {
   const prepara = () => {
     if (!Array.isArray(C.notes)) C.notes = [];
     if (!Array.isArray(C.noteTags)) C.noteTags = [
-      { name: 'Sessione', color: '#4a7acb' }, { name: 'Lore', color: '#8a50c0' },
+      { name: 'Sessione', color: '#4a7acb' },
       { name: 'To Do', color: '#e8a030' }, { name: 'Altro', color: '#6a8060' },
     ];
   };
