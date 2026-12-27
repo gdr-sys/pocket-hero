@@ -304,6 +304,12 @@ const DmToolkitSync=(()=>{
       car:{str:C.str||10,dex:C.dex||10,con:C.con||10,int:C.int||10,wis:C.wis||10,cha:C.cha||10},
       ts:Object.keys(NOMI).filter(k=>(C.sp||{})[k]).map(k=>NOMI[k]+' '+fm(S[k]+pb+((C.spBonus||{})[k]||0))).join(', '),
       abilita:Object.keys(sk).filter(k=>sk[k].p||sk[k].e).sort().map(k=>k.charAt(0).toUpperCase()+k.slice(1)+' '+fm(skB(k))).join(', '),
+      // Lingue e resistenze: il master le vede nel Party
+      lingue:String(C.lang||'').trim(),
+      scurovisione:Number(C.dkv)?metri(C.dkv):'',
+      resistenze:(C.resistances||[]).join(', '),
+      immunita:(C.immunities||[]).join(', '),
+      vulnerabilita:(C.vulnerabilities||[]).join(', '),
       edizione:C.baseEdition||'2014',
       app:'Pocket Hero',
     };
