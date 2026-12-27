@@ -3731,28 +3731,7 @@ function pgInventory(){
 function pgPersonality(){
   const p=mk('div',{cls:'page'});
 
-  // Character image
-  const imgCard=CARD([]);
-  const imgContainer=mk('div',{style:{textAlign:'center',marginBottom:'8px'}});
-  if(C.img){
-    const imgEl=mk('img',{src:C.img,style:{maxWidth:'100%',maxHeight:'200px',borderRadius:'8px',border:'2px solid var(--border)',objectFit:'cover'}});
-    imgContainer.appendChild(imgEl);
-    imgContainer.appendChild(mk('br'));
-    imgContainer.appendChild(BTN('Rimuovi',()=>{C.img='';save();render();},'ghost sm',{marginTop:'6px'}));
-  } else {
-    imgContainer.appendChild(mk('div',{style:{width:'100%',height:'120px',border:'2px dashed var(--border)',borderRadius:'8px',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--tk)',fontFamily:'var(--fb)',fontSize:'13px',cursor:'pointer'}},['Carica immagine personaggio']));
-  }
-  const fileInp=mk('input',{type:'file',accept:'image/*',style:{display:'none',width:'auto'}});
-  fileInp.addEventListener('change',ev=>{
-    const f=ev.target.files[0];if(!f)return;
-    const reader=new FileReader();
-    reader.onload=e=>{C.img=e.target.result;save();render();};
-    reader.readAsDataURL(f);
-  });
-  imgContainer.addEventListener('click',()=>fileInp.click());
-  imgCard.appendChild(imgContainer);
-  imgCard.appendChild(fileInp);
-  p.appendChild(imgCard);
+  p.appendChild(Ritratto.tessera()); // js/ritratto.js
 
   const fields=[['Aspetto','app','Come appare: altezza, viso, segni particolari…'],['Tratti della personalità','pt',''],['Ideali','id',''],['Legami','bo',''],['Difetti','fl',''],['Storia','bs','La storia del tuo personaggio...'],['Note libere','nt','']];
   fields.forEach(([label,key,ph])=>{

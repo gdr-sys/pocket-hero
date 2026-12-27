@@ -101,3 +101,15 @@ textarea.bs-testo { width: 100%; min-height: 84px; resize: vertical; line-height
 .bs-progetto input { flex: 1; }
 .bs-progetto.fatto input { text-decoration: line-through; color: var(--testo-quieto); }
 @media (max-width: 560px) { .bs-due { grid-template-columns: 1fr; } .bs-voce-testa { flex-wrap: wrap; } .bs-voce-testa input { flex: 1 1 40%; } }
+
+/* ── Il ritratto (js/ritratto.js) ── */
+.rt { display: grid; grid-template-columns: minmax(150px, 260px) minmax(0, 1fr); gap: 24px; align-items: center; }
+.rt-faccia { position: relative; border-radius: 16px; overflow: hidden; background: var(--fondo-alto); }
+.rt-faccia img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 18%; }
+.rt-faccia .rt-esempio { opacity: .55; }
+.rt-faccia span { position: absolute; left: 10px; bottom: 10px; padding: 4px 12px; border-radius: 999px; background: var(--fondo); color: var(--testo); font-size: .9rem; font-weight: 600; }
+.rt-testo h2 { margin: 0 0 8px; font: 400 1.7rem/1.15 var(--font-titoli); color: var(--testo); overflow-wrap: anywhere; }
+.rt-testo p { margin: 0 0 16px; max-width: 52ch; color: var(--testo-medio); font-size: 1rem; line-height: 1.55; }
+.rt-tasti { display: flex; flex-wrap: wrap; gap: 8px; }
+.rt-tasti button { min-height: 44px; }
+@media (max-width: 560px) { .rt { grid-template-columns: minmax(0, 1fr); gap: 16px; } .rt-faccia img { aspect-ratio: 1; } .rt-faccia .rt-esempio { aspect-ratio: 16 / 10; } }
