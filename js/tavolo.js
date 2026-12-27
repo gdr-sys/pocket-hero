@@ -36,9 +36,13 @@ const Tavolo = (() => {
     const righe = [];
     if (doni.length) righe.push(riga('Il master ti ha dato qualcosa', doni.length > 1 ? doni.length + ' doni da prendere' : (descrDono(doni[0]) || 'Un dono da prendere'), 'Vedi', apriDoni));
     if (nuovi.length && !sulMaster) righe.push(riga(nuovi.length > 1 ? 'Hai ' + nuovi.length + ' messaggi dal master' : 'Hai un messaggio dal master', 'Solo tu puoi leggerlo', 'Leggi', () => { PG = 'world'; if (Mondo.vai) Mondo.vai('master'); render(); window.scrollTo(0, 0); }));
+    if (typeof Negozio !== 'undefined') Negozio.nuovi().forEach(n => righe.push(riga('È aperto un negozio', [n.nome, n.luogo].filter(Boolean).join(', '), 'Entra', () => Negozio.apri(n.id))));
+    const docs = sulMaster ? [] : documentiNuovi();
+    if (docs.length) righe.push(riga(docs.length > 1 ? 'Il master ti mostra ' + docs.length + ' documenti' : 'Il master ti mostra un documento', docs.map(d => d.nome).filter(Boolean).join(', '), 'Leggi', () => { PG = 'world'; Mondo.vai('master'); if (docs.length === 1 && Mondo.apriVoce) Mondo.apriVoce(docs[0].id); segnaVisti(docs.map(d => 'doc:' + d.id + ':' + d.at)); render(); window.scrollTo(0, 0); }));
     if (!righe.length) return null;
     return mk('div', { cls: 'tv-avvisi' }, righe);
   }
+  const documentiNuovi = () => { const s = S(), c = s && s.condivisi(), v = visti(); return elenco(c || {}).filter(d => d.tipo === 'Documento' && !v.has('doc:' + d.id + ':' + d.at)); };
   function riga(titolo, sotto, azione, fn) {
     const b = mk('button', { cls: 'gold tv-avviso-btn' }, [azione]);
     b.addEventListener('click', fn);
@@ -277,5 +281,5 @@ const Tavolo = (() => {
     } catch (e) {}
   }
 
-  return { avvisi, apriDoni, blocchiMaster, nuoviMessaggi, quantiRiassunti, borsa };
+  return { avvisi, metti, segnaVisti, apriDoni, blocchiMaster, nuoviMessaggi, quantiRiassunti, borsa };
 })();

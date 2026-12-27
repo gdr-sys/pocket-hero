@@ -362,7 +362,7 @@ const DmToolkitSync=(()=>{
     _listenerHandler=(snap)=>{const primo=!_vivo;_vivo=true;const val=snap.val();
       // Quello che il master mostra: solo in memoria, mai salvato nella scheda
       const cond=JSON.stringify((val&&val.condivisi)||{});
-      if(cond!==_condivisiJson){_condivisiJson=cond;_condivisi=(val&&val.condivisi)||{};if(PG==='world'){try{render();}catch(e){}}}
+      if(cond!==_condivisiJson){_condivisiJson=cond;_condivisi=(val&&val.condivisi)||{};_avvisa();}
       const posta={doni:(val&&val.doni)||{},messaggi:(val&&val.messaggi)||{}},pj=JSON.stringify(posta);
       if(pj!==_postaJson){_postaJson=pj;_posta=posta;_avvisa();}
       _applyIncoming(val);if(primo&&PG==='settings'){try{render();}catch(e){}}};
@@ -377,6 +377,7 @@ const DmToolkitSync=(()=>{
   // Qualcosa è cambiato dal master o dal gruppo: ridisegna senza rubare il campo a chi sta scrivendo
   let _attesa=false;
   const _avvisa=()=>{
+    try{if(typeof Negozio!=='undefined')Negozio.aggiorna();}catch(e){}
     if(typeof render!=='function')return;
     const a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&document.getElementById('content')?.contains(a)){
@@ -3329,6 +3330,7 @@ function pgInventory(){
   coinsCard.appendChild(mk('p',{cls:'mo-tot'},['In tutto: '+(Math.round(tot*100)/100).toLocaleString('it-IT')+' mo']));
   p.appendChild(coinsCard);
   // Borsa del gruppo (solo se la scheda è collegata a una campagna di Pocket GM Screen)
+  if(typeof Negozio!=='undefined'){const ng=Negozio.tessera();if(ng)p.appendChild(ng);}
   if(typeof Tavolo!=='undefined'){const bg=Tavolo.borsa();if(bg)p.appendChild(bg);}
 
   // ── Aggiungi dal Database (equipaggiamento + oggetti magici SRD 2014/2024) ──

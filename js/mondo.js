@@ -152,17 +152,23 @@ const Mondo = (() => {
       if (!voci.length) { if (!altri) p.appendChild(h('div', { class: 'mw-vuoto' }, [h('p', { text: 'Il master non ti ha ancora mostrato niente. Quando ti fa vedere un personaggio, un luogo o una fazione, ti scrive o ti manda il riassunto di una sessione, lo trovi qui.' })])); return; }
       if (altri) p.appendChild(h('h3', { class: 'tv-sez-titolo', text: 'Quello che ti ha mostrato' }));
       p.appendChild(h('p', { class: 'mw-dm-spiega', text: 'Te li mostra il master da Pocket GM Screen. Si vedono solo con internet e non restano nella scheda.' }));
+      const docs = voci.filter(x => x.v.tipo === 'Documento'), altre = voci.filter(x => x.v.tipo !== 'Documento');
+      if (typeof Tavolo !== 'undefined') Tavolo.segnaVisti(docs.map(x => 'doc:' + x.k + ':' + x.v.at));
+      [[docs, 'Documenti'], [altre, docs.length ? 'Persone, luoghi e cose' : '']].filter(([l]) => l.length).forEach(([lista, titolo]) => {
+      if (titolo) p.appendChild(h('h3', { class: 'tv-sez-titolo', text: titolo }));
       const mazzo = h('div', { class: 'mw-mazzo' });
-      voci.forEach(({ k, v }) => mazzo.appendChild(h('button', { type: 'button', class: 'mw-carta' + (v.immagine ? ' mw-carta-img' : ''), style: '--th:20', onclick: () => { aperto = k; ridisegna(); window.scrollTo(0, 0); } }, [
+      lista.forEach(({ k, v }) => mazzo.appendChild(h('button', { type: 'button', class: 'mw-carta' + (v.immagine ? ' mw-carta-img' : ''), style: '--th:20', onclick: () => { aperto = k; ridisegna(); window.scrollTo(0, 0); } }, [
         v.immagine ? h('img', { class: 'mw-dm-img', src: v.immagine, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('span', { class: 'mw-mono', 'aria-hidden': 'true', text: iniziale(v.nome) }),
         h('span', { class: 'mw-indice', text: v.tipo || 'Dal master' }),
         h('span', { class: 'mw-nome', text: v.nome || 'Senza nome' }),
         (v.campi && v.campi[0]) ? h('span', { class: 'mw-sotto', text: v.campi[0].testo }) : (v.nota ? h('span', { class: 'mw-sotto', text: v.nota }) : null),
       ])));
       p.appendChild(mazzo);
+      });
       return;
     }
     const torna = h('button', { type: 'button', class: 'mw-torna', onclick: () => { aperto = null; ridisegna(); } }, [h('span', { 'aria-hidden': 'true', text: '‹' }), ' Dal master']);
+    if (v.tipo === 'Documento') { documento(p, v, torna); return; }
     const faccia = v.immagine
       ? h('div', { class: 'mw-faccia mw-faccia-img' }, [h('img', { src: v.immagine, alt: 'Immagine di ' + (v.nome || ''), referrerpolicy: 'no-referrer' })])
       : h('div', { class: 'mw-faccia', style: '--th:20', 'aria-hidden': 'true' }, [h('span', { class: 'mw-iniz', text: iniziale(v.nome) })]);
@@ -172,6 +178,24 @@ const Mondo = (() => {
     (v.campi || []).forEach(c => testi.appendChild(h('section', { class: 'mw-sez' }, [h('h3', { text: c.et }), h('div', { text: c.testo })])));
     if (!v.nota && !(v.campi || []).length) testi.appendChild(h('p', { class: 'mw-nessuno', text: 'Il master ti ha mostrato solo il nome.' }));
     p.appendChild(testi);
+  }
+
+  // Una lettera, una taglia, un avviso: il foglio intero, che si ingrandisce con un tocco
+  function documento(p, v, torna) {
+    const d = h('div', { class: 'dm-doc' }, [torna, h('h2', { text: v.nome || 'Documento' })]);
+    if (v.immagine) {
+      const b = h('button', { type: 'button', class: 'dm-foglio', 'aria-label': 'Ingrandisci ' + (v.nome || 'il documento'), onclick: () => {
+        const chiudi = () => { g.remove(); document.removeEventListener('keydown', esc); b.focus(); }, esc = e => { if (e.key === 'Escape') chiudi(); };
+        const x = h('button', { type: 'button', class: 'gold', onclick: chiudi }, ['Chiudi']);
+        const g = h('div', { class: 'dm-grande', role: 'dialog', 'aria-label': v.nome || 'Documento' }, [h('img', { src: v.immagine, alt: v.nome || '', referrerpolicy: 'no-referrer' }), x]);
+        document.body.appendChild(g); document.addEventListener('keydown', esc); x.focus();
+      } }, [h('img', { src: v.immagine, alt: v.nome || '', referrerpolicy: 'no-referrer' })]);
+      d.appendChild(b);
+    }
+    const testi = h('div', { class: 'mw-testi' });
+    if (v.nota) testi.appendChild(h('section', { class: 'mw-sez mw-dm-nota' }, [h('h3', { text: 'Dal master' }), h('div', { text: v.nota })]));
+    (v.campi || []).forEach(c => testi.appendChild(h('section', { class: 'mw-sez' }, [h('h3', { text: c.et }), h('div', { text: c.testo })])));
+    d.appendChild(testi); p.appendChild(d);
   }
 
   function pagina() {
@@ -184,7 +208,7 @@ const Mondo = (() => {
     return p;
   }
   const vai = s => { sez = s; aperto = null; modifica = false; try { Diario.chiudi(); } catch (e) {} };
-  return { pagina, vai, sezione: () => sez };
+  return { pagina, vai, apriVoce: k => { aperto = k; }, sezione: () => sez };
 })();
 
 // La scheda chiama pgWorld() per la pagina Mondo
