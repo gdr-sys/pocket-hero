@@ -6,6 +6,7 @@
 //     li prendi con un tocco e finiscono nella scheda
 //   - messaggi segreti solo per te (pg_live/<pg>/messaggi)
 //   - riassunti delle sessioni per tutto il gruppo (pg_live/_gruppo/riassunti)
+//   - regole del tavolo scelte dal master (pg_live/_gruppo/regole)
 //   - la borsa del gruppo: monete e oggetti comuni (pg_live/_gruppo/borsa)
 // Tutto passa solo con internet. Nella scheda resta solo quello che prendi
 // tu (PE, monete, oggetti) o che copi nel diario.
@@ -139,6 +140,19 @@ const Tavolo = (() => {
       p.appendChild(sez);
       segnaVisti(msg.map(m => m.id));
     }
+    // Regole della casa, aspettative, linee e veli: quello che il master ha scelto di far leggere
+    const reg = gr && gr.regole;
+    if (reg) {
+      n++;
+      const det = mk('details', { cls: 'tv-ria tv-regole' }, [mk('summary', {}, [mk('b', {}, ['Regole del tavolo']), reg.at ? mk('span', { cls: 'tv-quando' }, [quando(reg.at)]) : null])]);
+      const riga = (t, v) => det.appendChild(mk('p', { cls: 'tv-ria-testo' }, [mk('b', {}, [t + ' ']), v]));
+      if (reg.note) det.appendChild(mk('div', { cls: 'tv-ria-testo' }, [reg.note]));
+      Object.values(reg.aspettative || {}).forEach(x => riga(x.nome + ':', x.valore));
+      if (reg.linee) riga('Linee, non compaiono mai:', Object.values(reg.linee).join(', '));
+      if (reg.veli) riga('Veli, solo fuori scena:', Object.values(reg.veli).join(', '));
+      Object.values(reg.strumenti || {}).forEach(x => riga(x.nome + '.', x.testo));
+      p.appendChild(mk('section', { cls: 'tv-sez' }, [mk('h3', { cls: 'tv-sez-titolo' }, ['Al tavolo']), det]));
+    }
     const ria = gr ? elenco(gr.riassunti) : [];
     if (ria.length) {
       n += ria.length;
@@ -161,7 +175,7 @@ const Tavolo = (() => {
     return n;
   }
   const nuoviMessaggi = () => { const s = S(), p = s && s.posta(); if (!p) return 0; const v = visti(); return elenco(p.messaggi).filter(m => !v.has(m.id)).length; };
-  const quantiRiassunti = () => { const s = S(), g = s && s.gruppo(); return g ? Object.keys(g.riassunti || {}).length : 0; };
+  const quantiRiassunti = () => { const s = S(), g = s && s.gruppo(); return g ? Object.keys(g.riassunti || {}).length + (g.regole ? 1 : 0) : 0; };
 
   // ── Borsa del gruppo (in Inventario) ──
   function borsa() {
