@@ -1,0 +1,18 @@
+/* Pocket Hero — © 2026 Noemi Marcolini. */
+/* Cosa posso fare: le azioni divise in Combattimento (js/azioni.js) */
+.az-a { --az: #c4473a; } .az-ab { --az: #c07a16; } .az-r { --az: #7a5cc0; } .az-m { --az: #2f8a5b; }
+.az-schede { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 4px; }
+.az-scheda { min-height: 48px; padding: 6px 8px; border: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: .92rem; font-weight: 600; line-height: 1.15; color: var(--testo); background: color-mix(in oklch, var(--az) 18%, transparent); }
+.az-scheda.attiva { background: var(--az); color: #fff; }
+.az-ab.az-scheda.attiva { background: #9a5f0c; }
+.az-conta { font-size: .8rem; font-variant-numeric: tabular-nums; opacity: .85; }
+.az-gruppo { margin: 14px 0 2px; font: 700 .86rem var(--font-testo); color: var(--testo-medio); letter-spacing: 0; text-transform: none; }
+.az-riga { width: 100%; min-height: 48px; padding: 9px 4px; display: flex; align-items: center; justify-content: space-between; gap: 14px; text-align: left; background: none; border: 0; border-radius: 0; border-bottom: 1px solid var(--filo); color: var(--testo); position: relative; font-weight: 400; }
+.az-riga:hover { background: color-mix(in oklch, var(--testo) 5%, transparent); }
+.az-nome { font-size: 1.02rem; font-weight: 600; }
+.az-sotto { font-size: .86rem; color: var(--testo-quieto); text-align: right; flex-shrink: 0; max-width: 45%; }
+.az-det { padding: 10px 4px 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--filo); }
+.az-det p { margin: 0; line-height: 1.55; color: var(--testo); white-space: pre-wrap; max-width: 65ch; }
+.az-det button { min-height: 44px; padding: 8px 20px; }
+@media (max-width: 560px) { .az-schede { grid-template-columns: 1fr 1fr; } }
+.az-altre { min-height: 44px; margin-top: 12px; padding: 8px 18px; font-size: .92rem; }
