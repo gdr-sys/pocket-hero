@@ -2590,6 +2590,9 @@ function pgCombat(){
     p.appendChild(card);
   })();
 
+  // ── Cosa posso fare: azione, azione bonus, reazione, movimento (js/azioni.js) ──
+  if(typeof Azioni!=='undefined')p.appendChild(Azioni.tessera());
+
   // ── Attacchi con Armi ──
   function atkSection(list,key,title){
     const sec=mk('div',{cls:'card'});
