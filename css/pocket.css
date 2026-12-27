@@ -630,3 +630,11 @@ html body .cm-codice { flex: 1 1 160px; min-height: 44px; text-align: center; fo
 .at-ess.on { background: var(--ac); color: var(--sul-ac); border-color: var(--ac); }
 .lv-priv { display: grid; gap: 6px; margin-bottom: 10px; }
 .lv-priv textarea { resize: vertical; min-height: 56px; }
+
+/* Incantesimi sul telefono: nome e dati a tutta larghezza, comandi sulla riga sotto (prima si coprivano) */
+@media (max-width: 560px) {
+  .inc { flex-wrap: wrap; }
+  .inc .inc-centro { flex: 1 1 calc(100% - 40px); }
+  .inc .inc-destra { flex: 1 0 100%; padding-left: 34px; justify-content: flex-start; }
+  .inc .inc-cat { flex: 1 1 0; min-width: 0; width: auto; }
+}

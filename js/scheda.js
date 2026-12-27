@@ -3214,7 +3214,7 @@ function pgSpells(){
 
   nInp.addEventListener('blur',()=>setTimeout(()=>suggestDiv.style.display='none',200));
 
-  const lvSel=mk('select',{style:{background:'var(--card)',border:'1px solid var(--border)',color:'var(--text)',borderRadius:'4px',padding:'4px',fontSize:'12px',width:'80px'}});
+  const lvSel=mk('select',{style:{background:'var(--card)',border:'1px solid var(--border)',color:'var(--text)',borderRadius:'4px',padding:'4px',fontSize:'12px',width:'130px'}});
   lvSel.appendChild(mk('option',{value:'0'},['Trucchetto']));
   for(let l=1;l<=9;l++)lvSel.appendChild(mk('option',{value:String(l)},['Lv '+l]));
   lvSel.addEventListener('change',ev=>newLv=Number(ev.target.value));
@@ -3237,7 +3237,7 @@ function pgSpells(){
       const extra=f==='Classe'?{}:{fonte:f,_apri:true,...(lv>0?{pr:true,usi:{max:1,u:0,ric:'lungo'}}:{})};
       if(lv===0)C.cn.push({n,...extra});else C.sl[lv].push({n,pr:false,...extra});
       nInp.value='';suggestDiv.style.display='none';save();render();
-    },'gold')],{marginTop:'6px',gap:'6px'})
+    },'gold')],{marginTop:'6px',gap:'6px',flexWrap:'wrap'})
   ]));
 
   // Barra ricerca incantesimi
