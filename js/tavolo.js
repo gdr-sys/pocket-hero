@@ -4,7 +4,7 @@
 // quando la scheda è collegata al codice della campagna:
 //   - doni: PE, monete e oggetti che il master ti dà (pg_live/<pg>/doni);
 //     li prendi con un tocco e finiscono nella scheda
-//   - messaggi segreti solo per te (pg_live/<pg>/messaggi)
+//   - messaggi segreti solo per te, anche con un'immagine (pg_live/<pg>/messaggi)
 //   - riassunti delle sessioni per tutto il gruppo (pg_live/_gruppo/riassunti)
 //   - regole del tavolo scelte dal master (pg_live/_gruppo/regole)
 //   - la borsa del gruppo: monete e oggetti comuni (pg_live/_gruppo/borsa)
@@ -119,6 +119,19 @@ const Tavolo = (() => {
   }
   const daChi = da => da === 'il master' ? 'messo dal master' : 'messo da ' + da;
 
+  // L'immagine mandata solo a te: un tocco e si vede intera
+  function figura(src) {
+    const foto = alt => mk('img', { src, alt, referrerpolicy: 'no-referrer' });
+    const b = mk('button', { type: 'button', cls: 'tv-figura', 'aria-label': 'Ingrandisci l\'immagine' }, [foto('Immagine mandata dal master')]);
+    b.addEventListener('click', () => {
+      const chiudi = () => { g.remove(); document.removeEventListener('keydown', esc); b.focus(); }, esc = e => { if (e.key === 'Escape') chiudi(); };
+      const x = BTN('Chiudi', chiudi, 'gold');
+      const g = mk('div', { cls: 'dm-grande tv-intera', role: 'dialog', 'aria-label': 'Immagine' }, [foto('Immagine mandata dal master'), x]);
+      document.body.appendChild(g); document.addEventListener('keydown', esc); x.focus();
+    });
+    return b;
+  }
+
   // ── Dal master (nel Diario): messaggi e riassunti, sopra le voci mostrate ──
   function blocchiMaster(p) {
     const s = S(); if (!s) return 0;
@@ -132,7 +145,8 @@ const Tavolo = (() => {
       msg.forEach(m => {
         const card = mk('div', { cls: 'tv-msg' + (v.has(m.id) ? '' : ' nuovo') }, [
           mk('div', { cls: 'tv-quando' }, [(v.has(m.id) ? '' : 'Nuovo · ') + quando(m.at)]),
-          mk('div', { cls: 'tv-msg-testo' }, [m.testo || '']),
+          m.testo ? mk('div', { cls: 'tv-msg-testo' }, [m.testo]) : null,
+          /^https?:\/\//.test(m.immagine || '') ? figura(m.immagine) : null,
         ]);
         const del = BTN('Elimina', async () => {
           if (!confirm('Eliminare questo messaggio? Non si potrà più leggere, né qui né sugli altri tuoi dispositivi.')) return;

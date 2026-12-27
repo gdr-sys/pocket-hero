@@ -142,3 +142,9 @@ textarea.bs-testo { width: 100%; min-height: 84px; resize: vertical; line-height
 .dm-foglio { display: block; width: 100%; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: var(--tessera); cursor: zoom-in; } .dm-foglio img { display: block; width: 100%; height: auto; max-height: 78vh; object-fit: contain; }
 .dm-grande { position: fixed; inset: 0; z-index: 2600; overflow: auto; background: rgb(0 0 0 / .92); } .dm-grande img { display: block; margin: auto; width: max(100%, 900px); max-width: none; } @media (min-width: 1100px) { .dm-grande img { width: min(1300px, 100%); } }
 .dm-grande button { position: fixed; right: 16px; top: max(16px, env(safe-area-inset-top)); min-height: 44px; padding: 8px 20px; }
+
+/* Immagine in un messaggio solo per te */
+.tv-figura { padding: 0; border: 0; border-radius: 16px; background: none; overflow: hidden; cursor: pointer; max-width: 100%; }
+.tv-figura img { display: block; max-width: 100%; max-height: 320px; }
+.dm-grande.tv-intera { display: grid; place-items: center; }
+.dm-grande.tv-intera img { width: auto; max-width: 100%; max-height: 100dvh; }
