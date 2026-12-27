@@ -49,8 +49,9 @@ const Menu = (() => {
     const dentroAltro = altre.some(p => p.id === PG);
     nav.innerHTML = princ.map(p => `<button type="button" class="ba-voce" data-pg="${p.id}"${PG === p.id ? ' aria-current="page"' : ''}>${nome(p)}</button>`).join('')
       + (altre.length ? `<div class="ba-gruppo"><button type="button" class="ba-voce" id="ba-altro" aria-haspopup="menu" aria-expanded="false"${dentroAltro ? ' data-dentro' : ''}>Altro ${freccia}</button>`
-        + `<div class="ba-menu" id="ba-menu-altro" role="menu" hidden>${altre.map(p => `<button type="button" role="menuitem" data-pg="${p.id}"${PG === p.id ? ' aria-current="page"' : ''}>${icona(p.id)}<span>${nome(p)}</span></button>`).join('')}</div></div>` : '');
+        + `<div class="ba-menu" id="ba-menu-altro" role="menu" hidden>${altre.map(p => `<button type="button" role="menuitem" data-pg="${p.id}"${PG === p.id ? ' aria-current="page"' : ''}>${icona(p.id)}<span>${nome(p)}</span></button>`).join('')}<button type="button" role="menuitem" data-azione="app"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Altre app Pocket e Ko-fi</span></button></div></div>` : '');
     nav.querySelectorAll('[data-pg]').forEach(b => b.addEventListener('click', () => vai(b.dataset.pg)));
+    nav.querySelector('[data-azione="app"]')?.addEventListener('click', altreApp);
     const altro = nav.querySelector('#ba-altro');
     if (altro) altro.addEventListener('click', ev => {
       ev.stopPropagation();
@@ -97,16 +98,26 @@ const Menu = (() => {
       <div class="mf-azioni">
         <button type="button" class="mf-azione" data-azione="guida"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nuovo personaggio guidato</span></button>
         <button type="button" class="mf-azione" data-azione="tema"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>${document.documentElement.dataset.theme === 'light' ? 'Passa alla notte' : 'Passa al giorno'}</span></button>
+        <button type="button" class="mf-azione" data-azione="app"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Altre app Pocket e Ko-fi</span></button>
       </div>
     </div>`;
     velo.addEventListener('click', ev => { if (ev.target === velo) chiudi(); });
     velo.querySelectorAll('[data-pg]').forEach(b => b.addEventListener('click', () => vai(b.dataset.pg)));
     velo.querySelector('[data-azione="guida"]').addEventListener('click', () => { chiudi(); Guida.apri(false); });
+    velo.querySelector('[data-azione="app"]').addEventListener('click', altreApp);
     velo.querySelector('[data-azione="tema"]').addEventListener('click', () => { cambiaTema(); chiudi(); });
     document.body.appendChild(velo);
     velo.querySelector('.mf-voce')?.focus();
   }
 
+  // I riquadri delle altre app stanno in fondo a ogni pagina: il menu ci porta li'
+  function altreApp() {
+    chiudi();
+    const f = document.querySelector('.app-firma .fam');
+    if (!f) return;
+    f.scrollIntoView({ block: 'center' });
+    f.querySelector('a').focus({ preventScroll: true });
+  }
   function cambiaTema() {
     const chiaro = document.documentElement.dataset.theme === 'light';
     localStorage.setItem('dnd-theme', chiaro ? 'dark' : 'light');
