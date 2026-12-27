@@ -2,7 +2,7 @@
 // Funziona anche senza internet, come Pocket GM Screen: la scheda si apre e si usa offline,
 // i dati restano nel browser; il salvataggio nel cloud riparte quando torna la rete.
 // Cambiare il numero quando cambia l'elenco dei file, cosi' si scarica tutto di nuovo.
-const CACHE_NAME = 'pocket-hero-v15';
+const CACHE_NAME = 'pocket-hero-v16';
 const APP_SHELL = [
   './', './index.html', './manifest.json',
   './css/caratteri.css', './css/scheda.css', './css/pocket.css', './css/guida.css', './css/mondo.css', './css/tavolo.css', './css/azioni.css', './css/famiglia.css',
@@ -41,12 +41,16 @@ const _soloRete = (url) => /drive\.google\.com$|googleusercontent\.com$|supabase
 
 // Prima la rete (sempre l'ultima versione), la copia salvata se la rete manca o e' lenta
 let _lentaFino = 0;
+// Cloudflare accorcia gli indirizzi (/scopri/privacy.html diventa /scopri/privacy). Il browser rifiuta una
+// pagina data dal service worker se e' passata da un rinvio ("Impossibile raggiungere il sito"): va ricopiata.
+const _senzaRinvio = (r) => (r && r.redirected ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: r.headers }) : r);
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (_soloRete(url)) return;
   const richiesta = url.origin === self.location.origin ? fetch(event.request.url, { cache: 'no-cache' }) : fetch(event.request);
-  const rete = richiesta.then((response) => {
+  const rete = richiesta.then(_senzaRinvio).then((response) => {
     if (response.ok || response.type === 'opaque') {
       const copy = response.clone();
       caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
@@ -56,7 +60,7 @@ self.addEventListener('fetch', (event) => {
   rete.catch(() => {});
   const pagina = event.request.mode === 'navigate';
   const dallaCache = () => caches.match(event.request, { ignoreSearch: pagina })
-    .then((cached) => cached || (pagina ? caches.match('./index.html') : undefined));
+    .then((cached) => cached || (pagina ? caches.match('./index.html') : undefined)).then(_senzaRinvio);
   event.respondWith(new Promise((resolve, reject) => {
     let finito = false;
     const usaCache = () => dallaCache().then((cached) => { if (!finito && cached) { finito = true; resolve(cached); } });
