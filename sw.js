@@ -2,9 +2,9 @@
 // Funziona anche senza internet, come Pocket GM Screen: la scheda si apre e si usa offline,
 // i dati restano nel browser; il salvataggio nel cloud riparte quando torna la rete.
 // Cambiare il numero quando cambia l'elenco dei file, cosi' si scarica tutto di nuovo.
-const CACHE_NAME = 'pocket-hero-v17';
+const CACHE_NAME = 'pocket-hero-v18';
 const APP_SHELL = [
-  './', './index.html', './manifest.json',
+  './', './index.html', './privacy', './manifest.json',
   './css/caratteri.css', './css/scheda.css', './css/pocket.css', './css/guida.css', './css/mondo.css', './css/tavolo.css', './css/azioni.css', './css/famiglia.css',
   './icons/famiglia/gm.svg', './icons/famiglia/bestiary.svg', './icons/famiglia/inventory.svg', './icons/famiglia/grimoire.svg',
   './icons/favicon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',

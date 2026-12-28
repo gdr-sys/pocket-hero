@@ -321,7 +321,7 @@ const DmToolkitSync=(()=>{
   const push=()=>{
     clearTimeout(_pushTimer);
     _pushTimer=setTimeout(async()=>{
-      const ok=await _ensureAuth();
+      const ok=(C.dmCampaignCode||'').trim()?await _ensureAuth():false; // senza codice nessun accesso, nemmeno anonimo
       if(!ok)return;
       const ref=_ref();
       if(!ref)return;
@@ -357,7 +357,7 @@ const DmToolkitSync=(()=>{
   // Attiva/riavvia il listener — da chiamare all'avvio e ogni volta che cambia
   // il codice campagna o il nome del personaggio nelle Impostazioni.
   const refreshLink=async()=>{
-    const ok=await _ensureAuth();
+    const ok=(C.dmCampaignCode||'').trim()?await _ensureAuth():false; // senza codice nessun accesso, nemmeno anonimo
     if(_listenerRef&&_listenerHandler){try{_listenerRef.off('value',_listenerHandler);}catch(e){}_listenerRef=null;_listenerHandler=null;}
     if(_grRef&&_grHandler){try{_grRef.off('value',_grHandler);}catch(e){}_grRef=null;_grHandler=null;_gruppo=null;_gruppoJson='';}
     _posta={doni:{},messaggi:{}};_postaJson='';
@@ -404,7 +404,15 @@ const DmToolkitSync=(()=>{
   // spento: nessun codice · attesa: codice messo, Firebase non ha ancora risposto · vivo: collegato davvero
   const stato=()=>!(C.dmCampaignCode||'').trim()?'spento':(_ref()&&_vivo)?'vivo':'attesa';
   const condivisi=()=>(navigator.onLine&&_vivo&&(C.dmCampaignCode||'').trim())?_condivisi:null; // null: senza internet o non collegato
-  return{push,refreshLink,isLinked,stato,condivisi,posta,gruppo,refPg,refGruppo,nomeSlug:_slug};
+  // Toglie dalla campagna del master quello che questi personaggi hanno mandato (serve a «Elimina account»)
+  const togliDalMaster=async(schede)=>{
+    const giro=schede.filter(c=>c&&(c.dmCampaignCode||'').trim()&&_slug(c.name));
+    if(!giro.length)return;
+    clearTimeout(_pushTimer);
+    if(!(await _ensureAuth()))throw new Error('Collegamento con il master non raggiungibile');
+    for(const c of giro)await firebase.database().ref('campagne/'+c.dmCampaignCode.trim().toUpperCase()+'/pg_live/'+_slug(c.name)).remove();
+  };
+  return{togliDalMaster,push,refreshLink,isLinked,stato,condivisi,posta,gruppo,refPg,refGruppo,nomeSlug:_slug};
 })();
 
 // ── HELPERS ──
@@ -5013,10 +5021,12 @@ function pgSettings(){
       BTN('Le Mie Schede',()=>{if(typeof sbSwitchScheda==='function')sbSwitchScheda();},'sm',{style:{flex:'1'}}),
     ],{gap:'6px',marginBottom:'6px'}));
     accountCard.appendChild(BTN('Esci dall\'Account',()=>{if(typeof sbSignOut==='function')sbSignOut();},'ghost sm',{style:{width:'100%',color:'var(--rl)',borderColor:'var(--red)'}}));
+    accountCard.appendChild(BTN('Elimina account',()=>sbChiediElimina(),'ghost sm',{style:{width:'100%',marginTop:'6px'}}));
   } else {
     accountCard.appendChild(mk('div',{style:{color:'var(--tk)',fontSize:'12px',marginBottom:'8px'}},['Non hai fatto l\'accesso: i personaggi restano su questo dispositivo.']));
     accountCard.appendChild(BTN('Accedi con Google',()=>{if(typeof sbSignIn==='function')sbSignIn();},'gold sm',{style:{width:'100%'}}));
   }
+  accountCard.appendChild(mk('a',{cls:'fam-privacy',href:'privacy',target:'_blank',rel:'noopener'},['Privacy e cookie']));
   p.appendChild(accountCard);
 
   // ── Collegamento col master (Pocket GM Screen, canale pg_live) ──

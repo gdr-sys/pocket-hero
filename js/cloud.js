@@ -383,7 +383,7 @@ function sbShowLogin() {
       </div>
       <button class="gold" style="padding:13px 36px;font-family:var(--ft);font-size:13px;letter-spacing:1.5px;margin-top:8px"
         onclick="sbSignIn()">Accedi con Google</button>
-      <div style="color:var(--tk);font-size:11px">I tuoi dati sono privati e accessibili solo da te.</div>
+      <a class="fam-privacy" href="privacy" target="_blank" rel="noopener">Privacy e cookie</a>
     </div>`;
 }
 
@@ -396,6 +396,33 @@ async function sbSignIn() {
     options: { redirectTo: window.location.href }
   });
   if (error) alert('Errore nel login: ' + error.message);
+}
+
+// Elimina account: i dati mandati al master, poi personaggi, armature e account con la funzione
+// elimina_account() del database (scripts/elimina-account.sql), che vale solo per chi la chiama.
+function sbChiediElimina() {
+  if (!sbUser) return;
+  EliminaAccount.chiedi({
+    cancella: ['L’account, che è lo stesso della vecchia Scheda personaggio D&D interattiva.', 'Tutti i personaggi e le armature che hai salvato online.', 'Quello che i tuoi personaggi hanno mandato al master, e il collegamento con la sua campagna.'],
+    resta: ['Solo la scheda aperta adesso, su questo dispositivo. Le altre si perdono: se ti servono, salvale prima in un file.'],
+    messaggio: () => 'Non sono riuscita a eliminare l’account: controlla la connessione e riprova. Se succede ancora, trovi il mio indirizzo in «Privacy e cookie».',
+    esegui: async () => {
+      clearTimeout(sbSaveTimer);
+      const { data, error } = await sb.from('schede').select('data').eq('user_id', sbUser.id);
+      if (error) throw error;
+      await DmToolkitSync.togliDalMaster([C, ...(data || []).map(r => r.data)]);
+      const { error: e2 } = await sb.rpc('elimina_account');
+      if (e2) throw e2;
+    },
+    fatto: async () => {
+      const id = sbUser.id;
+      sbUser = null; sbSchedaId = null; clearTimeout(sbSaveTimer);
+      C.dmCampaignCode = '';
+      try { localStorage.removeItem('dnd5_last_scheda_' + id); localStorage.removeItem('dnd5_cloud_backup'); localStorage.setItem('dnd5', JSON.stringify(C)); } catch (e) {}
+      try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {}
+      location.reload();
+    },
+  });
 }
 
 async function sbSignOut() {
