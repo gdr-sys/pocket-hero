@@ -2,7 +2,7 @@
 
 # Pocket Hero
 
-**La scheda del tuo personaggio, in tasca.** La scheda di D&D 5e, edizioni 2014 e 2024, per chi gioca: creazione guidata passo passo, calcoli automatici, tiri con i dadi dell'app o con i tuoi, e il collegamento dal vivo con il master. Fa parte della famiglia di [Pocket GM Screen](https://pocketgmscreen.pages.dev/), [Pocket Grimoire](https://pocket-grimoire.pages.dev/), [Pocket Bestiary](https://pocket-bestiary.pages.dev/) e [Pocket Inventory](https://pocket-inventory.pages.dev/).
+**La scheda del tuo personaggio, in tasca.** La scheda di D&D 5e, edizioni 2014 e 2024, per chi gioca: creazione guidata passo passo, calcoli automatici, tiri con i dadi dell'app o con i tuoi, e il collegamento dal vivo con il master. Fa parte della famiglia di [Pocket GM Screen](https://pocketgmscreen.pages.dev/), [Pocket Grimoire](https://pocket-grimoire.pages.dev/), [Pocket Bestiary](https://pocket-bestiary.pages.dev/), [Pocket Inventory](https://pocket-inventory.pages.dev/) e [Pocket Scribe](https://pocket-scribe.pages.dev/).
 
 È gratis e senza pubblicità: se ti è utile al tavolo, puoi [offrirmi un caffè su Ko-fi](https://ko-fi.com/noemimarcolini).
 
