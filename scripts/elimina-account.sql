@@ -11,7 +11,7 @@ begin
     raise exception 'Accesso richiesto';
   end if;
   delete from public.schede where user_id = auth.uid();
-  delete from public.user_armory where user_id = auth.uid();
+  delete from public.user_armory where user_id = auth.uid() and is_default = false; -- le armature comuni restano a tutti
   delete from auth.users where id = auth.uid();
 end;
 $$;
