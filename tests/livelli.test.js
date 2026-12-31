@@ -39,10 +39,10 @@ test('attacco furtivo e arti marziali', () => {
   assert.equal(d.Monaco.val(17, '2024'), '1d12');
 });
 
-test('gli incantesimi hanno nome e livello da 0 a 9', () => {
+test('gli incantesimi hanno nome, testo e livello da 0 a 9', () => {
   for (const nome of ['SRD14', 'SRD24']) {
     const elenco = Object.entries(prendi(nome));
     assert.ok(elenco.length > 300);
-    for (const [k, x] of elenco) assert.ok(x.it && x.lv >= 0 && x.lv <= 9, k);
+    for (const [k, x] of elenco) assert.ok(x.it && x.de && x.lv >= 0 && x.lv <= 9, k);
   }
 });
